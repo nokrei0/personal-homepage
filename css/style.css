@@ -523,3 +523,18 @@ body::before{content:"";position:fixed;inset:-18%;z-index:0;pointer-events:none;
 }
 
 body[data-world="ep74"] .hud-panel{top:258px}
+
+/* ── v6: 페어 단말기 실제 휴대폰 비율 고정 ── */
+.phone{display:flex;flex-direction:column;height:min(780px,86dvh);overflow:hidden}
+.phone-lock{padding:14px 16px 2px}
+.phone-clock{font-size:52px}
+.phone-notifs{padding:10px 10px 2px}
+.phone-msgs{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:10px 12px 6px}
+.phone-msgs::-webkit-scrollbar{display:none}
+.phone-dock,.phone-cta,.phone-home{flex:none}
+@media (max-width:720px){
+  .phone{width:min(390px,94vw);height:min(760px,84dvh);border-radius:40px}
+  .phone-clock{font-size:46px}
+  .notif p{font-size:12.5px}
+  .msg{font-size:12.5px}
+}
