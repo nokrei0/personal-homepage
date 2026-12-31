@@ -1,6 +1,6 @@
-import { PROFILE, WORLDS, TIMELINE, OOC } from "./data.js";
-import { LETTERS_FULL } from "./letters-data.js";
-import { initCity } from "./city.js";
+import { PROFILE, WORLDS, TIMELINE, OOC } from "./data.js?v=1798706321";
+import { LETTERS_FULL } from "./letters-data.js?v=1798706321";
+import { initCity } from "./city.js?v=1798706321";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
