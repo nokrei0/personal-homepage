@@ -1,6 +1,6 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC } from "./data.js?v=1798712400";
-import { LETTERS_FULL } from "./letters-data.js?v=1798712400";
-import { initCity } from "./city.js?v=1798712400";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC } from "./data.js?v=1798714200";
+import { LETTERS_FULL } from "./letters-data.js?v=1798714200";
+import { initCity } from "./city.js?v=1798714200";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -115,7 +115,7 @@ function cityWorld(w) {
     pos: [(sp.pos[0] - 50) * 1.7, 0, (sp.pos[1] - 50) * 1.35],
     detail: sp.kind === "detail",
   }));
-  if (!spots.some((sp) => sp.id === "letters" && !sp.detail))
+  if (w.id !== "ep74" && !spots.some((sp) => sp.id === "letters" && !sp.detail))
     spots.push({ id: "letters", tag: "LETTERS", ko: "편지 모아보기", pos: [-38, 0, 26], detail: false });
   return { ...w, spots, timelineView: w.timelineView || null };
 }
@@ -240,6 +240,7 @@ function enterWorld(w, hash = "home", keepTimeline = false) {
   document.body.style.setProperty("--accent2", w.accent2);
   (w.sky || []).forEach((c, i) => document.body.style.setProperty("--sky" + (i + 1), c));
   $("brand-world").textContent = "· " + w.title.toUpperCase();
+  document.querySelector('.textmenu a[href="#letters"]').hidden = w.id === "ep74";
   $("home-title").dataset.text = w.homeTitle || w.title; kinetic($("home-title"));
   $("home-sub").textContent = w.homeSub || "";
   $("hud-title").textContent = w.mapTitle || "TACTICAL MAP";
@@ -551,7 +552,8 @@ function renderAll() {
 
 function route() {
   if (!world) return;
-  const id = (location.hash || "#home").slice(1);
+  const rawId = (location.hash || "#home").slice(1);
+  const id = world.id === "ep74" && rawId === "letters" ? "home" : rawId;
   const isHome = id === "home" || !RENDER[id];
   $("view-home").hidden = !isHome;
   for (const key of Object.keys(RENDER)) $("view-" + key).hidden = isHome || key !== id;
