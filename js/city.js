@@ -23,8 +23,8 @@ const DEFAULT_SPOTS = [
 
 const WORLD_DEFAULTS = {
   nullpunkt: { accent: "#a8c8e0", accent2: "#f2c99a", sky: "#16283e", mapTitle: "NULLPUNKT · 독일" },
-  shilla:    { accent: "#ff5a3c", accent2: "#e8c46a", sky: "#0a1026", mapTitle: "퇴마협회 신라 · 서울" },
-  ep74:      { accent: "#ff8a4c", accent2: "#c86ab0", sky: "#341840", mapTitle: "나는 74화에 죽는다 · 서울" },
+  shilla:    { accent: "#d9b36c", accent2: "#33455e", sky: "#101827", mapTitle: "퇴마협회 신라 · 서울" },
+  ep74:      { accent: "#f0a35e", accent2: "#4a4d52", sky: "#2a2d33", mapTitle: "나는 74화에 죽는다 · 서울" },
 };
 
 function normalizeWorld(world) {
@@ -105,7 +105,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
     const lineMat = (color, opacity = 0.85) =>
       new THREE.LineBasicMaterial({ color, transparent: true, opacity });
     const mats = {
-      face: new THREE.MeshBasicMaterial({ color: mix(w.accent, "#0a1020", 0.9) }),
+      face: new THREE.MeshBasicMaterial({ color: w.id === "ep74" ? "#22252a" : w.id === "shilla" ? "#0e1624" : mix(w.accent, "#0a1020", 0.9) }),
       edge: lineMat(ink, 0.5),
       edgeAccent: lineMat(accent, 0.85),
       edgeAccent2: lineMat(accent2, 0.85),
@@ -113,8 +113,8 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       landmark2: lineMat(mix(w.accent2, "#ffffff", 0.2), 0.95),
       dim: lineMat(mix(w.accent, "#141c30", 0.55), 0.55),
       road: lineMat(mix(w.accent2, "#d8c49a", 0.4), 0.32),
-      water: new THREE.MeshBasicMaterial({ color: mix(w.accent, "#0a2440", 0.72), transparent: true, opacity: 0.85 }),
-      waterLine: lineMat(mix(w.accent, "#3f7fbf", 0.55), 0.9),
+      water: new THREE.MeshBasicMaterial({ color: w.id === "ep74" ? "#2b2723" : w.id === "shilla" ? "#0c1a2c" : mix(w.accent, "#0a2440", 0.72), transparent: true, opacity: 0.85 }),
+      waterLine: lineMat(w.id === "ep74" ? mix(w.accent, "#f5f1e8", 0.35) : w.id === "shilla" ? "#5f7d96" : mix(w.accent, "#3f7fbf", 0.55), 0.9),
       pulse: new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }),
     };
     const localAnimators = [];
@@ -772,7 +772,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       for (let f = 0; f < 6; f++) for (let cxi = 0; cxi < 6; cxi++) {
         if (rand() < 0.4) continue;
         wire(new THREE.BoxGeometry(2, 2.6, 0.15), -9.5 + cxi * 3.8, 4 + f * 4.6, 7.05,
-          f === 2 && cxi > 3 ? mats.edgeAccent2 : mats.edgeAccent, center); // 회복실 층은 보라/붉은 창
+          f === 2 && cxi > 3 ? mats.edgeAccent2 : mats.edgeAccent, center); // 회복실 층은 호박색 창
       }
       const recLight = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 12), new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
       recLight.position.set(7.6, 13.2, 7.6); center.add(recLight);
@@ -960,7 +960,20 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       const ko = document.createElement("span"); ko.className = "ko"; ko.textContent = spot.ko;
       b.append(tag, ko);
       b.setAttribute("aria-label", `${spot.ko}로 이동`);
-      b.addEventListener("click", () => onNavigate(spot.id));
+      let tapStart = null;
+      b.addEventListener("pointerdown", (e) => {
+        tapStart = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        e.stopPropagation();
+      });
+      b.addEventListener("pointerup", (e) => {
+        e.stopPropagation();
+        if (!tapStart || tapStart.id !== e.pointerId) return;
+        const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+        tapStart = null;
+        if (moved <= 12) onNavigate(spot.id);
+      });
+      b.addEventListener("pointercancel", () => { tapStart = null; });
+      b.addEventListener("click", (e) => { e.stopPropagation(); if (e.detail === 0) onNavigate(spot.id); });
       labelsEl.appendChild(b);
       return { spot, el: b, v: new THREE.Vector3(spot.pos[0], spot.pos[1] > 0 ? spot.pos[1] : spot.detail ? 5 : 7, spot.pos[2]) };
     });

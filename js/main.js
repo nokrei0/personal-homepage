@@ -1,8 +1,8 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798726400";
-import { LETTERS_FULL } from "./letters-data.js?v=1798726400";
-import { initCity } from "./city.js?v=1798726400";
-import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798726400";
-import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798726400";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798736400";
+import { LETTERS_FULL } from "./letters-data.js?v=1798736400";
+import { initCity } from "./city.js?v=1798736400";
+import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798736400";
+import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798736400";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,7 +22,9 @@ function animatePage(view) {
   const title = view.querySelector("h1.scramble");
   if (title) animate(title, { innerHTML: scrambleText({ text: title.dataset.text || title.textContent, chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·—", duration: 650 }) });
   const targets = view.querySelectorAll(".np-head,.np-toolbar,.np-stage,.np-now,.np-track-row,.lib-head,.lib-toolbar,.lib-index,.lib-section");
-  if (targets.length) animate(targets, { opacity: [0, 1], y: [18, 0], duration: 620, delay: stagger(28, { start: 40 }), ease: "outCubic" });
+  if (targets.length && window.gsap) {
+    window.gsap.fromTo(targets, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: .72, stagger: .045, ease: "power3.out", clearProps: "transform" });
+  } else if (targets.length) animate(targets, { opacity: [0, 1], y: [18, 0], duration: 620, delay: stagger(28, { start: 40 }), ease: "outCubic" });
 }
 
 // ── 비밀번호: 고정값. 평문은 코드에 없고 SHA-256 해시만 둔다.
@@ -89,15 +91,43 @@ function tickClock() {
 tickClock(); setInterval(tickClock, 10000);
 
 function openWorldSelect() {
-  $("lockscreen").hidden = true;
+  const lock = $("lockscreen");
+  if (lock.hidden || lock.classList.contains("unlocking")) return;
+  lock.classList.add("unlocking");
+  setTimeout(() => { lock.hidden = true; lock.classList.remove("unlocking"); lock.style.transform = ""; }, reduced ? 0 : 520);
   $("world-select").hidden = false;
   scramble($("world-select").querySelector(".scramble"));
+  if (!reduced && window.gsap) window.gsap.fromTo(".world-card", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: .8, stagger: .09, ease: "power3.out", clearProps: "transform" });
 }
-let lockStartY = null;
-$("lockscreen").addEventListener("click", openWorldSelect);
-$("lockscreen").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") openWorldSelect(); });
-$("lockscreen").addEventListener("pointerdown", (e) => { lockStartY = e.clientY; });
-$("lockscreen").addEventListener("pointerup", (e) => { if (lockStartY !== null && lockStartY - e.clientY > 60) openWorldSelect(); lockStartY = null; });
+let lockDrag = null;
+const lockEl = $("lockscreen");
+lockEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openWorldSelect(); } });
+lockEl.addEventListener("pointerdown", (e) => {
+  lockDrag = { y: e.clientY, x: e.clientX, id: e.pointerId, t: performance.now() };
+  try { lockEl.setPointerCapture?.(e.pointerId); } catch {}
+  lockEl.classList.add("dragging");
+});
+lockEl.addEventListener("pointermove", (e) => {
+  if (!lockDrag || lockDrag.id !== e.pointerId) return;
+  const dy = Math.min(0, e.clientY - lockDrag.y);
+  const dx = (e.clientX - lockDrag.x) * 0.12;
+  lockEl.style.transform = `translate(${dx}px, ${dy}px)`;
+  lockEl.style.setProperty("--lock-progress", String(Math.min(1, -dy / 220)));
+  const bg = lockEl.querySelector(".lock-bg");
+  if (bg) bg.style.transform = `scale(1.08) translateY(${dy * -0.18}px)`;
+});
+const endLockDrag = (e) => {
+  if (!lockDrag || lockDrag.id !== e.pointerId) return;
+  const dy = lockDrag.y - e.clientY;
+  const dt = Math.max(1, performance.now() - lockDrag.t);
+  const velocity = dy / dt;
+  lockDrag = null;
+  lockEl.classList.remove("dragging");
+  if (dy > 90 || velocity > 0.55) openWorldSelect();
+  else { lockEl.style.transform = ""; lockEl.style.setProperty("--lock-progress", "0"); const bg = lockEl.querySelector(".lock-bg"); if (bg) bg.style.transform = ""; }
+};
+lockEl.addEventListener("pointerup", endLockDrag);
+lockEl.addEventListener("pointercancel", endLockDrag);
 
 // 세계관 선택 카드
 $("world-cards").innerHTML = WORLDS.map((w, i) => `
@@ -130,6 +160,7 @@ function showSelect(show) {
   $("world-select").hidden = !show;
   $("topbar").hidden = show;
   $("footer").hidden = show;
+  $("glass-tabbar").hidden = show;
   if (show) { setSmoothScroll(false); stopPlaylist(); document.body.classList.remove("menu-open"); for (const id of ["home", ...Object.keys(RENDER)]) $("view-" + id).hidden = true; city?.setActive(false); }
   else route();
 }
@@ -137,18 +168,22 @@ function showSelect(show) {
 let city = null;
 // data.js spots(백분율 좌표) → city.js spots(3D 좌표) 변환
 function cityWorld(w) {
-  const spots = (w.spots || []).map((sp) => ({
-    id: sp.target || (sp.kind === "detail" ? "pair" : sp.id),
-    tag: sp.code || sp.label,
-    ko: sp.kind === "detail" ? (sp.desc || sp.label) : sp.label,
-    pos: [(sp.pos[0] - 50) * 1.7, 0, (sp.pos[1] - 50) * 1.35],
-    detail: sp.kind === "detail",
-  }));
+  const SECTION_POS = { about: [-54, 0, -20], pair: [-24, 0, 22], timeline: [8, 0, -34], letters: [38, 0, -14], ooc: [-44, 0, 34], photo: [54, 0, 26] };
+  const spots = (w.spots || []).map((sp) => {
+    const id = sp.target || (sp.kind === "detail" ? "pair" : sp.id);
+    return {
+      id,
+      tag: sp.code || sp.label,
+      ko: sp.kind === "detail" ? (sp.desc || sp.label) : sp.label,
+      pos: sp.kind !== "detail" && SECTION_POS[id] ? SECTION_POS[id] : [(sp.pos[0] - 50) * 1.7, 0, (sp.pos[1] - 50) * 1.35],
+      detail: sp.kind === "detail",
+    };
+  });
   if (w.id !== "ep74" && !spots.some((sp) => sp.id === "letters" && !sp.detail))
     spots.push({ id: "letters", tag: "LETTERS", ko: "편지 모아보기", pos: [-38, 0, 26], detail: false });
   if (w.id === "nullpunkt") {
-    if (!spots.some((sp) => sp.id === "playlist")) spots.push({ id: "playlist", tag: "PLAYLIST", ko: "ARCHIVE STREAM", pos: [34, 0, 30], detail: false });
-    if (!spots.some((sp) => sp.id === "library")) spots.push({ id: "library", tag: "LIBRARY", ko: "대출 원부", pos: [-34, 0, -28], detail: false });
+    if (!spots.some((sp) => sp.id === "playlist")) spots.push({ id: "playlist", tag: "PLAYLIST", ko: "ARCHIVE STREAM", pos: [30, 0, 34], detail: false });
+    if (!spots.some((sp) => sp.id === "library")) spots.push({ id: "library", tag: "LIBRARY", ko: "대출 원부", pos: [-14, 0, -38], detail: false });
   }
   return { ...w, spots, timelineView: w.timelineView || null };
 }
@@ -665,7 +700,7 @@ function route() {
   for (const key of Object.keys(RENDER)) $("view-" + key).hidden = isHome || key !== id;
   document.body.classList.toggle("on-home", isHome);
   setSmoothScroll(!isHome);
-  document.querySelectorAll(".textmenu a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+  document.querySelectorAll(".textmenu a,.glass-tabbar a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
   city?.setActive(isHome);
   if (!isHome) {
     scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });

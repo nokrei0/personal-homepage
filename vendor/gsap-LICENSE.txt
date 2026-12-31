@@ -1,0 +1,4 @@
+GSAP 3.12.5
+Source: https://github.com/greensock/GSAP
+License: GreenSock Standard License — https://gsap.com/standard-license
+Downloaded file: gsap.min.js from jsDelivr npm gsap@3.12.5 dist.
