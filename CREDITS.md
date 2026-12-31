@@ -15,3 +15,8 @@
 - Pexels License 사진은 출처 표기가 의무는 아니지만, 추적을 위해 작가와 원본 페이지를 기록한다.
 - `shilla.webp`는 원본 하단의 도로와 붉은 차량 궤적을 잘라낸 크롭본이다.
 - 모든 파일은 원본에서 긴 변 1600px 이하로 축소했고, 메타데이터는 WebP 변환 과정에서 제거됐다.
+
+## 코드 자산 (v12)
+- Color Thief 2.4.0 — lokesh/color-thief, MIT. `vendor/color-thief.umd.min.js`, 라이선스 `vendor/color-thief-LICENSE`.
+  도서관 사진에서 팔레트를 추출해 LIBRARY 히어로 색 칩으로 쓴다.
+- Lucide 아이콘 — lucide-icons/lucide, ISC. 필요한 아이콘만 인라인 SVG로 사용, 라이선스 `vendor/lucide-LICENSE`.

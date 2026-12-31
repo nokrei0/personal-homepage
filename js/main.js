@@ -1,8 +1,8 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798747200";
-import { LETTERS_FULL } from "./letters-data.js?v=1798747200";
-import { initCity } from "./city.js?v=1798747200";
-import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798747200";
-import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798747200";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798761600";
+import { LETTERS_FULL } from "./letters-data.js?v=1798761600";
+import { initCity } from "./city.js?v=1798761600";
+import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798761600";
+import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798761600";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -543,6 +543,8 @@ function renderTimeline(el) {
   el.innerHTML = `
     <p class="eyebrow">TIMELINE · ${esc(world.title.toUpperCase())}</p>
     <h1 class="scramble" data-text="${esc(world.title)} — 서사 타임라인">${esc(world.title)} — 서사 타임라인</h1>
+    <div class="tl-progress" aria-hidden="true"><i></i></div>
+    <p class="tl-progress-label" aria-hidden="true"><span>과거 · 짙음</span><span>최신 · 밝음</span></p>
     ${lockBarHtml()}
     ${unlocked ? `<form id="tl-form" class="ooc-form">
       <input id="tl-period" placeholder="작중 날짜 (예: 2024-10-14, 74화 D-3)" required>
@@ -581,6 +583,26 @@ function renderTimeline(el) {
     card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
   });
   wireLockBar(el, () => renderTimeline(el));
+  // 스크롤 진행(0..1) → 배경·축선·카드 빛이 과거 짙음에서 최신 밝음으로 변한다.
+  if (el._tlScroll) removeEventListener("scroll", el._tlScroll);
+  let tlTicking = false;
+  const syncTlScroll = () => {
+    tlTicking = false;
+    if (!document.body.classList.contains("timeline-on")) return;
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const p = Math.min(1, Math.max(0, scrollY / max));
+    el.style.setProperty("--tl-scroll", p.toFixed(4));
+    document.body.style.setProperty("--tl-scroll", p.toFixed(4));
+  };
+  el._tlScroll = () => { if (!tlTicking) { tlTicking = true; requestAnimationFrame(syncTlScroll); } };
+  addEventListener("scroll", el._tlScroll, { passive: true });
+  syncTlScroll();
+  // 화면 중앙 챕터 강조
+  el._tlIo?.disconnect();
+  el._tlIo = new IntersectionObserver((es) => es.forEach((e) =>
+    e.target.classList.toggle("tl-focus", e.isIntersecting)),
+    { rootMargin: "-42% 0px -42% 0px", threshold: 0 });
+  el.querySelectorAll(".tl-item").forEach((item) => el._tlIo.observe(item));
   el.querySelector("#tl-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const items = store.load(tlKey());
@@ -701,6 +723,7 @@ function route() {
   $("view-home").hidden = !isHome;
   for (const key of Object.keys(RENDER)) $("view-" + key).hidden = isHome || key !== id;
   document.body.classList.toggle("on-home", isHome);
+  document.body.classList.toggle("timeline-on", id === "timeline");
   setSmoothScroll(!isHome);
   document.querySelectorAll(".textmenu a,.glass-tabbar a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
   city?.setActive(isHome);

@@ -907,6 +907,68 @@ export const PLAYLIST_TRACKS = [
     "desc": "나디르 사막의 섭씨 사십 도 폭염 아래서 콘크리트를 체로 걸러 오르카의 SSU 구형 인식표를 찾아낸 훌드 대원들과 마티아스의 헌사.",
     "themeGradient": "radial-gradient(circle at 30% 30%, #f97316, #7c2d12 65%, #0c0704 100%)",
     "bannerColor": "#ea580c"
+  }  ,
+  {
+    "group": "ORCA",
+    "badge": "SEE",
+    "code": "SUNO · NEREID-4",
+    "title": "NEREID-4 — 394",
+    "artist": "Suno · NULLPUNKT",
+    "sub": "394일을 기다린 사람들의 시점",
+    "time": "04:49",
+    "sec": 289,
+    "sunoUrl": "https://suno.com/song/ccef97e4-6fa1-4424-84e9-591045748068",
+    "episode": "nereid",
+    "lyrics": [],
+    "desc": "네레이드-4에서 394일간 구조를 기다린 사람들의 자리에서 쓴 곡. 오르카의 기록에 붙은 Suno 플레이리스트 수록곡이다.",
+    "themeGradient": "radial-gradient(circle at 30% 30%, #7fb2d9, #274b73 65%, #08121e 100%)",
+    "bannerColor": "#4a7fb5"
+  },
+  {
+    "group": "ORCA",
+    "badge": "SEE",
+    "code": "SUNO · TWILIGHT",
+    "title": "ORCA — 6시간 후 황혼 II",
+    "artist": "Suno · NULLPUNKT",
+    "sub": "나디르에서 킬까지, 여섯 시간",
+    "time": "04:17",
+    "sec": 257,
+    "sunoUrl": "https://suno.com/song/c4ee845b-14aa-4c8b-9492-938d875ab226",
+    "lyrics": [],
+    "desc": "새벽 활주로를 떠나 킬까지 여섯 시간을 날아가는 오르카의 곡. Suno 플레이리스트 수록곡이다.",
+    "themeGradient": "radial-gradient(circle at 30% 30%, #f2c99a, #8a5a44 65%, #140d0a 100%)",
+    "bannerColor": "#c98a6a"
+  },
+  {
+    "group": "ORCA",
+    "badge": "SEE",
+    "code": "SUNO · ASHER_0",
+    "title": "애셔 제로 — 수중의 다섯 이름",
+    "artist": "Suno · NULLPUNKT",
+    "sub": "물 아래 남은 다섯 이름",
+    "time": "04:16",
+    "sec": 256,
+    "sunoUrl": "https://suno.com/song/9daaf04f-2990-455c-95b3-c2165e358dd5",
+    "lyrics": [],
+    "desc": "팀 아셀의 대장 애셔 제로와, 수중에서 돌아오지 못한 다섯 이름을 기리는 오르카의 곡. Suno 플레이리스트 수록곡이다.",
+    "themeGradient": "radial-gradient(circle at 30% 30%, #5e93b8, #173a56 65%, #060d16 100%)",
+    "bannerColor": "#33506e"
+  },
+  {
+    "group": "SHARED",
+    "badge": "SYNC",
+    "code": "SUNO · NULLPUNKT",
+    "title": "Nullpunkt — 구텐 모르겐, 아인스",
+    "artist": "Suno · NULLPUNKT",
+    "sub": "배관 속 아침 인사",
+    "time": "03:20",
+    "sec": 200,
+    "sunoUrl": "https://suno.com/song/15912ecf-0078-4a99-a891-ab8d4bb0d77a",
+    "episode": "guten",
+    "lyrics": [],
+    "desc": "모의전의 배관 속 인사 \"Guten Morgen, Eins\"에서 온 두 사람의 곡. Suno 플레이리스트 수록곡이다.",
+    "themeGradient": "radial-gradient(circle at 30% 30%, #a8c8e0, #3d5a78 65%, #0a1422 100%)",
+    "bannerColor": "#7fa8c8"
   }
 ];
 

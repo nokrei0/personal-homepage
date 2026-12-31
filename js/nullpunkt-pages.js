@@ -1,4 +1,4 @@
-import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798747200";
+import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798761600";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11,6 +11,22 @@ const PLATFORMS = {
 };
 const FILTERS = [["ALL", "전체"], ["ORCA", "SEE / ORCA"], ["EINS", "EINS"], ["SHARED", "SHARED"], ["JPOP", "J-POP"]];
 
+// Lucide 아이콘 (ISC, lucide-icons/lucide) — 필요한 것만 인라인
+const ICON_PATHS = {
+  play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+  pause: '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
+  prev: '<path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"/><path d="M3 20V4"/>',
+  next: '<path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/><path d="M21 4v16"/>',
+  external: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  book: '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>',
+  minus: '<path d="M5 12h14"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+};
+const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ""}</svg>`;
+
 let playerState = null;
 
 export function stopPlaylist() {
@@ -21,6 +37,81 @@ export function stopPlaylist() {
   playerState.root?.querySelector(".pl-player")?.setAttribute("hidden", "");
   playerState.root?.querySelector(".pl-video")?.setAttribute("hidden", "");
   playerState.sync?.();
+}
+
+
+// ── 에피소드 원고 리더 (지연 로딩) ──
+let episodeCache = null;
+export async function openEpisode(id) {
+  if (!episodeCache) {
+    const mod = await import("./episodes-data.js?v=1798761600");
+    episodeCache = mod.EPISODES;
+  }
+  const ep = episodeCache[id];
+  if (!ep) return;
+  document.querySelector(".ep-reader")?.remove();
+  const total = ep.turns.length;
+  const toc = ep.turns.map((t, i) => i % 8 === 0
+    ? `<button type="button" data-ep-jump="${i}">${String(i + 1).padStart(2, "0")} · ${esc(t.paras[0].slice(0, 26))}…</button>` : "").join("");
+  const wrap = document.createElement("div");
+  wrap.className = "ep-reader";
+  wrap.setAttribute("role", "dialog");
+  wrap.setAttribute("aria-modal", "true");
+  wrap.setAttribute("aria-label", ep.title);
+  wrap.innerHTML = `
+    <div class="ep-backdrop" data-ep-close></div>
+    <article class="ep-sheet">
+      <header class="ep-head">
+        <div class="ep-head-text">
+          <p class="ep-kicker">EPISODE · NULLPUNKT</p>
+          <h2>${esc(ep.title)}</h2>
+          <p class="ep-sub">${esc(ep.subtitle)}</p>
+        </div>
+        <div class="ep-tools">
+          <a class="ep-song" href="${esc(ep.songUrl)}" target="_blank" rel="noopener noreferrer">${icon("external")}<span>Suno에서 듣기</span></a>
+          <button type="button" data-ep-font="-1" aria-label="글자 작게">A−</button>
+          <button type="button" data-ep-font="1" aria-label="글자 크게">A+</button>
+          <button type="button" class="ep-close" data-ep-close aria-label="닫기">${icon("x")}</button>
+        </div>
+        <div class="ep-progress" aria-hidden="true"><i></i></div>
+      </header>
+      <nav class="ep-toc" aria-label="목차">${toc}</nav>
+      <div class="ep-body">
+        ${ep.turns.map((t, i) => `
+          <section class="ep-turn ep-turn-${t.role}" id="ep-turn-${i}">
+            <p class="ep-speaker">${t.role === "user" ? "오르카" : "아인스 · 서술"}<span>${String(i + 1).padStart(2, "0")} / ${total}</span></p>
+            ${t.paras.map((para) => `<p>${esc(para).replace(/\n/g, "<br>")}</p>`).join("")}
+          </section>`).join("")}
+        <p class="ep-end">— 에피소드 끝 —</p>
+      </div>
+    </article>`;
+  document.body.append(wrap);
+  document.body.classList.add("ep-open");
+  const sheet = wrap.querySelector(".ep-sheet");
+  const body = wrap.querySelector(".ep-body");
+  const bar = wrap.querySelector(".ep-progress i");
+  let fontStep = 0;
+  const close = () => { wrap.remove(); document.body.classList.remove("ep-open"); removeEventListener("keydown", onKey); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  addEventListener("keydown", onKey);
+  wrap.addEventListener("click", (e) => {
+    if (e.target.closest("[data-ep-close]")) { close(); return; }
+    const jump = e.target.closest("[data-ep-jump]");
+    if (jump) {
+      wrap.querySelector(`#ep-turn-${jump.dataset.epJump}`)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      return;
+    }
+    const fontBtn = e.target.closest("[data-ep-font]");
+    if (fontBtn) {
+      fontStep = Math.min(3, Math.max(-2, fontStep + Number(fontBtn.dataset.epFont)));
+      body.style.setProperty("--ep-font", `${16 + fontStep * 1.5}px`);
+    }
+  });
+  sheet.addEventListener("scroll", () => {
+    const max = Math.max(1, sheet.scrollHeight - sheet.clientHeight);
+    bar.style.width = `${Math.min(100, sheet.scrollTop / max * 100)}%`;
+  }, { passive: true });
+  wrap.querySelector(".ep-close").focus();
 }
 
 export function renderPlaylist(el) {
@@ -43,7 +134,7 @@ export function renderPlaylist(el) {
       <div class="pl-hero-inner">
         <p class="eyebrow">PLAYLIST · NULLPUNKT</p>
         <h1 class="scramble" data-text="ARCHIVE STREAM">ARCHIVE STREAM</h1>
-        <p class="pl-hero-sub">오르카와 아인스의 기록에 붙은 음악들. 새벽 활주로에서 킬까지, 여섯 시간의 비행에 실어 보내는 38곡.</p>
+        <p class="pl-hero-sub">오르카와 아인스의 기록에 붙은 음악들. 새벽 활주로에서 킬까지, 여섯 시간의 비행에 실어 보내는 ${PLAYLIST_TRACKS.length}곡.</p>
         <div class="pl-hero-meta">
           <span><b>${PLAYLIST_TRACKS.length}</b> TRACKS</span>
           <span>ORCA ${countOf("ORCA")} · EINS ${countOf("EINS")}</span>
@@ -84,13 +175,14 @@ export function renderPlaylist(el) {
           <span data-duration>00:00</span>
         </div>
         <div class="pl-controls">
-          <button type="button" class="pl-ctl" data-action="prev" aria-label="이전 곡">◀◀</button>
-          <button type="button" class="pl-ctl pl-ctl-main" data-action="toggle" aria-label="재생 또는 일시정지"><span data-play-icon>▶</span></button>
-          <button type="button" class="pl-ctl" data-action="next" aria-label="다음 곡">▶▶</button>
+          <button type="button" class="pl-ctl" data-action="prev" aria-label="이전 곡">${icon("prev")}</button>
+          <button type="button" class="pl-ctl pl-ctl-main" data-action="toggle" aria-label="재생 또는 일시정지"><span data-play-icon>${icon("play")}</span></button>
+          <button type="button" class="pl-ctl" data-action="next" aria-label="다음 곡">${icon("next")}</button>
         </div>
         <div class="pl-now-actions">
-          <button type="button" data-action="platform" data-platform-open>↗ YouTube Music에서 열기</button>
-          <button type="button" data-action="copy">링크 복사</button>
+          <button type="button" data-action="platform" data-platform-open>${icon("external")}<span>YouTube Music에서 열기</span></button>
+          <button type="button" data-action="copy">${icon("copy")}<span>링크 복사</span></button>
+          <button type="button" class="pl-episode-btn" data-action="episode" hidden>${icon("book")}<span>에피소드 전체 읽기</span></button>
         </div>
         <div class="pl-prevnext">
           <button type="button" data-action="prev"><small>PREVIOUS</small><span data-prev-title></span></button>
@@ -107,8 +199,8 @@ export function renderPlaylist(el) {
     <div class="pl-video" hidden aria-label="영상 플레이어">
       <div class="pl-video-head" data-video-handle>
         <span class="pl-status-dot" aria-hidden="true"></span><strong data-video-title>Now Playing</strong>
-        <button type="button" data-action="minimize" aria-label="접기 또는 펼치기">—</button>
-        <button type="button" data-action="close" aria-label="플레이어 닫기">✕</button>
+        <button type="button" data-action="minimize" aria-label="접기 또는 펼치기">${icon("minus")}</button>
+        <button type="button" data-action="close" aria-label="플레이어 닫기">${icon("x")}</button>
       </div>
       <div class="pl-video-frame"><div class="pl-yt"></div></div>
     </div>
@@ -119,9 +211,9 @@ export function renderPlaylist(el) {
       <span class="pl-player-time" data-bar-elapsed>00:00</span>
       <input type="range" min="0" max="100" value="0" step="0.1" data-seek-bar aria-label="재생 위치">
       <span class="pl-player-time" data-bar-duration>00:00</span>
-      <button type="button" class="pl-player-btn" data-action="prev" aria-label="이전 곡">◀◀</button>
-      <button type="button" class="pl-player-btn pl-player-main" data-action="toggle" aria-label="재생 또는 일시정지"><span data-bar-icon>▶</span></button>
-      <button type="button" class="pl-player-btn" data-action="next" aria-label="다음 곡">▶▶</button>
+      <button type="button" class="pl-player-btn" data-action="prev" aria-label="이전 곡">${icon("prev")}</button>
+      <button type="button" class="pl-player-btn pl-player-main" data-action="toggle" aria-label="재생 또는 일시정지"><span data-bar-icon>${icon("play")}</span></button>
+      <button type="button" class="pl-player-btn" data-action="next" aria-label="다음 곡">${icon("next")}</button>
     </div>
     <div class="pl-toast" role="status" aria-live="polite"></div>
   </div>`;
@@ -148,13 +240,13 @@ export function renderPlaylist(el) {
   }
   function syncPlay() {
     el.classList.toggle("is-playing", state.playing);
-    q("[data-play-icon]").textContent = state.playing ? "❚❚" : "▶";
-    q("[data-bar-icon]").textContent = state.playing ? "❚❚" : "▶";
+    q("[data-play-icon]").innerHTML = icon(state.playing ? "pause" : "play");
+    q("[data-bar-icon]").innerHTML = icon(state.playing ? "pause" : "play");
     qa(".pl-row").forEach((row, i) => {
       row.classList.toggle("active", i === state.index);
       row.setAttribute("aria-current", i === state.index ? "true" : "false");
-      const icon = row.querySelector("[data-row-icon]");
-      if (icon) icon.textContent = i === state.index && state.playing ? "❚❚" : "▶";
+      const rowIcon = row.querySelector("[data-row-icon]");
+      if (rowIcon) rowIcon.innerHTML = icon(i === state.index && state.playing ? "pause" : "play");
     });
   }
   state.sync = syncPlay;
@@ -164,17 +256,18 @@ export function renderPlaylist(el) {
     q("[data-list-count]").textContent = `${state.tracks.length} TRACKS`;
     q(".pl-list").innerHTML = state.tracks.map((t, i) => `
       <li class="pl-row ${i === state.index ? "active" : ""}" aria-current="${i === state.index}">
-        <button type="button" class="pl-row-main" data-select="${i}" aria-label="${esc(t.title)} 재생">
+        <button type="button" class="pl-row-main" data-select="${i}" aria-label="${esc(t.title)} ${t.sunoUrl ? "Suno에서 열기" : "재생"}">
           <span class="pl-row-no">${String(i + 1).padStart(2, "0")}</span>
           <span class="pl-row-thumb" style="background:${esc(t.themeGradient)}"><b>${esc(t.badge)}</b></span>
           <span class="pl-row-text"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></span>
-          <span class="pl-row-group">${esc(t.group === "JPOP" ? "J-POP" : t.group)}</span>
+          <span class="pl-row-group">${esc(t.group === "JPOP" ? "J-POP" : t.group)}${t.sunoUrl ? " · SUNO" : ""}</span>
           <time>${esc(t.time)}</time>
-          <span class="pl-row-play" data-row-icon aria-hidden="true">${i === state.index && state.playing ? "❚❚" : "▶"}</span>
+          <span class="pl-row-play" data-row-icon aria-hidden="true">${icon(i === state.index && state.playing ? "pause" : "play")}</span>
         </button>
         <span class="pl-row-actions">
-          <button type="button" data-row-platform="${i}" aria-label="${esc(t.title)} ${esc(platform().name)}에서 열기">↗</button>
-          <button type="button" data-row-copy="${i}" aria-label="${esc(t.title)} 링크 복사">⧉</button>
+          <button type="button" data-row-platform="${i}" aria-label="${esc(t.title)} ${esc(platform().name)}에서 열기">${icon("external")}</button>
+          <button type="button" data-row-copy="${i}" aria-label="${esc(t.title)} 링크 복사">${icon("copy")}</button>
+          ${t.episode ? `<button type="button" data-row-episode="${i}" aria-label="${esc(t.title)} 에피소드 전체 읽기">${icon("book")}</button>` : ""}
         </span>
       </li>`).join("");
   }
@@ -187,7 +280,10 @@ export function renderPlaylist(el) {
     q("[data-cover-code]").textContent = t.code;
     q("[data-cover-badge]").textContent = t.badge;
     q("[data-cover-sub]").textContent = t.sub;
-    q("[data-now-kicker]").textContent = `TRACK ${String(state.index + 1).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")} · ${t.group === "JPOP" ? "J-POP" : t.group} ARCHIVE`;
+    q("[data-now-kicker]").textContent = `TRACK ${String(state.index + 1).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")} · ${t.group === "JPOP" ? "J-POP" : t.group} ARCHIVE${t.sunoUrl ? " · SUNO" : ""}`;
+    el.classList.toggle("is-suno", !!t.sunoUrl);
+    q("[data-action='episode']").hidden = !t.episode;
+    q(".pl-lyrics").hidden = !(t.lyrics || []).length;
     q("[data-now-time]").textContent = t.time;
     q("[data-now-title]").textContent = t.title;
     q("[data-now-artist]").textContent = t.artist;
@@ -202,7 +298,7 @@ export function renderPlaylist(el) {
     q("[data-bar-thumb]").textContent = t.badge;
     q("[data-bar-title]").textContent = t.title;
     q("[data-bar-artist]").textContent = t.artist;
-    q("[data-platform-open]").textContent = `↗ ${platform().name}에서 열기`;
+    q("[data-platform-open]").innerHTML = `${icon("external")}<span>${t.sunoUrl ? "Suno에서 열기" : platform().name + "에서 열기"}</span>`;
     syncTimeline(); renderList(); syncPlay();
     if (animate && !reduced && window.gsap) {
       window.gsap.fromTo(".pl-cover-art", { scale: .965, opacity: .55 }, { scale: 1, opacity: 1, duration: .55, ease: "power3.out", clearProps: "transform,opacity" });
@@ -265,6 +361,13 @@ export function renderPlaylist(el) {
     }, 1000);
   }
   function play() {
+    const t = track();
+    if (t.sunoUrl) {
+      if (state.playing) pause();
+      window.open(t.sunoUrl, "_blank", "noopener,noreferrer");
+      toast("Suno 곡입니다. Suno 페이지에서 재생됩니다.");
+      return;
+    }
     state.playing = true; state.started = true; syncPlay(); startTimer(); loadVideo(state.elapsed);
   }
   function pause() {
@@ -281,17 +384,17 @@ export function renderPlaylist(el) {
   }
   function step(delta, autoplay = state.playing) { select(state.index + delta, autoplay); }
   async function copyUrl(t = track()) {
-    const url = platform().url(t.artist, t.title);
+    const url = t.sunoUrl || platform().url(t.artist, t.title);
     try { await navigator.clipboard.writeText(url); }
     catch {
       const area = document.createElement("textarea");
       area.value = url; area.style.position = "fixed"; area.style.opacity = "0";
       document.body.append(area); area.select(); document.execCommand("copy"); area.remove();
     }
-    toast(`${platform().name} 링크가 클립보드에 복사되었습니다.`);
+    toast(`${t.sunoUrl ? "Suno" : platform().name} 링크가 클립보드에 복사되었습니다.`);
   }
   function openPlatform(t = track()) {
-    window.open(platform().url(t.artist, t.title), "_blank", "noopener,noreferrer");
+    window.open(t.sunoUrl || platform().url(t.artist, t.title), "_blank", "noopener,noreferrer");
   }
 
   if (el._plClick) el.removeEventListener("click", el._plClick);
@@ -318,6 +421,8 @@ export function renderPlaylist(el) {
     }
     const rowPlatform = e.target.closest("[data-row-platform]");
     if (rowPlatform) { openPlatform(state.tracks[Number(rowPlatform.dataset.rowPlatform)]); return; }
+    const rowEpisode = e.target.closest("[data-row-episode]");
+    if (rowEpisode) { openEpisode(state.tracks[Number(rowEpisode.dataset.rowEpisode)].episode); return; }
     const rowCopy = e.target.closest("[data-row-copy]");
     if (rowCopy) { copyUrl(state.tracks[Number(rowCopy.dataset.rowCopy)]); return; }
 
@@ -328,10 +433,11 @@ export function renderPlaylist(el) {
     else if (action === "next") step(1);
     else if (action === "platform") openPlatform();
     else if (action === "copy") copyUrl();
+    else if (action === "episode" && track().episode) openEpisode(track().episode);
     else if (action === "minimize") {
       state.minimized = !state.minimized;
       q(".pl-video-frame").classList.toggle("minimized", state.minimized);
-      q("[data-action='minimize']").textContent = state.minimized ? "+" : "—";
+      q("[data-action='minimize']").innerHTML = icon(state.minimized ? "plus" : "minus");
     } else if (action === "close") stopPlaylist();
   };
   el.addEventListener("click", el._plClick);
@@ -398,6 +504,11 @@ export function renderLibrary(el) {
         </div>
         <p class="lb-hero-system">${esc(LIBRARY_META.system)}</p>
         <p class="lb-hero-classes">${esc(LIBRARY_META.classes)}</p>
+        <div class="lb-palette" data-lb-palette aria-hidden="true"></div>
+        <div class="lb-episodes">
+          <button type="button" data-open-episode="nereid">${icon("book")}<span>C-09 네레이드-4 — 394일의 구조 전체 읽기</span></button>
+          <button type="button" data-open-episode="guten">${icon("book")}<span>전자전 — 구텐 모르겐, 아인스 전체 읽기</span></button>
+        </div>
       </div>
     </header>
     <div class="lb-toolbar">
@@ -405,7 +516,7 @@ export function renderLibrary(el) {
         ${[["ALL", "전체"], ["eins", "EINS"], ["orca", "ORCA"], ["shared", "공통 · 교차"]].map(([v, label]) =>
           `<button type="button" data-lib-filter="${v}" class="${v === "ALL" ? "active" : ""}" aria-pressed="${v === "ALL"}">${label}<small>${countOf(v)}</small></button>`).join("")}
       </div>
-      <label class="lb-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="제목 · 청구기호 · 메모 검색" aria-label="도서관 검색"></label>
+      <label class="lb-search"><span aria-hidden="true">${icon("search")}</span><input type="search" placeholder="제목 · 청구기호 · 메모 검색" aria-label="도서관 검색"></label>
     </div>
     <div class="lb-body"></div>
     <footer class="lb-footer">${LIBRARY_META.footer.map((line) => `<p>${esc(line)}</p>`).join("")}</footer>
@@ -414,25 +525,45 @@ export function renderLibrary(el) {
   const body = el.querySelector(".lb-body");
   const input = el.querySelector(".lb-search input");
 
+  const SPOT = {
+    eins: ["#33506e", "#a8c8e0", "#f2c99a", "#1d344d", "#e8e2d2"],
+    orca: ["#b5503c", "#f2c99a", "#33506e", "#7d4a3a", "#e8e2d2"],
+    shared: ["#6b7250", "#d9b36c", "#33506e", "#b5503c", "#e8e2d2"],
+  };
   function card(r) {
     const open = openSet.has(r.no);
     const [title, ...rest] = r.title.split(" — ");
     const author = rest.join(" — ");
+    const sid = sectionId(r.section);
+    const no = String(r.no).padStart(2, "0");
     return `
-    <article class="lb-card lb-card-${sectionId(r.section)} ${open ? "open" : ""}" id="lib-record-${r.no}">
-      <div class="lb-spine" aria-hidden="true"><span>${String(r.no).padStart(2, "0")}</span></div>
-      <div class="lb-card-main">
-        <p class="lb-card-kicker"><span>${esc(r.category.replace(/^\d+\.\s*/, ""))}</span><span class="lb-call">${esc(r.call)}</span></p>
+    <article class="lb-card lb-card-${sid} ${open ? "open" : ""}" id="lib-record-${r.no}">
+      <span class="lb-vlabel" aria-hidden="true">${esc(sectionShort[sid])} · ${esc(r.call)}</span>
+      <div class="lb-page lb-page-left">
+        <p class="lb-runhead"><span>${esc(sectionShort[sid])} ARCHIVE</span><span>${esc(r.call)}</span></p>
+        <p class="lb-bignum" aria-hidden="true">${no}</p>
+        <p class="lb-card-kicker">${esc(r.category.replace(/^\d+\.\s*/, ""))}</p>
         <h3>${esc(title)}</h3>
         ${author ? `<p class="lb-author">${esc(author)}</p>` : ""}
         <p class="lb-loan">${esc(r.meta)}</p>
         <button type="button" class="lb-toggle" data-lib-toggle="${r.no}" aria-expanded="${open}">
-          ${open ? "접기" : "감상과 사서 메모 읽기"}<span aria-hidden="true">${open ? "⌃" : "⌄"}</span>
+          ${icon("book")}<span>${open ? "접기" : "감상과 사서 메모 읽기"}</span>
         </button>
+        <p class="lb-pageno" aria-hidden="true">— ${no} —</p>
+      </div>
+      <div class="lb-page lb-page-right">
+        <p class="lb-runhead"><span>대출 원부</span><span>No.${no}</span></p>
+        <div class="lb-specimen" aria-hidden="true">
+          <span class="lb-aa">Aa</span>
+          <span class="lb-chips">${SPOT[sid].map((c, i) =>
+            `<i style="background:${c};--chip-i:${i}"></i>`).join("")}</span>
+        </div>
+        <p class="lb-stamp" aria-hidden="true">${esc(r.call)}</p>
         <div class="lb-notes" ${open ? "" : "hidden"}>
           ${r.comments.map((c) => `<blockquote>${esc(c)}</blockquote>`).join("")}
           <p class="lb-memo">${esc(r.memo)}</p>
         </div>
+        <p class="lb-pageno" aria-hidden="true">— ${String(r.no + 1).padStart(2, "0")} —</p>
       </div>
     </article>`;
   }
@@ -463,6 +594,8 @@ export function renderLibrary(el) {
 
   if (el._lbClick) el.removeEventListener("click", el._lbClick);
   el._lbClick = (e) => {
+    const epBtn = e.target.closest("[data-open-episode]");
+    if (epBtn) { openEpisode(epBtn.dataset.openEpisode); return; }
     const filterBtn = e.target.closest("[data-lib-filter]");
     if (filterBtn) {
       filter = filterBtn.dataset.libFilter;
@@ -488,7 +621,7 @@ export function renderLibrary(el) {
       notes.hidden = !willOpen;
       cardEl.classList.toggle("open", willOpen);
       toggle.setAttribute("aria-expanded", String(willOpen));
-      toggle.innerHTML = `${willOpen ? "접기" : "감상과 사서 메모 읽기"}<span aria-hidden="true">${willOpen ? "⌃" : "⌄"}</span>`;
+      toggle.innerHTML = `${icon("book")}<span>${willOpen ? "접기" : "감상과 사서 메모 읽기"}</span>`;
       if (willOpen) openSet.add(no); else openSet.delete(no);
       if (willOpen && !reduced && window.gsap) {
         window.gsap.fromTo(notes.children, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, stagger: .06, ease: "power3.out", clearProps: "transform,opacity" });
@@ -501,4 +634,24 @@ export function renderLibrary(el) {
     draw();
   });
   draw();
+  // Color Thief(lokesh/color-thief, MIT): 도서관 사진에서 팔레트를 뽑아 색 칩으로 쓴다.
+  try {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue("--photo-library");
+    const url = raw.match(/url\("?(data:[^")]+)"?\)/)?.[1];
+    if (url && window.ColorThief) {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const palette = new window.ColorThief().getPalette(img, 6);
+          const slot = el.querySelector("[data-lb-palette]");
+          if (slot && palette?.length) {
+            slot.innerHTML = palette.map(([r, g, b], i) =>
+              `<i style="background:rgb(${r},${g},${b});--chip-i:${i}"></i>`).join("");
+            slot.classList.add("ready");
+          }
+        } catch {}
+      };
+      img.src = url;
+    }
+  } catch {}
 }
