@@ -1,6 +1,6 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC } from "./data.js?v=1798714200";
-import { LETTERS_FULL } from "./letters-data.js?v=1798714200";
-import { initCity } from "./city.js?v=1798714200";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798716800";
+import { LETTERS_FULL } from "./letters-data.js?v=1798716800";
+import { initCity } from "./city.js?v=1798716800";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -377,7 +377,7 @@ function renderPair(el) {
 }
 
 function renderTimeline(el) {
-  const seed = world.timelineData || (world.seedTimeline ? TIMELINE : []);
+  const seed = world.timelineData || (world.id === "shilla" ? SHILLA_TIMELINE : world.seedTimeline ? TIMELINE : []);
   const added = store.load(tlKey());
   let side = 0, no = 0;
   const seedHtml = seed.map((item) => {
@@ -423,7 +423,7 @@ function renderTimeline(el) {
   modal.addEventListener("keydown", (e) => { if (e.key === "Escape") closeScene(); });
   el.querySelectorAll("[data-scene]").forEach((card) => {
     const open = () => {
-      const scene = (world.timelineScenes || TIMELINE_SCENES)[Number(card.dataset.scene)]; if (!scene) return;
+      const scene = (world.timelineScenes || (world.id === "shilla" ? SHILLA_SCENES : TIMELINE_SCENES))[Number(card.dataset.scene)]; if (!scene) return;
       const chapters = seed.filter((x) => !x.part);
       modal.querySelector(".scene-period").textContent = chapters[Number(card.dataset.scene)]?.period || "";
       modal.querySelector(".scene-title").textContent = scene.title;
