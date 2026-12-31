@@ -1035,7 +1035,9 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
   function projectLabels() {
     const wpx = canvas.clientWidth, hpx = canvas.clientHeight;
     const detailFade = THREE.MathUtils.clamp((68 - state.dist) / 16, 0, 1);
+    const mobileChips = innerWidth <= 760;
     for (const { spot, el, v } of labelEls) {
+      if (mobileChips) { el.style.display = ""; el.style.left = ""; el.style.top = ""; continue; }
       const p = v.clone().project(camera);
       const behind = p.z > 1 || p.x < -1.15 || p.x > 1.15 || p.y < -1.15 || p.y > 1.15;
       el.style.display = behind ? "none" : "";

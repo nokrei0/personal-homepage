@@ -1,8 +1,8 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798770000";
-import { LETTERS_FULL } from "./letters-data.js?v=1798770000";
-import { initCity } from "./city.js?v=1798770000";
-import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798770000";
-import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798770000";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798773600";
+import { LETTERS_FULL } from "./letters-data.js?v=1798773600";
+import { initCity } from "./city.js?v=1798773600";
+import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798773600";
+import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798773600";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -102,6 +102,7 @@ function openWorldSelect() {
 let lockDrag = null;
 const lockEl = $("lockscreen");
 lockEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openWorldSelect(); } });
+addEventListener("keydown", (e) => { if (!lockEl.hidden && !lockEl.classList.contains("unlocked") && (e.key === "Enter" || e.key === " ") && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement?.tagName || "")) { e.preventDefault(); openWorldSelect(); } });
 lockEl.addEventListener("pointerdown", (e) => {
   lockDrag = { y: e.clientY, x: e.clientX, id: e.pointerId, t: performance.now() };
   try { lockEl.setPointerCapture?.(e.pointerId); } catch {}
@@ -464,7 +465,7 @@ function sheetHtml(card) {
   return `<section class="pair-sheet" hidden aria-label="${esc(card.title)}">
     <div class="phone" role="img" aria-label="${esc(card.title)} 단말기">
       <div class="phone-notch" aria-hidden="true"></div>
-      <div class="phone-status" aria-hidden="true"><span>${hhmm}</span><span class="phone-icons">▂▄▆ ▰▰▰▱</span></div>
+      <div class="phone-status" aria-hidden="true"><span>${hhmm}</span><span class="phone-icons"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="9" rx="1"/><rect x="12" y="8" width="3" height="12" rx="1"/><rect x="17" y="5" width="3" height="15" rx="1" opacity=".35"/></svg><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1.5" y="7" width="21" height="10" rx="3"/><rect x="3.5" y="9" width="13" height="6" rx="1.5" fill="currentColor" stroke="none"/><path d="M25 10.5v3" stroke-linecap="round"/></svg></span></div>
       <div class="phone-lock">
         <p class="phone-date">${esc(card.kicker || "")}</p>
         <p class="phone-clock">${hhmm}</p>
@@ -479,7 +480,7 @@ function sheetHtml(card) {
         ${rest.map(([dt, dd]) => `<div class="msg out"><span class="msg-tag">${esc(dt)}</span><p>${esc(dd)}</p></div>`).join("")}
         ${card.scribble ? `<div class="msg memo"><p>${esc(card.scribble)}</p></div>` : ""}
       </div>
-      <div class="phone-dock" aria-hidden="true"><span>✉</span><span>◷</span><span>✦</span><span>☰</span></div>
+      <div class="phone-dock" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 14.2 9.8 21.5 12 14.2 14.2 12 21.5 9.8 14.2 2.5 12 9.8 9.8Z"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></div>
       <a class="cta phone-cta" href="#timeline">TIMELINE →</a>
       <div class="phone-home" aria-hidden="true"></div>
     </div>
