@@ -35,7 +35,9 @@ const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersec
 function reveal(root) { root.querySelectorAll(".reveal").forEach((el) => io.observe(el)); }
 
 // ── 상태: 잠금화면 → 세계관 선택 → 세계관 접속 ──
-let world = null; // 접속한 세계관
+let world = null; // 접속한 세계관 (시간선 적용본)
+let baseWorld = null; // 선택한 세계관 원본
+let timelineView = "main74"; // 3번 세계관 시간선: personal | main74
 const $ = (id) => document.getElementById(id);
 
 // 잠금화면 시계
@@ -95,10 +97,41 @@ function cityWorld(w) {
   }));
   if (!spots.some((sp) => sp.id === "letters" && !sp.detail))
     spots.push({ id: "letters", tag: "LETTERS", ko: "편지 모아보기", pos: [-38, 0, 26], detail: false });
-  return { ...w, spots };
+  return { ...w, spots, timelineView: w.timelineView || null };
 }
-function enterWorld(w, hash = "home") {
-  world = w;
+
+function applyTimeline(w) {
+  if (!w.timelines) return w;
+  const view = w.timelines[timelineView] || w.timelines.main74;
+  return { ...w, ...view, id: w.id, title: w.title, accent: w.accent, accent2: w.accent2,
+           hasLetters: w.hasLetters, seedTimeline: w.seedTimeline, seedOoc: w.seedOoc,
+           emptyLettersText: w.emptyLettersText, emptyGalleryText: w.emptyGalleryText,
+           timelineView: view.id };
+}
+function openTimelineClock() {
+  const el = $("timeline-clock");
+  el.hidden = false;
+  const face = $("clock-face");
+  face.classList.remove("rewind", "forward");
+  void face.offsetWidth;
+  face.classList.add(timelineView === "personal" ? "rewind" : "forward");
+}
+function closeTimelineClock() { $("timeline-clock").hidden = true; }
+document.querySelectorAll("[data-timeline]").forEach((b) => b.addEventListener("click", () => {
+  const next = b.dataset.timeline;
+  const face = $("clock-face");
+  face.classList.remove("rewind", "forward");
+  void face.offsetWidth;
+  face.classList.add(next === "personal" ? "rewind" : "forward");
+  timelineView = next;
+  setTimeout(() => { closeTimelineClock(); if (baseWorld) enterWorld(baseWorld, (location.hash || "#home").slice(1), true); }, reduced ? 0 : 850);
+}));
+$("timeline-switch").addEventListener("click", openTimelineClock);
+function enterWorld(w, hash = "home", keepTimeline = false) {
+  baseWorld = w;
+  world = applyTimeline(w);
+  w = world;
+  $("timeline-switch").hidden = !baseWorld.timelines;
   document.body.dataset.world = w.id;
   document.body.style.setProperty("--accent", w.accent);
   document.body.style.setProperty("--accent2", w.accent2);
@@ -127,6 +160,7 @@ function enterWorld(w, hash = "home") {
   renderAll();
   showSelect(false);
   if (location.hash !== "#" + hash) location.hash = hash; else route();
+  if (baseWorld.timelines && !keepTimeline) openTimelineClock();
 }
 
 // ── 세계관별 localStorage (OOC·타임라인 추가분) ──
@@ -134,11 +168,13 @@ const store = {
   load(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } },
   save(key, v) { localStorage.setItem(key, JSON.stringify(v)); },
 };
-const oocKey = () => `nok-ooc-${world.id}`;
-const tlKey = () => `nok-timeline-${world.id}`;
+const viewSuffix = () => world.timelineView ? `-${world.timelineView}` : "";
+const oocKey = () => `nok-ooc-${world.id}${viewSuffix()}`;
+const tlKey = () => `nok-timeline-${world.id}${viewSuffix()}`;
 function loadOoc() {
   const items = store.load(oocKey());
   if (!items.length && world.id === "nullpunkt") return store.load("nok-ooc-items"); // v2 마이그레이션
+  if (!items.length && world.id === "ep74" && world.timelineView === "main74") return store.load("nok-ooc-ep74"); // 시간선 분리 전 데이터
   return items;
 }
 
@@ -339,7 +375,7 @@ function renderOoc(el) {
           </div></article>`).join("")}
         ${world.seedOoc ? OOC.map((o) => `<article class="panel reveal"><div class="period">${esc(o.period)}</div>
           <div><h3>${esc(o.kind)}</h3><p>${esc(o.desc)}</p></div></article>`).join("") : ""}
-        ${!items.length && !world.seedOoc ? `<div class="empty-state"><p>아직 OOC 기록이 없습니다. 비밀번호를 넣고 첫 기록을 붙여넣으세요.</p></div>` : ""}
+        ${!items.length && !world.seedOoc ? `<div class="empty-state"><p>${esc(world.emptyOocText || "아직 OOC 기록이 없습니다. 비밀번호를 넣고 첫 기록을 붙여넣으세요.")}</p></div>` : ""}
       </div>`;
     reveal(el);
     wireLockBar(el, draw);

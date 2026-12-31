@@ -47,6 +47,7 @@ function normalizeWorld(world) {
     accent2: hex(world?.accent2, d.accent2),
     mapTitle: typeof world?.mapTitle === "string" && world.mapTitle ? world.mapTitle : d.mapTitle,
     spots: spots.length ? spots : DEFAULT_SPOTS,
+    timelineView: world?.timelineView === "personal" ? "personal" : world?.timelineView === "main74" ? "main74" : null,
   };
 }
 
@@ -581,6 +582,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
     }
 
     function buildEp74() {
+      const personal = w.timelineView === "personal"; // 3년 전 개인챗 / 약 3년 뒤 74죽
       hanRiver();
       tower(-6, -10, 36); // 남산타워
       wire(new THREE.ConeGeometry(14, 9, 8, 2, true), -6, 4.5, -10, mats.dim);
@@ -656,15 +658,16 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       const pencil = wire(new THREE.CylinderGeometry(0.16, 0.16, 4.6, 6), 1.5, 5.25, 2.4, mats.edgeAccent2, desk);
       pencil.rotation.z = Math.PI / 2; pencil.rotation.y = 0.5;
 
-      // 74 카운트다운 링: 74 세그먼트 중 일부 점등 (중앙)
+      // 유예 링: 재심사 D-90 세그먼트 (74죽) / 되감기 링 (3년 전)
       keepOut.push([-8, 12, 20]);
       const cd = new THREE.Group(); cd.position.set(-8, 0.5, 12); add(cd);
       circleLine(0, 0, 0, 21.5, mats.dim, { parent: cd });
       circleLine(0, 0, 0, 26.5, mats.dim, { parent: cd });
-      const LIT = 47; // 74화까지 남은 분량만큼 점등된 상태
+      const SEG = personal ? 36 : 90;
+      const LIT = personal ? 12 : 90; // 남은 유예 기간만큼 점등
       const segMats = [];
-      for (let i = 0; i < 74; i++) {
-        const a = (i / 74) * Math.PI * 2 - Math.PI / 2;
+      for (let i = 0; i < SEG; i++) {
+        const a = (i / SEG) * Math.PI * 2 - Math.PI / 2;
         const lit = i < LIT;
         const m = lineMat(lit ? accent : mix(w.accent, "#141c30", 0.6), lit ? 0.95 : 0.3);
         segMats.push(m);
@@ -672,9 +675,9 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
         s.rotation.y = -a;
       }
       localAnimators.push((tt, red) => {
-        const hot = red ? LIT : Math.floor(tt * 2.2) % 74; // 다음 화가 깜빡인다
+        const hot = red ? LIT : Math.floor(tt * 2.2) % SEG;
         segMats.forEach((m, i) => { m.opacity = i === hot ? 1 : i < LIT ? 0.95 : 0.3; });
-        if (!red) cd.rotation.y = tt * 0.012;
+        if (!red) cd.rotation.y = tt * (personal ? -0.05 : 0.012); // 3년 전은 되감기 방향
       });
 
       // 반복 루프 링: 동심원 회전 (원고 지점 위)
@@ -697,7 +700,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
         seg(Math.cos(a) * 6.1, 17 + Math.sin(a) * 6.1, 0, Math.cos(a) * 6.9, 17 + Math.sin(a) * 6.9, 0,
-          i === 2 ? mats.edgeAccent2 : mats.landmark2, clock); // 74 → 7시 4분 자리 강조
+          i === 0 ? mats.edgeAccent2 : mats.landmark2, clock); // 자정 자리 강조
       }
       const hourHand = line([new THREE.Vector3(0, 0, 0.2), new THREE.Vector3(0, 4.2, 0.2)], mats.landmark, clock);
       hourHand.position.set(0, 17, 0);
@@ -708,9 +711,10 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       beacon(64, 17, 16.6, accent, 0.55);
       localAnimators.push((tt, red) => {
         const base = red ? 0 : tt;
-        hourHand.rotation.z = -((7.07 / 12) * Math.PI * 2) - base * 0.004;
-        minHand.rotation.z = -((4 / 60) * Math.PI * 2) - base * 0.05;
-        secHand.rotation.z = -base * 0.6;
+        const dir = personal ? 1 : -1; // 3년 전: 시계가 되감아진다
+        hourHand.rotation.z = -((11.9 / 12) * Math.PI * 2) + dir * base * 0.02;
+        minHand.rotation.z = -((58 / 60) * Math.PI * 2) + dir * base * 0.24;
+        secHand.rotation.z = dir * base * 1.4;
       });
 
 
@@ -732,7 +736,8 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
         for (const [ring, ph] of gateRings) ring.rotation.z = Math.sin(tt * 0.9 + ph) * 0.35;
       });
 
-      // 붕괴 게이트: 뒤틀린 대형 링 + 균열선 (동남)
+      // 붕괴 게이트: 뒤틀린 대형 링 + 균열선 (동남, 74죽 시점)
+      if (!personal) {
       keepOut.push([56, 22, 17]);
       const collapsed = new THREE.Group(); collapsed.position.set(56, 10, 22); collapsed.rotation.y = -0.5; add(collapsed);
       const cPts = [];
@@ -754,6 +759,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
         warn.scale.setScalar(red ? 1 : (Math.sin(tt * 4.2) > 0 ? 1.35 : 0.55)); // 붉은 경고 점멸
       });
       flatRing(56, 22, 13.5, 14.1, mats.edgeAccent2, 0.5); // 격리 구역선
+      }
 
       // 센터 본관 + 회복실 붉은 경고등 (중앙 북쪽)
       keepOut.push([16, -30, 17]);
@@ -773,7 +779,8 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       beacon(16, 45.8, -30, accent, 0.85);
       circleLine(16, 26, -30, 15.5, mats.edgeAccent, { dashed: true }); // 센터 관제 링
 
-      // 출력 비교 바: 전담 A급 49 vs S급 한도윤 97 (서남)
+      // 출력 비교 바: 전담 가이드 49 vs S급 한도윤 97 (서남, 74죽 시점)
+      if (!personal) {
       keepOut.push([-52, 14, 14]);
       const barBase = new THREE.Group(); barBase.position.set(-52, 0, 14); barBase.rotation.y = 0.35; add(barBase);
       wire(new THREE.BoxGeometry(16, 0.8, 7), 0, 0.4, 0, mats.landmark2, barBase);
@@ -784,6 +791,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       beacon(-56, 0.8 + 49 * 0.22 + 1, 14, accent, 0.55);
       beacon(-48, 0.8 + 97 * 0.22 + 1, 14, accent2, 0.7);
       seg(-56, 0.8 + 49 * 0.22, 14, -48, 0.8 + 49 * 0.22, 14, mats.dim); // 49 기준선
+      }
 
       // 새벽 수영장: 레인 풀 (서쪽)
       keepOut.push([-70, -6, 15]);
@@ -796,6 +804,29 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       seg(-9.5, 5.2, -4.5, 9.5, 5.2, -4.5, mats.edgeAccent2, pool); // 배영 깃발줄
       seg(-9.5, 5.2, 4.5, 9.5, 5.2, 4.5, mats.edgeAccent2, pool);
 
+
+      if (personal) {
+        // 제0팀 사무실 밤: 책상·억제제·그을린 소매의 불꽃 (3년 전)
+        keepOut.push([0, -18, 16]);
+        const office = new THREE.Group(); office.position.set(0, 0, -18); office.rotation.y = 0.15; add(office);
+        wire(new THREE.BoxGeometry(22, 12, 14), 0, 6, 0, mats.landmark, office);
+        solid(new THREE.BoxGeometry(21.8, 12, 13.8), 0, 6, 0, mats.face, office);
+        for (let f = 0; f < 3; f++) for (let cxi = 0; cxi < 6; cxi++)
+          wire(new THREE.BoxGeometry(2.2, 2.4, 0.15), -8.5 + cxi * 3.4, 3 + f * 3.6, 7.05,
+            f === 1 && cxi > 2 ? mats.edgeAccent2 : mats.edgeAccent, office); // 밤 사무실 불빛
+        wire(new THREE.BoxGeometry(10, 0.7, 4.5), 0, 13.2, 3, mats.landmark2, office); // 책상 상판
+        const syringe = wire(new THREE.CylinderGeometry(0.35, 0.35, 5.5, 8), -2.5, 14.2, 3, mats.edgeAccent, office);
+        syringe.rotation.z = Math.PI / 2.3; // 억제제 주사기
+        seg(-4.6, 15.2, 3, -6.4, 16.4, 3, mats.landmark, office); // 바늘
+        const flame = wire(new THREE.ConeGeometry(2.1, 6.5, 9, 3, true), 4.2, 16.8, 3, mats.edgeAccent2, office);
+        const flameCore = wire(new THREE.ConeGeometry(1.1, 4.2, 8, 2, true), 4.2, 15.9, 3, mats.edgeAccent, office);
+        localAnimators.push((tt, red) => { // 그을린 소매의 잔불
+          const k = red ? 1 : 1 + Math.sin(tt * 5.2) * 0.14;
+          flame.scale.set(k, 1 + Math.sin(tt * 6.1) * 0.1, k);
+          flameCore.rotation.y = red ? 0 : tt * 1.8;
+        });
+        beacon(0, 21, -18, accent2, 0.8);
+      }
       route([[-56, -32], [-6, -10], [34, 14]], mats.edgeAccent);
       route([[52, -44], [20, -16], [-8, 12], [34, 14]], mats.edgeAccent2);
       route([[-56, -32], [-30, 8], [-8, 12]], mats.edgeAccent2);

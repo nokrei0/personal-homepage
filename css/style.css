@@ -357,3 +357,44 @@ body[data-world="ep74"]{--gold:#7fe0d4}
 .gauge-label b{color:var(--accent)}
 .gauge.bar i{animation:none}
 @media (prefers-reduced-motion:reduce){.hud-ticker span{animation:none}}
+
+/* ── 3번 세계관 시간선 시계 ── */
+#timeline-clock{position:fixed;inset:0;z-index:95;display:grid;place-items:center;overflow:auto;
+  padding:5vh clamp(16px,5vw,56px);
+  background:radial-gradient(900px 560px at 50% 30%,rgba(63,216,200,.16),transparent 62%),
+             radial-gradient(800px 520px at 85% 110%,rgba(154,127,224,.18),transparent 60%),rgba(4,6,11,.94);
+  backdrop-filter:blur(6px);animation:fade .4s var(--ease)}
+#timeline-clock[hidden]{display:none}
+.clock-card{text-align:center;max-width:820px;width:100%}
+.clock-card .eyebrow{font-size:11px;letter-spacing:.24em;color:#3fd8c8;margin:0 0 18px}
+.clock-card h1{font-size:clamp(26px,4.6vw,42px);margin:20px 0 8px}
+.clock-card .lead{color:var(--muted);line-height:1.8;margin:0 auto;max-width:600px}
+.clock-face{position:relative;width:min(240px,58vw);aspect-ratio:1;margin:0 auto;border-radius:50%;
+  border:2px solid rgba(63,216,200,.75);
+  background:radial-gradient(circle at 50% 45%,rgba(63,216,200,.14),transparent 62%),rgba(10,16,32,.75);
+  box-shadow:0 0 0 10px rgba(63,216,200,.06),0 30px 70px rgba(0,0,0,.65),inset 0 0 40px rgba(154,127,224,.25)}
+.clock-face::before{content:"";position:absolute;inset:12px;border:1px dashed rgba(154,127,224,.65);border-radius:50%}
+.clock-tick{position:absolute;font-family:ui-monospace,monospace;font-size:14px;color:var(--ink);transform:translate(-50%,-50%)}
+.clock-tick.t12{left:50%;top:9%}.clock-tick.t3{left:91%;top:50%}.clock-tick.t6{left:50%;top:91%}.clock-tick.t9{left:9%;top:50%}
+.clock-hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:999px;background:var(--ink)}
+.clock-hand.hour{width:7px;height:26%;margin-left:-3.5px;transform:rotate(215deg)}
+.clock-hand.minute{width:5px;height:38%;margin-left:-2.5px;background:#3fd8c8;transform:rotate(24deg)}
+.clock-hand.second{width:2px;height:44%;margin-left:-1px;background:#9a7fe0;transform:rotate(160deg)}
+.clock-pin{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);
+  border-radius:50%;background:#3fd8c8;box-shadow:0 0 18px rgba(63,216,200,.9)}
+.clock-face.rewind .hour{animation:clockRewind .85s cubic-bezier(.6,0,.2,1)}
+.clock-face.rewind .minute{animation:clockRewind 1.5s cubic-bezier(.6,0,.2,1)}
+.clock-face.rewind .second{animation:clockRewind .85s linear 2}
+.clock-face.forward .hour{animation:clockForward .85s cubic-bezier(.2,.7,.3,1)}
+.clock-face.forward .minute{animation:clockForward 1.5s cubic-bezier(.2,.7,.3,1)}
+.clock-face.forward .second{animation:clockForward .85s linear 2}
+@keyframes clockRewind{from{transform:rotate(720deg)}to{transform:rotate(0deg)}}
+@keyframes clockForward{from{transform:rotate(-720deg)}to{transform:rotate(0deg)}}
+.clock-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:32px;text-align:left}
+.clock-choice{border:1px solid rgba(63,216,200,.5);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:8px;
+  background:linear-gradient(165deg,rgba(63,216,200,.14),rgba(10,16,32,.7) 58%);transition:all .3s var(--spring)}
+.clock-choice:hover{transform:translateY(-4px);border-color:#3fd8c8;box-shadow:0 22px 48px rgba(0,0,0,.55)}
+.clock-choice-no{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.24em;color:#3fd8c8}
+.clock-choice-title{font-size:21px;font-weight:800;line-height:1.35;word-break:keep-all}
+.clock-choice-sub{color:var(--muted);font-size:13.5px;line-height:1.7}
+@media (prefers-reduced-motion:reduce){.clock-face .clock-hand{animation:none!important}}

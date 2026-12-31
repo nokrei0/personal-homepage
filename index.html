@@ -36,6 +36,34 @@
   <button type="button" class="cta" id="world-about">ABOUT · 녹 소개</button>
 </div>
 
+
+<!-- 3번 세계관 시간선 선택 (시계 되감기/감기) -->
+<div id="timeline-clock" hidden role="dialog" aria-modal="true" aria-label="시간선 선택">
+  <div class="clock-card">
+    <p class="eyebrow">나는 74화에 죽는다 · 두 개의 시간선</p>
+    <div class="clock-face" id="clock-face" aria-hidden="true">
+      <span class="clock-tick t12">12</span><span class="clock-tick t3">3</span>
+      <span class="clock-tick t6">6</span><span class="clock-tick t9">9</span>
+      <i class="clock-hand hour"></i><i class="clock-hand minute"></i><i class="clock-hand second"></i>
+      <b class="clock-pin"></b>
+    </div>
+    <h1 id="clock-title">어느 시점으로 볼까요</h1>
+    <p class="lead" id="clock-desc">시계를 되감으면 3년 전 개인챗 도입부, 앞으로 감으면 약 3년 뒤 74죽 시점입니다.</p>
+    <div class="clock-choices">
+      <button type="button" class="clock-choice" data-timeline="personal">
+        <span class="clock-choice-no">◀◀ 3년 전</span>
+        <span class="clock-choice-title">차무혁 개인챗 — 나의 영웅</span>
+        <span class="clock-choice-sub">전담 가이드 출근 사흘째 밤 · 제0팀 사무실 · 억제제와 그을린 소매</span>
+      </button>
+      <button type="button" class="clock-choice" data-timeline="main74">
+        <span class="clock-choice-no">약 3년 뒤 ▶▶</span>
+        <span class="clock-choice-title">74죽 시점 — 석 달의 유예</span>
+        <span class="clock-choice-sub">팀장실 해임 건의서 · 한도윤 배치 · 재심사 D-90 · 동화 게이지</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <header class="topbar" id="topbar" hidden>
   <button type="button" class="brand" id="brand-home">녹 <span id="brand-world">· ARCHIVE OF WORLDS</span></button>
   <nav class="textmenu" aria-label="주 메뉴">
@@ -45,6 +73,7 @@
     <a href="#letters">LETTERS</a>
     <a href="#ooc">OOC</a>
     <a href="#photo">PHOTO</a>
+    <button type="button" class="menu-switch" id="timeline-switch" hidden>◷ 시간선</button>
     <button type="button" class="menu-switch" id="world-switch">세계관 전환</button>
   </nav>
 </header>
