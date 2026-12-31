@@ -75,3 +75,38 @@
 - 페어는 휴대폰 단말기: 노치·상태바·잠금화면 시계·알림 카드·메시지 말풍선·도크·홈 바.
   사진 없음. 그라데이션·도형·타이포만 사용. 새 이미지는 승인 후에만.
 - UI 설명문 최소화: 라벨과 콘텐츠만 남긴다.
+
+## v7 개정 (2027-01-01) — ARCHIVE EDITORIAL · PLAYLIST/LIBRARY
+- 방향: 어두운 HUD·스캔라인·카드 그리드를 걷어내고, 밝은 종이색 배경(#f3efe6), 잉크색 본문,
+  얇은 선, 도트 질감, 대형 헤드라인과 작은 모노 라벨의 대비로 고급 아카이브·에디토리얼 질감을 만든다.
+  세계관 시간대 색(Nullpunkt 새벽, 신라 밤, 74죽 황혼)은 잠금화면·세계관 카드·3D 지도·단말기에 남기고,
+  일반 페이지는 종이 위 기록물처럼 읽히게 한다. 선택 화면에 시간대 라벨은 넣지 않는다.
+- 참고 원칙: Refero Styles식 토큰 고정, Navbar Gallery식 떠 있는 유리 내비, Magic UI식 절제된 비대칭 벤토와
+  옅은 테두리·도트, React Bits식 스크램블, Emil/Motion식 눌림·스프링 미세 인터랙션,
+  Paper Shaders식 배경 질감은 CSS 도트/그라데이션으로 가볍게 구현한다. React 전용 컴포넌트는 복제하지 않는다.
+- 실제 도입 라이브러리:
+  - Anime.js 4.5.0 (MIT, juliangarnier/anime): `vendor/anime.esm.min.js` 약 116KB. PLAYLIST/LIBRARY 제목
+    스크램블과 섹션 stagger 진입에만 쓴다. 라이선스는 `vendor/anime-LICENSE.md`.
+  - Lenis 1.3.32 (MIT, darkroom.engineering): `vendor/lenis.min.js` 약 25KB. 데스크톱 일반 페이지에서만
+    부드러운 스크롤을 켜고, 홈 지도·잠금·선택·모바일·reduced-motion에서는 끈다. 라이선스는 `vendor/lenis-LICENSE`.
+  - Motion/Radix/Magic UI/React Bits/cmdk/React Dropzone: React 전용이라 원칙만 옮겼다.
+  - Chroma.js: 런타임 필요가 없어 제외. 팔레트는 CSS 변수와 color-mix로 파생한다.
+  - Paper Shaders: WebGL 비용 대비 이득이 작아 CSS 질감으로 대체했다.
+  - ECharts: 현재 콘텐츠에 차트가 필요하지 않아 제외. 다크모드 토글: 세계관 시간대 테마와 충돌해 제외.
+- 프레임워크 판단: React/Vite로 전환하면 3D 지도, OOC localStorage, 편지·명장면 데이터, 신라 민원,
+  74죽 시간선까지 다시 묶어야 해 기능 손실 위험이 크다. 현재 정적 바닐라 구조를 유지하고,
+  필요한 모션만 Anime.js/Lenis로 보강하는 편이 GitHub Pages 배포와 모바일 성능에 유리하다.
+- PLAYLIST: Nullpunkt 전용. 38곡, ALL/ORCA/EINS/SHARED/J-POP 필터, Player/List, iPod LCD·클릭휠,
+  바이닐·톤암, YouTube IFrame 재생과 embed 폴백, 드래그 도크, 하단 seek, 트랙 드로어,
+  YouTube Music/YouTube/Spotify/Apple Music/Melon 열기·링크 복사를 유지한다.
+- LIBRARY: Nullpunkt 전용. 대출 원부 15건, 섹션 필터, 검색, 색인, 아코디언 상세, 감상 코멘트와
+  사서 메모를 유지한다. 모바일에서는 표가 아니라 원부 카드/아코디언으로 읽힌다.
+- 모바일: 720px 이하에서 햄버거 시트 메뉴, 44px 이상 터치 영역, 본문 16px, 입력 16px(iOS 확대 방지),
+  safe-area, 하단 플레이어와 콘텐츠 겹침 방지, 드로어/모달 하단 시트, 지도 라벨 축소를 적용한다.
+- dongps88 링크 반영: Magic UI식 밝은 뉴트럴 벤토·옅은 테두리·도트 질감·호버 미세 인터랙션을
+  세계관 선택과 패널에 절제해 적용했다. Radix는 접근성 상호작용 원칙(포커스 표시, aria, 44px 터치)만 참고했다.
+  cmdk/ECharts/Dropzone/다크모드 토글은 실제 필요가 없어 넣지 않았다.
+- 0xluffy_eth 링크 반영: 디자인 스킬 저장소들은 설치하지 않고 impeccable/taste/UX/GSAP/디자인 규격 관점을
+  자가 점검 기준으로 삼았다. 영상에서는 단색 배경+크림 텍스트+작은 노란 마커, 점 질감 오브제,
+  좌상단 대형 헤드라인, 아주 작은 대문자 메타 라벨, 넓은 여백을 세계관 선택/잠금/히어로에 절제해 옮겼다.
+  모바일에서는 상하 스택과 가독성을 우선한다.

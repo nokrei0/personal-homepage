@@ -1,9 +1,29 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798719200";
-import { LETTERS_FULL } from "./letters-data.js?v=1798719200";
-import { initCity } from "./city.js?v=1798719200";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798726400";
+import { LETTERS_FULL } from "./letters-data.js?v=1798726400";
+import { initCity } from "./city.js?v=1798726400";
+import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798726400";
+import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798726400";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let lenis = null, lenisRaf = 0;
+function setSmoothScroll(enabled) {
+  const can = enabled && !reduced && matchMedia("(hover: hover) and (pointer: fine)").matches && window.Lenis;
+  if (can && !lenis) {
+    lenis = new window.Lenis({ duration: 1.05, smoothWheel: true, anchors: false });
+    const raf = (time) => { lenis?.raf(time); lenisRaf = requestAnimationFrame(raf); };
+    lenisRaf = requestAnimationFrame(raf);
+  } else if (!can && lenis) {
+    cancelAnimationFrame(lenisRaf); lenis.destroy(); lenis = null;
+  }
+}
+function animatePage(view) {
+  if (reduced || !view) return;
+  const title = view.querySelector("h1.scramble");
+  if (title) animate(title, { innerHTML: scrambleText({ text: title.dataset.text || title.textContent, chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·—", duration: 650 }) });
+  const targets = view.querySelectorAll(".np-head,.np-toolbar,.np-stage,.np-now,.np-track-row,.lib-head,.lib-toolbar,.lib-index,.lib-section");
+  if (targets.length) animate(targets, { opacity: [0, 1], y: [18, 0], duration: 620, delay: stagger(28, { start: 40 }), ease: "outCubic" });
+}
 
 // ── 비밀번호: 고정값. 평문은 코드에 없고 SHA-256 해시만 둔다.
 // 4자리 숫자는 경우의 수가 1만 개뿐이라 약하다. 실제 보안이 아니라
@@ -96,12 +116,21 @@ $("world-about").addEventListener("click", () => {
 });
 $("world-switch").addEventListener("click", () => showSelect(true));
 $("brand-home").addEventListener("click", () => { location.hash = "home"; });
+$("menu-toggle").addEventListener("click", () => {
+  const open = document.body.classList.toggle("menu-open");
+  $("menu-toggle").setAttribute("aria-expanded", String(open));
+  $("menu-toggle").setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+});
+document.querySelectorAll(".textmenu a").forEach((a) => a.addEventListener("click", () => {
+  document.body.classList.remove("menu-open");
+  $("menu-toggle").setAttribute("aria-expanded", "false");
+}));
 
 function showSelect(show) {
   $("world-select").hidden = !show;
   $("topbar").hidden = show;
   $("footer").hidden = show;
-  if (show) { for (const id of ["home", ...Object.keys(RENDER)]) $("view-" + id).hidden = true; city?.setActive(false); }
+  if (show) { setSmoothScroll(false); stopPlaylist(); document.body.classList.remove("menu-open"); for (const id of ["home", ...Object.keys(RENDER)]) $("view-" + id).hidden = true; city?.setActive(false); }
   else route();
 }
 
@@ -117,6 +146,10 @@ function cityWorld(w) {
   }));
   if (w.id !== "ep74" && !spots.some((sp) => sp.id === "letters" && !sp.detail))
     spots.push({ id: "letters", tag: "LETTERS", ko: "편지 모아보기", pos: [-38, 0, 26], detail: false });
+  if (w.id === "nullpunkt") {
+    if (!spots.some((sp) => sp.id === "playlist")) spots.push({ id: "playlist", tag: "PLAYLIST", ko: "ARCHIVE STREAM", pos: [34, 0, 30], detail: false });
+    if (!spots.some((sp) => sp.id === "library")) spots.push({ id: "library", tag: "LIBRARY", ko: "대출 원부", pos: [-34, 0, -28], detail: false });
+  }
   return { ...w, spots, timelineView: w.timelineView || null };
 }
 
@@ -309,8 +342,10 @@ function enterWorld(w, hash = "home", keepTimeline = false) {
   document.body.style.setProperty("--accent", w.accent);
   document.body.style.setProperty("--accent2", w.accent2);
   (w.sky || []).forEach((c, i) => document.body.style.setProperty("--sky" + (i + 1), c));
-  $("brand-world").textContent = "· " + w.title.toUpperCase();
+  $("brand-world").textContent = w.title.toUpperCase();
   document.querySelector('.textmenu a[href="#letters"]').hidden = w.id === "ep74";
+  document.querySelectorAll("[data-nullpunkt-only]").forEach((a) => { a.hidden = w.id !== "nullpunkt"; });
+  if (w.id !== "nullpunkt") stopPlaylist();
   $("home-title").dataset.text = w.homeTitle || w.title; kinetic($("home-title"));
   $("home-sub").textContent = w.homeSub || "";
   $("hud-title").textContent = w.mapTitle || "TACTICAL MAP";
@@ -615,7 +650,7 @@ function renderPhoto(el) {
     <div class="empty-state reveal"><p>${esc(world.emptyGalleryText || "—")}</p></div>`;
 }
 
-const RENDER = { about: renderAbout, pair: renderPair, timeline: renderTimeline, letters: renderLetters, ooc: renderOoc, photo: renderPhoto };
+const RENDER = { about: renderAbout, pair: renderPair, timeline: renderTimeline, letters: renderLetters, playlist: renderPlaylist, library: renderLibrary, ooc: renderOoc, photo: renderPhoto };
 function renderAll() {
   for (const [id, fn] of Object.entries(RENDER)) { const el = $("view-" + id); fn(el); reveal(el); }
 }
@@ -623,16 +658,19 @@ function renderAll() {
 function route() {
   if (!world) return;
   const rawId = (location.hash || "#home").slice(1);
-  const id = world.id === "ep74" && rawId === "letters" ? "home" : rawId;
+  const id = (world.id === "ep74" && rawId === "letters") || (world.id !== "nullpunkt" && (rawId === "playlist" || rawId === "library")) ? "home" : rawId;
+  if (id !== "playlist") stopPlaylist();
   const isHome = id === "home" || !RENDER[id];
   $("view-home").hidden = !isHome;
   for (const key of Object.keys(RENDER)) $("view-" + key).hidden = isHome || key !== id;
   document.body.classList.toggle("on-home", isHome);
+  setSmoothScroll(!isHome);
   document.querySelectorAll(".textmenu a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
   city?.setActive(isHome);
   if (!isHome) {
     scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-    kinetic(document.querySelector(`#view-${id} .scramble`));
+    if (id === "playlist" || id === "library") animatePage($("view-" + id));
+    else kinetic(document.querySelector(`#view-${id} .scramble`));
   }
 }
 addEventListener("hashchange", route);

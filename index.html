@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>녹 — 개인 홈페이지</title>
 <meta name="description" content="녹의 개인 홈페이지">
-<link rel="stylesheet" href="css/style.css?v=1798719200">
+<link rel="stylesheet" href="css/style.css?v=1798726400">
 <script type="importmap">
 { "imports": { "three": "./js/vendor/three.module.js" } }
 </script>
@@ -40,12 +40,15 @@
 
 
 <header class="topbar" id="topbar" hidden>
-  <button type="button" class="brand" id="brand-home">녹 <span id="brand-world">· ARCHIVE OF WORLDS</span></button>
-  <nav class="textmenu" aria-label="주 메뉴">
+  <button type="button" class="brand" id="brand-home"><span class="brand-mark">녹</span><span id="brand-world">ARCHIVE OF WORLDS</span></button>
+  <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="main-menu" aria-label="메뉴 열기"><span></span><span></span></button>
+  <nav class="textmenu" id="main-menu" aria-label="주 메뉴">
     <a href="#about">ABOUT</a>
     <a href="#pair">PAIR</a>
     <a href="#timeline">TIMELINE</a>
     <a href="#letters">LETTERS</a>
+    <a href="#playlist" data-nullpunkt-only>PLAYLIST</a>
+    <a href="#library" data-nullpunkt-only>LIBRARY</a>
     <a href="#ooc">OOC</a>
     <a href="#photo">PHOTO</a>
     <button type="button" class="menu-switch" id="world-switch">세계관 전환</button>
@@ -87,11 +90,14 @@
 <section id="view-timeline" class="view page" hidden></section>
 <section id="view-letters" class="view page" hidden></section>
 <section id="view-ooc" class="view page" hidden></section>
+<section id="view-playlist" class="view page page-wide" hidden></section>
+<section id="view-library" class="view page page-wide" hidden></section>
 <section id="view-photo" class="view page" hidden></section>
 
 <footer class="footer" id="footer" hidden>
 </footer>
 
-<script type="module" src="js/main.js?v=1798719200"></script>
+<script src="vendor/lenis.min.js?v=1798726400"></script>
+<script type="module" src="js/main.js?v=1798726400"></script>
 </body>
 </html>
