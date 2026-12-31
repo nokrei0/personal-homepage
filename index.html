@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>녹 — 개인 홈페이지</title>
+<meta name="description" content="녹의 개인 홈페이지. 세계관과 서사의 타임라인, 편지와 기록의 목록, 갤러리. 대화 원문은 공개하지 않습니다.">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./js/vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home">녹 <span>· ARCHIVE OF WORLDS</span></a>
+  <nav class="textmenu" aria-label="주 메뉴">
+    <a href="#about">ABOUT</a>
+    <a href="#pair">PAIR</a>
+    <a href="#timeline">TIMELINE</a>
+    <a href="#letters">LETTERS</a>
+    <a href="#ooc">OOC</a>
+    <a href="#photo">PHOTO</a>
+  </nav>
+</header>
+
+<!-- 홈: 3D 세계관 탐색 -->
+<main id="view-home" class="view view-home">
+  <canvas id="city" aria-label="탐색 가능한 3D 세계관 지도. 드래그로 이동, 휠 또는 핀치로 확대·축소, 지점 라벨을 눌러 이동합니다."></canvas>
+  <div id="labels" aria-hidden="false"></div>
+  <div class="home-hint">
+    <p class="home-title">세 개의 세계가 있는 밤의 도시</p>
+    <p class="home-sub">드래그해 돌아다니고, 확대해 보세요. 지점을 누르면 그곳으로 들어갑니다.</p>
+  </div>
+  <div class="zoomctl" role="group" aria-label="확대 축소">
+    <button id="zoom-in" type="button" aria-label="확대">+</button>
+    <button id="zoom-out" type="button" aria-label="축소">−</button>
+    <button id="zoom-reset" type="button" aria-label="처음 위치로">⌂</button>
+  </div>
+  <noscript><p class="noscript">3D 탐색은 자바스크립트가 필요합니다. 위 메뉴로 각 칸에 들어갈 수 있습니다.</p></noscript>
+</main>
+
+<section id="view-about" class="view page" hidden></section>
+<section id="view-pair" class="view page" hidden></section>
+<section id="view-timeline" class="view page" hidden></section>
+<section id="view-letters" class="view page" hidden></section>
+<section id="view-ooc" class="view page" hidden></section>
+<section id="view-photo" class="view page" hidden></section>
+
+<footer class="footer">
+  <p>대화 원문·편지 전문·OOC 전문은 공개하지 않습니다. 이곳에는 요약과 목록만 있습니다.</p>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
