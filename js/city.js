@@ -22,9 +22,9 @@ const DEFAULT_SPOTS = [
 ];
 
 const WORLD_DEFAULTS = {
-  nullpunkt: { accent: "#9fb4c8", accent2: "#d8c49a", mapTitle: "NULLPUNKT · 독일" },
-  shilla:    { accent: "#e04a2f", accent2: "#c96a4a", mapTitle: "퇴마협회 신라 · 서울" },
-  ep74:      { accent: "#2fd8c8", accent2: "#9a6bff", mapTitle: "나는 74화에 죽는다 · 서울" },
+  nullpunkt: { accent: "#a8c8e0", accent2: "#f2c99a", sky: "#16283e", mapTitle: "NULLPUNKT · 독일" },
+  shilla:    { accent: "#e04a2f", accent2: "#7a86c8", sky: "#05060f", mapTitle: "퇴마협회 신라 · 서울" },
+  ep74:      { accent: "#f09a5a", accent2: "#8a5aa8", sky: "#241430", mapTitle: "나는 74화에 죽는다 · 서울" },
 };
 
 function normalizeWorld(world) {
@@ -45,6 +45,7 @@ function normalizeWorld(world) {
     id,
     accent: hex(world?.accent, d.accent),
     accent2: hex(world?.accent2, d.accent2),
+    sky: Array.isArray(world?.sky) ? world.sky : d.sky,
     mapTitle: typeof world?.mapTitle === "string" && world.mapTitle ? world.mapTitle : d.mapTitle,
     spots: spots.length ? spots : DEFAULT_SPOTS,
     timelineView: world?.timelineView === "personal" ? "personal" : world?.timelineView === "main74" ? "main74" : null,
@@ -95,7 +96,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
     const accent = new THREE.Color(w.accent);
     const accent2 = new THREE.Color(w.accent2);
     const ink = mix(w.accent, "#e8e6df", 0.72);
-    const bg = mix(w.accent, "#05070d", 0.93);
+    const bg = new THREE.Color(Array.isArray(w.sky) ? w.sky[1] : (w.sky || "#05070d"));
     scene.background.copy(bg);
     scene.fog.color.copy(bg);
     starMat.color.copy(mix(w.accent2, "#9aa3b5", 0.55));

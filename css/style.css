@@ -399,3 +399,55 @@ body[data-world="ep74"]{--gold:#7fe0d4}
 .clock-choice-title{font-size:21px;font-weight:800;line-height:1.35;word-break:keep-all}
 .clock-choice-sub{color:var(--muted);font-size:13.5px;line-height:1.7}
 @media (prefers-reduced-motion:reduce){.clock-face .clock-hand{animation:none!important}}
+
+/* ── 시간대 테마: 새벽 / 밤 / 황혼 ── */
+:root{--sky1:#0b1626;--sky2:#33506e;--sky3:#c98a6a;--sky4:#f2c99a;--spring:cubic-bezier(.34,1.4,.4,1)}
+body{background:linear-gradient(180deg,var(--sky1),var(--sky2) 55%,var(--sky3) 130%);min-height:100vh;transition:background .8s var(--ease)}
+body[data-world="shilla"]{--gold:#e8a04a}
+body[data-world="ep74"]{--gold:#f2a65a}
+.page{background:radial-gradient(900px 480px at 85% -10%,color-mix(in srgb,var(--sky4) 22%,transparent),transparent 60%),
+  linear-gradient(180deg,var(--sky1),var(--sky2) 70%,color-mix(in srgb,var(--sky3) 55%,var(--sky2)))}
+.world-card{background:linear-gradient(180deg,var(--sky1),var(--sky2) 52%,var(--sky3) 88%,var(--sky4) 130%)}
+.world-card .world-summary{color:rgba(232,230,223,.82)}
+.lock-bg{background:radial-gradient(900px 520px at 80% 110%,rgba(242,201,154,.35),transparent 60%),
+  linear-gradient(180deg,#0b1626,#33506e 62%,#c98a6a 125%)}
+
+/* ── 페어: 휴대폰 단말기 ── */
+.pair-sheet{background:none;border:none;padding:0;display:grid;place-items:center}
+.phone{position:relative;width:min(390px,92vw);border-radius:48px;padding:14px 14px 10px;
+  background:#0a0c12;border:1px solid rgba(232,230,223,.28);
+  box-shadow:0 40px 90px rgba(0,0,0,.7),inset 0 0 0 2px #1c2030;
+  animation:phoneIn .6s var(--spring)}
+@keyframes phoneIn{from{opacity:0;transform:translateY(34px) scale(.96)}to{opacity:1;transform:none}}
+.phone::before{content:"";position:absolute;inset:6px;border-radius:42px;pointer-events:none;
+  background:linear-gradient(180deg,var(--sky1),var(--sky2) 46%,var(--sky3) 92%,var(--sky4) 135%)}
+.phone>*{position:relative}
+.phone-notch{width:110px;height:24px;margin:2px auto 0;background:#0a0c12;border-radius:999px}
+.phone-status{display:flex;justify-content:space-between;padding:6px 18px 0;font-size:12px;letter-spacing:.08em;color:rgba(255,255,255,.9)}
+.phone-lock{text-align:center;padding:26px 16px 8px}
+.phone-date{margin:0;font-size:12px;letter-spacing:.22em;color:rgba(255,255,255,.75)}
+.phone-clock{margin:2px 0;font-size:64px;font-weight:200;line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 8px 30px rgba(0,0,0,.5)}
+.phone-title{margin:6px 0 2px;font-size:19px;font-weight:700}
+.phone-sub{margin:0;font-size:12px;color:rgba(255,255,255,.78)}
+.phone-notifs{display:flex;flex-direction:column;gap:8px;padding:16px 10px 4px}
+.notif{background:rgba(255,255,255,.16);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);
+  border-radius:20px;padding:10px 14px;animation:notifIn .5s var(--spring) both}
+.notif:nth-child(2){animation-delay:.12s}
+@keyframes notifIn{from{opacity:0;transform:translateY(-12px) scale(.97)}to{opacity:1;transform:none}}
+.notif-app{font-size:10px;letter-spacing:.2em;color:rgba(255,255,255,.7)}
+.notif p{margin:2px 0 0;font-size:13px;line-height:1.55}
+.phone-msgs{display:flex;flex-direction:column;gap:8px;padding:14px 12px 6px}
+.msg{max-width:84%;border-radius:20px;padding:10px 14px;font-size:13px;line-height:1.6}
+.msg p{margin:0}
+.msg.in{align-self:flex-start;background:rgba(255,255,255,.92);color:#14161e;border-bottom-left-radius:6px}
+.msg.out{align-self:flex-end;background:color-mix(in srgb,var(--accent) 78%,#101828);color:#fff;border-bottom-right-radius:6px}
+.msg.memo{align-self:center;background:rgba(0,0,0,.32);color:rgba(255,255,255,.85);font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.06em}
+.msg-tag{display:block;font-size:10px;letter-spacing:.18em;opacity:.75;margin-bottom:2px}
+.phone-dock{display:flex;justify-content:space-around;margin:12px 10px 4px;padding:10px 6px;
+  background:rgba(255,255,255,.14);backdrop-filter:blur(14px);border-radius:26px;font-size:18px}
+.phone-cta{display:block;text-align:center;margin:10px 10px 4px;background:rgba(0,0,0,.35)}
+.phone-home{width:130px;height:5px;border-radius:999px;background:rgba(255,255,255,.85);margin:10px auto 4px}
+.pair-card-art{display:grid;place-items:center;height:150px;margin:-22px -22px 16px;border-radius:var(--radius) var(--radius) 0 0;
+  background:linear-gradient(180deg,var(--sky1),var(--sky2) 55%,var(--sky3) 95%,var(--sky4) 135%)}
+.pair-card-art span{font-size:44px;color:rgba(255,255,255,.92);text-shadow:0 6px 24px rgba(0,0,0,.55)}
+@media (prefers-reduced-motion:reduce){.phone,.notif{animation:none}}

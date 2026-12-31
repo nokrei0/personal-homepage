@@ -1,7 +1,6 @@
 import { PROFILE, WORLDS, TIMELINE, OOC } from "./data.js";
 import { LETTERS_FULL } from "./letters-data.js";
 import { initCity } from "./city.js";
-import { assetUrl } from "./assets-data.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -47,7 +46,6 @@ function tickClock() {
   $("lock-date").textContent = now.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
 }
 tickClock(); setInterval(tickClock, 10000);
-$("lock-avatar").innerHTML = `<img src="${esc(assetUrl("assets/sd-current-avatar-v1.webp"))}" alt="">`;
 
 function openWorldSelect() {
   $("lockscreen").hidden = true;
@@ -62,8 +60,8 @@ $("lockscreen").addEventListener("pointerup", (e) => { if (lockStartY !== null &
 
 // 세계관 선택 카드
 $("world-cards").innerHTML = WORLDS.map((w, i) => `
-  <button type="button" class="world-card" data-world="${w.id}" style="--w-accent:${esc(w.accent)};--w-accent2:${esc(w.accent2)}">
-    <span class="world-no">WORLD 0${i + 1}</span>
+  <button type="button" class="world-card" data-world="${w.id}" style="--w-accent:${esc(w.accent)};--w-accent2:${esc(w.accent2)};--sky1:${esc(w.sky?.[0]||"#05070d")};--sky2:${esc(w.sky?.[1]||"#101828")};--sky3:${esc(w.sky?.[2]||"#24304a")};--sky4:${esc(w.sky?.[3]||"#3a4a66")}">
+    <span class="world-no">WORLD 0${i + 1} · ${esc(w.timeLabel || "")}</span>
     <span class="world-title">${esc(w.title)}</span>
     <span class="world-sub">${esc(w.subtitle)}</span>
     <span class="world-summary">${esc(w.summary)}</span>
@@ -135,6 +133,7 @@ function enterWorld(w, hash = "home", keepTimeline = false) {
   document.body.dataset.world = w.id;
   document.body.style.setProperty("--accent", w.accent);
   document.body.style.setProperty("--accent2", w.accent2);
+  (w.sky || []).forEach((c, i) => document.body.style.setProperty("--sky" + (i + 1), c));
   $("brand-world").textContent = "· " + w.title.toUpperCase();
   $("home-title").textContent = w.homeTitle || w.title;
   $("home-sub").textContent = w.homeSub || "";
@@ -181,20 +180,19 @@ function loadOoc() {
 // 비밀번호 잠금 바 (OOC·타임라인 공용)
 function lockBarHtml() {
   return `<div class="ooc-lockbar">
-    <span class="lock-state">${unlocked ? "🔓 잠금 해제됨 — 추가·편집·삭제 가능" : "🔒 잠금 상태 — 읽기만 가능"}</span>
+    <span class="lock-state">${unlocked ? "🔓" : "🔒"}</span>
     ${unlocked
-      ? `<button type="button" class="cta" data-lock>다시 잠그기</button>`
-      : `<input type="password" data-pw inputmode="numeric" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
-         <button type="button" class="cta" data-unlock>잠금 해제</button>`}
+      ? `<button type="button" class="cta" data-lock>잠그기</button>`
+      : `<input type="password" data-pw inputmode="numeric" placeholder="····" autocomplete="current-password" aria-label="비밀번호">
+         <button type="button" class="cta" data-unlock>해제</button>`}
     <span class="ooc-msg" data-msg role="status"></span>
-  </div>
-  <div class="notice">비밀번호는 4자리라 약합니다. 서버 인증이 없는 정적 사이트라, 이 잠금은 다른 사람이 함부로 추가·수정하지 못하게 하는 장치입니다. 추가한 항목은 이 기기 브라우저에만 저장되며, 다른 기기에서는 보이지 않습니다.</div>`;
+  </div>`;
 }
 function wireLockBar(el, redraw) {
   el.querySelector("[data-unlock]")?.addEventListener("click", async () => {
     const pw = el.querySelector("[data-pw]").value;
     if ((await sha256(pw)) === PW_HASH) { unlocked = true; redraw(); }
-    else el.querySelector("[data-msg]").textContent = "비밀번호가 다릅니다.";
+    else el.querySelector("[data-msg]").textContent = "✕";
   });
   el.querySelector("[data-pw]")?.addEventListener("keydown", (e) => { if (e.key === "Enter") el.querySelector("[data-unlock]").click(); });
   el.querySelector("[data-lock]")?.addEventListener("click", () => { unlocked = false; redraw(); });
@@ -213,30 +211,31 @@ function renderAbout(el) {
 }
 
 function sheetHtml(card) {
-  const isNull = world.id === "nullpunkt";
-  return `<section class="pair-sheet" hidden aria-label="${esc(card.title)} 맵시트">
-    <svg class="red-thread" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M180,140 C420,60 620,300 820,150" /><path d="M220,470 C450,560 640,380 800,500" /><path d="M180,140 L220,470" />
-    </svg>
-    <div class="sheet-notebook">
-      <div class="sheet-left">
-        <div class="sheet-seal" aria-hidden="true"><span>${esc(card.seal || "✦")}</span></div>
-        <p class="sheet-kicker">${esc(card.kicker || "")}</p>
-        <h2>${esc(card.title)}</h2>
-        <dl class="sheet-info">${(card.info || []).map(([dt, dd]) => `<div><dt>${esc(dt)}</dt><dd>${esc(dd)}</dd></div>`).join("")}</dl>
-        ${card.quote ? `<p class="sheet-quote">${esc(card.quote)}</p>` : ""}
-        <div class="sheet-silhouettes" aria-hidden="true">
-          ${(card.silhouettes || []).map((s) => `<span class="sil${s.tall ? " tall" : ""}"><i></i><b>${esc(s.name)}</b></span>`).join("")}
-        </div>
+  const now = new Date();
+  const hhmm = now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const notif = (card.info || []).slice(0, 2);
+  const rest = (card.info || []).slice(2);
+  return `<section class="pair-sheet" hidden aria-label="${esc(card.title)}">
+    <div class="phone" role="img" aria-label="${esc(card.title)} 단말기">
+      <div class="phone-notch" aria-hidden="true"></div>
+      <div class="phone-status" aria-hidden="true"><span>${hhmm}</span><span class="phone-icons">▂▄▆ ▰▰▰▱</span></div>
+      <div class="phone-lock">
+        <p class="phone-date">${esc(card.kicker || "")}</p>
+        <p class="phone-clock">${hhmm}</p>
+        <p class="phone-title">${esc(card.title)}</p>
+        <p class="phone-sub">${esc(card.subtitle || "")}</p>
       </div>
-      <div class="sheet-right">
-        ${isNull ? `
-        <figure class="sheet-photo seoul"><img src="${esc(assetUrl("assets/ld-seated-v1.webp"))}" alt="아인스 정본 — 앉은 자세"><figcaption>${esc(card.captions?.[0] || "")}</figcaption><span class="tape"></span></figure>
-        <figure class="sheet-photo berlin"><img src="${esc(assetUrl("assets/sd-current-avatar-v1.webp"))}" alt="SD 아인스 정본"><figcaption>${esc(card.captions?.[1] || "")}</figcaption><span class="tape"></span></figure>`
-        : `<div class="sheet-collage" aria-hidden="true"><span class="collage-ring"></span><span class="collage-count">${esc(card.collage || "")}</span></div>`}
-        <p class="sheet-scribble">${esc(card.scribble || "")}</p>
-        <a class="cta sheet-cta" href="#timeline">타임라인으로 서사 보기 →</a>
+      <div class="phone-notifs">
+        ${notif.map(([dt, dd]) => `<div class="notif"><span class="notif-app">${esc(dt)}</span><p>${esc(dd)}</p></div>`).join("")}
       </div>
+      <div class="phone-msgs">
+        ${card.quote ? `<div class="msg in"><p>${esc(card.quote)}</p></div>` : ""}
+        ${rest.map(([dt, dd]) => `<div class="msg out"><span class="msg-tag">${esc(dt)}</span><p>${esc(dd)}</p></div>`).join("")}
+        ${card.scribble ? `<div class="msg memo"><p>${esc(card.scribble)}</p></div>` : ""}
+      </div>
+      <div class="phone-dock" aria-hidden="true"><span>✉</span><span>◷</span><span>✦</span><span>☰</span></div>
+      <a class="cta phone-cta" href="#timeline">TIMELINE →</a>
+      <div class="phone-home" aria-hidden="true"></div>
     </div>
   </section>`;
 }
@@ -245,12 +244,12 @@ function renderPair(el) {
   el.innerHTML = `
     <p class="eyebrow">PAIR · ${esc(world.title.toUpperCase())}</p>
     <h1 class="scramble" data-text="${esc(world.pairName || world.title)}">${esc(world.pairName || world.title)}</h1>
-    <p class="lead">${esc(world.summary)} 카드를 누르면 맵시트가 펼쳐집니다.</p>
+    <p class="lead">${esc(world.summary)}</p>
     <div class="grid">${world.pairCards.map((card, i) => `
-      <article class="panel pair-card reveal" data-pair="${i}" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(card.title)} 맵시트 열기">
-        ${world.id === "nullpunkt" ? `<div class="pair-card-img"><img src="${esc(assetUrl("assets/ld-face-favorite-v1.webp"))}" alt="아인스 정본"><span class="pair-pin"></span></div>` : `<div class="pair-card-art" aria-hidden="true"><span>${esc(card.seal || "✦")}</span></div>`}
+      <article class="panel pair-card reveal" data-pair="${i}" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(card.title)} 열기">
+        <div class="pair-card-art" aria-hidden="true"><span>${esc(card.seal || "✦")}</span></div>
         <h2>${esc(card.title)}</h2><p class="sub">${esc(card.subtitle || "")}</p><p>${esc(card.summary || "")}</p>
-        <p class="cta">맵시트 펼치기 <span aria-hidden="true">▸</span></p>
+        <p class="cta">열기 <span aria-hidden="true">▸</span></p>
       </article>`).join("")}
     </div>
     <div id="pair-sheets">${world.pairCards.map(sheetHtml).join("")}</div>
@@ -295,7 +294,6 @@ function renderTimeline(el) {
   el.innerHTML = `
     <p class="eyebrow">TIMELINE · ${esc(world.title.toUpperCase())}</p>
     <h1 class="scramble" data-text="${esc(world.title)} — 서사 타임라인">${esc(world.title)} — 서사 타임라인</h1>
-    <p class="lead">대화 원문은 공개하지 않습니다. 작중 날짜를 기준으로 한 시간순 요약입니다.</p>
     ${lockBarHtml()}
     ${unlocked ? `<form id="tl-form" class="ooc-form">
       <input id="tl-period" placeholder="작중 날짜 (예: 2024-10-14, 74화 D-3)" required>
@@ -303,7 +301,7 @@ function renderTimeline(el) {
       <textarea id="tl-body" placeholder="요약을 붙여넣으세요" rows="4" required></textarea>
       <button type="submit" class="cta">타임라인에 추가</button>
     </form>` : ""}
-    ${empty ? `<div class="empty-state reveal"><p>${esc(world.emptyTimelineText || "아직 기록이 없습니다.")}</p></div>` : `<div class="timeline">${seedHtml}${addedHtml}</div>`}`;
+    ${empty ? `<div class="empty-state reveal"><p>${esc(world.emptyTimelineText || "—")}</p></div>` : `<div class="timeline">${seedHtml}${addedHtml}</div>`}`;
   wireLockBar(el, () => renderTimeline(el));
   el.querySelector("#tl-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -321,12 +319,11 @@ function renderLetters(el) {
     el.innerHTML = `
       <p class="eyebrow">LETTERS · ${esc(world.title.toUpperCase())}</p>
       <h1 class="scramble" data-text="편지 모아보기">편지 모아보기</h1>
-      <div class="empty-state reveal"><p>${esc(world.emptyLettersText || "아직 편지가 없습니다.")}</p></div>`;
+      <div class="empty-state reveal"><p>${esc(world.emptyLettersText || "—")}</p></div>`;
     return;
   }
   el.innerHTML = `
     <p class="eyebrow">LETTERS · NULLPUNKT</p><h1 class="scramble" data-text="편지 모아보기">편지 모아보기</h1>
-    <p class="lead">편지 ${LETTERS_FULL.length}통의 전문을 읽을 수 있습니다. 로그 원문 전체는 공개하지 않습니다.</p>
     <div class="letter-grid">${LETTERS_FULL.map((l) => `
       <button type="button" class="letter-card reveal" data-letter="${l.id}">
         <span class="letter-no">No.${String(l.no).padStart(2, "0")}</span>
@@ -356,7 +353,6 @@ function renderOoc(el) {
     el.innerHTML = `
       <p class="eyebrow">OOC · ${esc(world.title.toUpperCase())}</p>
       <h1 class="scramble" data-text="OOC 로그 백업">OOC 로그 백업</h1>
-      <p class="lead">본 서사 밖의 기록들. 비밀번호를 넣어야 추가·편집·삭제할 수 있습니다.</p>
       ${lockBarHtml()}
       ${unlocked ? `<form id="ooc-form" class="ooc-form">
         <input id="ooc-title" placeholder="제목" required>
@@ -375,7 +371,7 @@ function renderOoc(el) {
           </div></article>`).join("")}
         ${world.seedOoc ? OOC.map((o) => `<article class="panel reveal"><div class="period">${esc(o.period)}</div>
           <div><h3>${esc(o.kind)}</h3><p>${esc(o.desc)}</p></div></article>`).join("") : ""}
-        ${!items.length && !world.seedOoc ? `<div class="empty-state"><p>${esc(world.emptyOocText || "아직 OOC 기록이 없습니다. 비밀번호를 넣고 첫 기록을 붙여넣으세요.")}</p></div>` : ""}
+        ${!items.length && !world.seedOoc ? `<div class="empty-state"><p>${esc(world.emptyOocText || "—")}</p></div>` : ""}
       </div>`;
     reveal(el);
     wireLockBar(el, draw);
@@ -410,7 +406,7 @@ function renderPhoto(el) {
   el.innerHTML = `
     <p class="eyebrow">PHOTO · ${esc(world.title.toUpperCase())}</p>
     <h1 class="scramble" data-text="갤러리">갤러리</h1>
-    <div class="empty-state reveal"><p>${esc(world.emptyGalleryText || "사진은 비워 두었습니다. 추가 예정입니다.")}</p></div>`;
+    <div class="empty-state reveal"><p>${esc(world.emptyGalleryText || "—")}</p></div>`;
 }
 
 const RENDER = { about: renderAbout, pair: renderPair, timeline: renderTimeline, letters: renderLetters, ooc: renderOoc, photo: renderPhoto };

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>녹 — 개인 홈페이지</title>
-<meta name="description" content="녹의 개인 홈페이지. 세 개의 세계관, 서사의 타임라인, 편지와 기록. 대화 원문은 공개하지 않습니다.">
+<meta name="description" content="녹의 개인 홈페이지">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">
 { "imports": { "three": "./js/vendor/three.module.js" } }
@@ -12,7 +12,7 @@
 </head>
 <body data-world="nullpunkt">
 
-<!-- 잠금화면 (연출 — 실제 보안 아님) -->
+<!-- 잠금화면 -->
 <div id="lockscreen" role="button" tabindex="0" aria-label="잠금화면. 눌러서 열기">
   <div class="lock-bg" aria-hidden="true"></div>
   <div class="lock-top">
@@ -23,7 +23,6 @@
     <div class="lock-avatar" id="lock-avatar" aria-hidden="true">녹</div>
     <p class="lock-name">녹</p>
     <p class="lock-hint">클릭하거나 위로 밀어 열기</p>
-    <p class="lock-note">잠금화면은 연출입니다. 실제 잠금은 OOC 비밀번호뿐입니다.</p>
   </div>
 </div>
 
@@ -31,7 +30,6 @@
 <div id="world-select" hidden>
   <p class="eyebrow">SELECT WORLD</p>
   <h1 class="scramble" data-text="어느 세계로 접속할까요">어느 세계로 접속할까요</h1>
-  <p class="lead">세 개의 세계가 있습니다. 하나를 고르면 그 세계의 페어·타임라인·OOC·편지·갤러리로 들어갑니다.</p>
   <div id="world-cards" class="world-cards"></div>
   <button type="button" class="cta" id="world-about">ABOUT · 녹 소개</button>
 </div>
@@ -48,7 +46,6 @@
       <b class="clock-pin"></b>
     </div>
     <h1 id="clock-title">어느 시점으로 볼까요</h1>
-    <p class="lead" id="clock-desc">시계를 되감으면 3년 전 개인챗 도입부, 앞으로 감으면 약 3년 뒤 74죽 시점입니다.</p>
     <div class="clock-choices">
       <button type="button" class="clock-choice" data-timeline="personal">
         <span class="clock-choice-no">◀◀ 3년 전</span>
@@ -110,7 +107,6 @@
 <section id="view-photo" class="view page" hidden></section>
 
 <footer class="footer" id="footer" hidden>
-  <p>대화 원문은 공개하지 않습니다. 편지는 전문으로, 서사는 타임라인 요약으로 전합니다.</p>
 </footer>
 
 <script type="module" src="js/main.js"></script>
