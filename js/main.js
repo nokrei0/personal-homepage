@@ -1,8 +1,8 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798743600";
-import { LETTERS_FULL } from "./letters-data.js?v=1798743600";
-import { initCity } from "./city.js?v=1798743600";
-import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798743600";
-import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798743600";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798747200";
+import { LETTERS_FULL } from "./letters-data.js?v=1798747200";
+import { initCity } from "./city.js?v=1798747200";
+import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798747200";
+import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798747200";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -520,18 +520,20 @@ function renderTimeline(el) {
   const seed = world.timelineData || (world.id === "shilla" ? SHILLA_TIMELINE : world.seedTimeline ? TIMELINE : []);
   const added = store.load(tlKey());
   let side = 0, no = 0;
+  const totalCh = Math.max(1, seed.filter((i) => !i.part).length);
   const seedHtml = seed.map((item) => {
     if (item.part) { side = 0; return `<div class="tl-part"><span>${esc(item.part)}</span></div>`; }
     no++;
     const cls = side++ % 2 === 0 ? "tl-item" : "tl-item right";
-    return `<div class="${cls} reveal"><article class="tl-card" data-scene="${no - 1}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(item.title)} 대표 장면">
+    const k = totalCh === 1 ? 1 : (no - 1) / (totalCh - 1); // 과거 0 → 최신 1
+    return `<div class="${cls} reveal" style="--tl-k:${k.toFixed(3)}"><article class="tl-card" data-scene="${no - 1}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(item.title)} 대표 장면">
       <p class="tl-date"><span class="tl-no">CH.${String(no).padStart(2, "0")}</span> ${esc(item.period)}</p>
       <h2 class="tl-title">${esc(item.title)}</h2><p class="tl-body">${esc(item.body)}</p>
       <p class="tl-open">대표 장면 ▸</p></article></div>`;
   }).join("");
   const addedHtml = added.map((item, i) => {
     const cls = (side + i) % 2 === 0 ? "tl-item" : "tl-item right";
-    return `<div class="${cls} reveal in"><article class="tl-card">
+    return `<div class="${cls} reveal in" style="--tl-k:1"><article class="tl-card">
       <p class="tl-date"><span class="tl-no">ADD</span> ${esc(item.period)}</p>
       <h2 class="tl-title">${esc(item.title)}</h2><p class="tl-body">${esc(item.body)}</p>
       ${unlocked ? `<div class="ooc-actions"><button type="button" class="cta danger" data-tl-del="${item.id}">삭제</button></div>` : ""}

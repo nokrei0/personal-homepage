@@ -116,6 +116,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       water: new THREE.MeshBasicMaterial({ color: w.id === "ep74" ? "#2b2723" : w.id === "shilla" ? "#0c1a2c" : mix(w.accent, "#0a2440", 0.72), transparent: true, opacity: 0.85 }),
       waterLine: lineMat(w.id === "ep74" ? mix(w.accent, "#f5f1e8", 0.35) : w.id === "shilla" ? "#5f7d96" : mix(w.accent, "#3f7fbf", 0.55), 0.9),
       pulse: new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }),
+      sealRed: lineMat("#c8452c", 0.92), // 신라 결계·도장 레드 (배경이 아닌 선/핀 포인트)
     };
     const localAnimators = [];
     const localChars = [];
@@ -434,9 +435,9 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       // 부적/결계 원형 문양: 회전 링 + 방사선 + 부적 조각 (중앙)
       const seal = new THREE.Group(); seal.position.set(-6, 0.55, 8); add(seal);
       keepOut.push([-6, 8, 15]);
-      circleLine(0, 0, 0, 27, mats.edgeAccent, { parent: seal });
+      circleLine(0, 0, 0, 27, mats.sealRed, { parent: seal });
       circleLine(0, 0, 0, 23.5, mats.edgeAccent2, { parent: seal, dashed: true });
-      circleLine(0, 0, 0, 12, mats.edgeAccent, { parent: seal, dashed: true });
+      circleLine(0, 0, 0, 12, mats.sealRed, { parent: seal, dashed: true });
       for (let i = 0; i < 24; i++) { // 방사선
         const a = (i / 24) * Math.PI * 2;
         seg(Math.cos(a) * 12, 0, Math.sin(a) * 12, Math.cos(a) * 23.5, 0, Math.sin(a) * 23.5,
@@ -446,14 +447,14 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
         const a = (i / 16) * Math.PI * 2;
         const tal = wire(new THREE.BoxGeometry(1.7, 0.14, 4.6), Math.cos(a) * 25.2, 0.15, Math.sin(a) * 25.2, mats.landmark2, seal);
         tal.rotation.y = -a + Math.PI / 2;
-        seg(Math.cos(a) * 23.8, 0.25, Math.sin(a) * 23.8, Math.cos(a) * 26.6, 0.25, Math.sin(a) * 26.6, mats.edgeAccent, seal);
+        seg(Math.cos(a) * 23.8, 0.25, Math.sin(a) * 23.8, Math.cos(a) * 26.6, 0.25, Math.sin(a) * 26.6, mats.sealRed, seal);
       }
       const sealInner = new THREE.Group(); sealInner.position.set(-6, 0.7, 8); add(sealInner);
-      circleLine(0, 0, 0, 17.5, mats.edgeAccent, { parent: sealInner, arc: Math.PI * 1.55 });
+      circleLine(0, 0, 0, 17.5, mats.sealRed, { parent: sealInner, arc: Math.PI * 1.55 });
       circleLine(0, 0, 0, 19.5, mats.edgeAccent2, { parent: sealInner, arc: Math.PI * 1.2, from: 2.4 });
       // 붉은 결계 펄스
       const waves = [0, 0.5].map(() => {
-        const r = flatRing(-6, 8, 0.96, 1, mats.edgeAccent, 0.8);
+        const r = flatRing(-6, 8, 0.96, 1, mats.sealRed, 0.8);
         r.material = r.material.clone();
         return r;
       });
@@ -488,10 +489,10 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
         new THREE.Vector3(20, 1.2, 18), new THREE.Vector3(40, 1.2, 22),
         new THREE.Vector3(58, 1.2, 10),
       ]);
-      line(dispatchCurve.getPoints(70), mats.edgeAccent, group, true);
+      line(dispatchCurve.getPoints(70), mats.sealRed, group, true);
       const van = new THREE.Group(); add(van);
       wire(new THREE.BoxGeometry(3.6, 1.7, 1.8), 0, 0, 0, mats.landmark2, van);
-      const vanLight = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), new THREE.MeshBasicMaterial({ color: accent }));
+      const vanLight = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), new THREE.MeshBasicMaterial({ color: "#e4573a" }));
       vanLight.position.set(0, 1.25, 0); van.add(vanLight); beacons.push(vanLight);
       localAnimators.push((tt, red) => {
         const k = red ? 0.35 : (tt * 0.07) % 1;
@@ -519,22 +520,22 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
         barrierPts.push(new THREE.Vector3(58 + Math.cos(a) * 17, 0.6, 10 + Math.sin(a) * 17));
       }
       barrierPts.push(barrierPts[0].clone());
-      line(barrierPts, mats.edgeAccent);
+      line(barrierPts, mats.sealRed);
       line(barrierPts.map((v) => new THREE.Vector3(v.x, 7.5, v.z)), mats.edgeAccent2, group, true);
       for (const v of barrierPts.slice(0, 8)) {
-        seg(v.x, 0, v.z, v.x, 7.5, v.z, mats.edgeAccent);
-        const bl = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 10), new THREE.MeshBasicMaterial({ color: accent }));
+        seg(v.x, 0, v.z, v.x, 7.5, v.z, mats.sealRed);
+        const bl = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 10), new THREE.MeshBasicMaterial({ color: "#e4573a" }));
         bl.position.set(v.x, 7.9, v.z); add(bl); beacons.push(bl);
       }
 
       // 경주 봉인 지점: 남동 화면 밖 방향 점선 항로 + 봉인 링
       curveLine([[44, 30], [64, 52], [82, 74]], mats.edgeAccent, { y: 0.5, dashed: true });
       keepOut.push([84, 78, 14]);
-      circleLine(84, 0.6, 78, 10, mats.edgeAccent, { dashed: true });
+      circleLine(84, 0.6, 78, 10, mats.sealRed, { dashed: true });
       circleLine(84, 0.7, 78, 6.5, mats.edgeAccent2, { dashed: true });
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
-        seg(84 + Math.cos(a) * 6.5, 0.6, 78 + Math.sin(a) * 6.5, 84 + Math.cos(a) * 10, 0.6, 78 + Math.sin(a) * 10, mats.edgeAccent);
+        seg(84 + Math.cos(a) * 6.5, 0.6, 78 + Math.sin(a) * 6.5, 84 + Math.cos(a) * 10, 0.6, 78 + Math.sin(a) * 10, mats.sealRed);
       }
       wire(new THREE.ConeGeometry(4.5, 9, 7, 2, true), 84, 4.5, 78, mats.dim); // 고분 실루엣
 
