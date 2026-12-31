@@ -909,7 +909,7 @@ export const PLAYLIST_TRACKS = [
     "bannerColor": "#ea580c"
   }  ,
   {
-    "group": "ORCA",
+    "group": "THEMA",
     "badge": "SEE",
     "code": "SUNO · NEREID-4",
     "title": "NEREID-4 — 394",
@@ -925,7 +925,7 @@ export const PLAYLIST_TRACKS = [
     "bannerColor": "#4a7fb5"
   },
   {
-    "group": "ORCA",
+    "group": "THEMA",
     "badge": "SEE",
     "code": "SUNO · TWILIGHT",
     "title": "ORCA — 6시간 후 황혼 II",
@@ -940,7 +940,7 @@ export const PLAYLIST_TRACKS = [
     "bannerColor": "#c98a6a"
   },
   {
-    "group": "ORCA",
+    "group": "THEMA",
     "badge": "SEE",
     "code": "SUNO · ASHER_0",
     "title": "애셔 제로 — 수중의 다섯 이름",
@@ -955,7 +955,7 @@ export const PLAYLIST_TRACKS = [
     "bannerColor": "#33506e"
   },
   {
-    "group": "SHARED",
+    "group": "THEMA",
     "badge": "SYNC",
     "code": "SUNO · NULLPUNKT",
     "title": "Nullpunkt — 구텐 모르겐, 아인스",

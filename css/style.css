@@ -2506,3 +2506,178 @@ body.ep-open{overflow:hidden}
   .ep-turn{scroll-margin-top:230px}
   .lb-episodes button{width:100%;justify-content:center}
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v13 — 타임라인 원래 그라데이션 복원 · LIBRARY 책장
+   신라/74죽 배경이 붉게 물들던 것을 버리고, 재작업 전 하늘
+   그라데이션(sky1→sky4) 팔레트 안에서만 짙음→밝음으로 움직인다.
+   신라 원래 색: #070a12 → #101827 → #1d2a3a → #3a3328, 등불 금색 #d9b36c
+   74죽 원래 색: #111318 → #2a2d33 → #6b5a4e → #e08a45
+   Nullpunkt는 그대로 둔다.
+   ══════════════════════════════════════════════════════════════ */
+body[data-world="shilla"]{--tl-from:#1d2a3a;--tl-to:#c9a45c}
+body[data-world="ep74"]{--tl-from:#2a2d33;--tl-to:#c98a5e}
+body[data-world="shilla"].timeline-on,body[data-world="ep74"].timeline-on{
+  background:color-mix(in srgb,var(--tl-to) calc(var(--tl-scroll,0)*12%),var(--w-bg))}
+body[data-world="shilla"] .tl-card,body[data-world="ep74"] .tl-card{
+  background:color-mix(in srgb,var(--tl-c) calc(5% + var(--tl-k,0)*9%),var(--tile))}
+body[data-world="shilla"] .tl-item.tl-focus .tl-card,body[data-world="ep74"] .tl-item.tl-focus .tl-card{
+  box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 2px var(--tl-c),
+             0 0 28px color-mix(in srgb,var(--tl-c) 32%,transparent)}
+body[data-world="shilla"] .timeline::after,body[data-world="ep74"] .timeline::after{
+  box-shadow:0 0 10px color-mix(in srgb,var(--tl-to) 38%,transparent)}
+body[data-world="shilla"] .tl-no{color:#241a0c}
+body[data-world="shilla"] .tl-item::before,body[data-world="ep74"] .tl-item::before{
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--tl-c) 20%,transparent),
+             0 0 calc(4px + var(--tl-k,0)*9px) color-mix(in srgb,var(--tl-c) 38%,transparent)}
+
+/* ── LIBRARY: 책장 책등 → 꺼내 펼친 면 ──
+   색 칩 부채·Aa 견본·Color Thief 칩은 제거했다. 기본은 책등 목록,
+   책등을 누르면 펼친 면이 책장 위에 열린다. */
+.lb-palette,.lb-specimen,.lb-aa,.lb-chips{display:none!important}
+.lb-shelf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;
+  padding:26px 22px 0;border-radius:14px 14px 6px 6px;
+  background:linear-gradient(180deg,#17110b,#241a10 78%,#17110b);
+  box-shadow:inset 0 18px 34px rgba(0,0,0,.65),0 24px 54px rgba(0,0,0,.45);
+  border-bottom:14px solid #3a2a18}
+.lb-spine{position:relative;flex:0 0 auto;width:74px;height:var(--spine-h,308px);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:16px 8px 14px;border:none;border-radius:5px 5px 2px 2px;cursor:pointer;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--cloth) 62%,#000) 0%,var(--cloth) 18%,
+    color-mix(in srgb,var(--cloth) 82%,#fff) 50%,var(--cloth) 82%,
+    color-mix(in srgb,var(--cloth) 58%,#000) 100%);
+  color:#f3ead6;font:inherit;text-align:center;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),inset 3px 0 5px rgba(255,255,255,.14),
+    inset -3px 0 5px rgba(0,0,0,.4),0 -2px 8px rgba(0,0,0,.35);
+  transition:transform .28s var(--motion),filter .28s}
+.lb-spine:hover,.lb-spine:focus-visible{transform:translateY(-12px);filter:brightness(1.12);outline:none}
+.lb-spine.pulled{transform:translateY(-16px);filter:brightness(1.18);
+  box-shadow:inset 0 0 0 2px #f2c99a,inset 3px 0 5px rgba(255,255,255,.14),0 10px 22px rgba(0,0,0,.5)}
+.lb-spine-band{flex:none;width:44px;height:3px;border-radius:2px;background:rgba(242,201,154,.75)}
+.lb-spine-band-b{margin-top:auto}
+.lb-spine-cat{flex:none;font-size:9.5px;font-weight:800;letter-spacing:.14em;
+  color:rgba(243,234,214,.72);word-break:keep-all;line-height:1.5}
+.lb-spine-title{writing-mode:vertical-rl;font-family:var(--font-serif);font-size:16.5px;
+  font-weight:850;letter-spacing:.06em;line-height:1.45;max-height:52%;
+  overflow:hidden;text-overflow:ellipsis;word-break:keep-all}
+.lb-spine-author{writing-mode:vertical-rl;font-size:11px;font-weight:700;letter-spacing:.08em;
+  color:rgba(243,234,214,.78);max-height:22%;overflow:hidden}
+.lb-spine-call{flex:none;font-family:var(--font-mono);font-size:8.5px;font-weight:800;
+  letter-spacing:.06em;color:#f2c99a;writing-mode:vertical-rl;max-height:64px;overflow:hidden}
+.lb-spread-wrap{margin:0 0 34px;scroll-margin-top:96px}
+.lb-spread-wrap .lb-card{margin:0}
+@media (max-width:860px){
+  .lb-shelf{gap:5px;padding:20px 14px 0;border-bottom-width:11px}
+  .lb-spine{width:calc((100% - 20px)/5);min-width:56px;height:calc(var(--spine-h,308px)*.86)}
+  .lb-spine-title{font-size:14.5px}
+  .lb-spread-wrap{scroll-margin-top:82px}
+}
+@media (max-width:430px){
+  .lb-spine{width:calc((100% - 15px)/4)}
+}
+@media (prefers-reduced-motion:reduce){.lb-spine{transition:none}}
+
+/* PLAYLIST 현재 곡 패널 sticky 복구:
+   html/body overflow-x:hidden이 스크롤 컨테이너를 만들어 sticky를 깨므로
+   overflow-x:clip으로 바꾼다. 패널은 뷰포트 안에 들어오게 줄이고,
+   그래도 넘치면 패널 내부 스크롤로 컨트롤에 닿을 수 있게 한다. */
+html,body{overflow-x:clip}
+@media (min-width:761px){
+  .pl-main{align-items:start}
+  .pl-now{position:sticky;top:96px;max-height:calc(100dvh - 116px);
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    scrollbar-color:rgba(168,200,224,.45) transparent;padding:18px}
+  .pl-cover{aspect-ratio:auto;height:clamp(210px,32dvh,320px)}
+  .pl-now-kicker{margin-top:16px}
+  .pl-now-title{font-size:clamp(25px,2.8vw,33px)}
+  .pl-now-desc{margin-top:11px;font-size:13.5px;line-height:1.7}
+  .pl-seek{margin-top:13px}
+  .pl-ctl{width:50px;height:50px}
+  .pl-ctl-main{width:64px;height:64px}
+  .pl-now-actions{margin-top:13px}
+  .pl-prevnext{margin-top:13px}
+  .pl-prevnext button{min-height:54px}
+}
+/* 책등: 분류는 짧게, 제목이 주인공 */
+.lb-spine-cat{max-height:32px;overflow:hidden;font-size:9px}
+.lb-spine-title{flex:1;min-height:0;max-height:none}
+.lb-spine-author{flex:none;max-height:19%}
+.lb-spine-call{max-height:58px}
+
+/* 책등 제목 한 줄 세로쓰기 (여러 열로 감기지 않게) */
+.lb-spine-title,.lb-spine-author,.lb-spine-call{white-space:nowrap}
+
+/* ── LETTERS: 책상 위 편지지와 봉투 ── */
+.letter-desk{margin-top:26px;padding:clamp(22px,4vw,44px);border-radius:18px;
+  background:linear-gradient(165deg,#2b2016,#1d150e 55%,#241a10);
+  box-shadow:inset 0 2px 0 rgba(242,201,154,.14),inset 0 24px 48px rgba(0,0,0,.5),
+    0 30px 70px rgba(0,0,0,.45)}
+.letter-desk .letter-grid{margin-top:0;gap:26px 22px}
+.letter-card{position:relative;display:flex;flex-direction:column;gap:9px;text-align:left;
+  min-height:236px;padding:30px 24px 22px;border:none;border-radius:3px 10px 4px 8px;
+  color:#2c2619;cursor:pointer;font:inherit;
+  background:
+    linear-gradient(180deg,transparent 49.6%,rgba(120,96,58,.16) 50%,transparent 50.4%),
+    linear-gradient(165deg,#fbf6e9,#f3ead6 58%,#eadfc6);
+  box-shadow:0 18px 38px rgba(0,0,0,.5),inset 0 0 0 1px #d8cbb0;
+  transition:transform .32s var(--motion),box-shadow .32s}
+.letter-card:nth-child(4n+2){background:
+    linear-gradient(180deg,transparent 49.6%,rgba(120,96,58,.16) 50%,transparent 50.4%),
+    linear-gradient(165deg,#f7efdc,#eee1c8 58%,#e3d3b2)}
+.letter-card:nth-child(4n+3){background:
+    linear-gradient(180deg,transparent 49.6%,rgba(120,96,58,.16) 50%,transparent 50.4%),
+    linear-gradient(165deg,#fdfaf2,#f6efdd 58%,#eee3cb)}
+.letter-card::before{content:"";position:absolute;inset:0 0 auto;height:64px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(120,96,58,.14),transparent);
+  clip-path:polygon(0 0,100% 0,50% 100%)}
+.letter-card::after{display:none}
+.letter-card:hover,.letter-card:focus-visible{transform:rotate(0) translateY(-8px)!important;
+  background:linear-gradient(165deg,#fffdf6,#f8f0dc 58%,#f0e4c8);
+  box-shadow:0 28px 54px rgba(0,0,0,.55),inset 0 0 0 1px #cbbd9c;outline:none}
+.letter-card.opened{box-shadow:0 28px 54px rgba(0,0,0,.55),inset 0 0 0 2px #b5503c}
+.letter-stamp{position:absolute;top:14px;right:14px;width:44px;height:54px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#33506e,#1d344d);color:#f3ead6;
+  border:2px dashed rgba(243,234,214,.85);outline:2px solid #f3ead6;transform:rotate(3deg)}
+.letter-stamp i{font-family:var(--font-serif);font-style:normal;font-weight:900;font-size:17px}
+.letter-postmark{position:absolute;top:26px;right:52px;width:74px;height:74px;display:grid;place-items:center;
+  border:2px solid rgba(90,82,64,.5);border-radius:50%;color:rgba(90,82,64,.72);
+  font-family:var(--font-mono);font-size:8.5px;font-weight:800;letter-spacing:.14em;text-align:center;
+  transform:rotate(-11deg);pointer-events:none;padding:8px}
+.letter-card .letter-no{color:#b5503c;font-family:var(--font-mono);font-size:11px;
+  font-weight:800;letter-spacing:.24em}
+.letter-card .letter-title{font-family:var(--font-serif);font-size:23px;font-weight:900;
+  letter-spacing:-.02em;color:#241f16;transform:rotate(-.6deg)}
+.letter-card .letter-meta{color:#8a6d3b;font-size:12.5px;font-weight:700}
+.letter-card .letter-excerpt{color:#4c4433;font-family:var(--font-serif);font-size:13.5px;
+  line-height:1.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.letter-open-hint{margin-top:auto;padding-top:10px;border-top:1px dashed #cbbd9c;
+  color:#8a7a5c;font-size:11.5px;font-weight:750;letter-spacing:.06em}
+.letter-reader{margin:38px auto 10px;max-width:800px;scroll-margin-top:96px}
+.letter-paper{position:relative;background:
+    linear-gradient(180deg,transparent 33.1%,rgba(120,96,58,.13) 33.33%,transparent 33.56%),
+    linear-gradient(180deg,transparent 66.4%,rgba(120,96,58,.13) 66.66%,transparent 66.9%),
+    linear-gradient(170deg,#fdfaf1,#f6efdd 55%,#efe3cb);
+  color:#2c2619;border:none;border-radius:4px 14px 6px 10px;
+  padding:clamp(34px,6vw,60px);box-shadow:0 36px 84px rgba(0,0,0,.6),inset 0 0 0 1px #d8cbb0;
+  font-family:var(--font-serif);font-size:var(--letter-font,16px);line-height:2}
+.letter-stamp-reader{top:20px;right:20px}
+.letter-postmark-reader{top:34px;right:60px}
+.letter-paper .letter-head{font-size:clamp(21px,3.4vw,28px);font-weight:900;letter-spacing:-.02em;
+  color:#241f16;max-width:calc(100% - 130px)}
+.letter-paper .letter-sub{color:#8a6d3b;font-size:13.5px;font-weight:700;margin:8px 0 26px}
+.letter-body p{margin:0 0 1.1em;word-break:keep-all;overflow-wrap:anywhere}
+.letter-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:30px;padding-top:20px;
+  border-top:1px dashed #cbbd9c}
+.letter-tools .cta{background:#2c2619;color:#f6efdd;border:none;min-height:48px}
+.letter-tools .cta:hover{background:#b5503c;color:#fff}
+.letter-tools #letter-close{margin-left:auto}
+@media (max-width:760px){
+  .letter-desk{padding:18px 14px}
+  .letter-card{transform:none!important;min-height:0;padding:26px 20px 20px}
+  .letter-card:hover{transform:translateY(-4px)!important}
+  .letter-reader{scroll-margin-top:82px}
+  .letter-paper .letter-head{max-width:calc(100% - 104px)}
+  .letter-postmark-reader{right:52px;width:64px;height:64px}
+}
+@media (prefers-reduced-motion:reduce){.letter-card{transition:none}}
+.letter-card .letter-title,.letter-card .letter-meta{max-width:calc(100% - 96px)}

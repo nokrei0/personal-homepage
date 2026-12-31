@@ -1,8 +1,8 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798761600";
-import { LETTERS_FULL } from "./letters-data.js?v=1798761600";
-import { initCity } from "./city.js?v=1798761600";
-import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798761600";
-import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798761600";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798770000";
+import { LETTERS_FULL } from "./letters-data.js?v=1798770000";
+import { initCity } from "./city.js?v=1798770000";
+import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798770000";
+import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798770000";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -624,25 +624,49 @@ function renderLetters(el) {
   }
   el.innerHTML = `
     <p class="eyebrow">LETTERS · NULLPUNKT</p><h1 class="scramble" data-text="편지 모아보기">편지 모아보기</h1>
-    <div class="letter-grid">${LETTERS_FULL.map((l) => `
-      <button type="button" class="letter-card reveal" data-letter="${l.id}">
+    <div class="letter-desk"><div class="letter-grid">${LETTERS_FULL.map((l) => `
+      <button type="button" class="letter-card reveal" data-letter="${l.id}" aria-label="${esc(l.title)} 편지 펼치기">
+        <span class="letter-stamp" aria-hidden="true"><i>${String(l.no).padStart(2, "0")}</i></span>
+        <span class="letter-postmark" aria-hidden="true">${esc(l.place || "NULLPUNKT")}</span>
         <span class="letter-no">No.${String(l.no).padStart(2, "0")}</span>
         <span class="letter-title">${esc(l.title)}</span>
         <span class="letter-meta">${esc(l.author)}${l.date ? " · " + esc(l.date) : ""}${l.place ? " · " + esc(l.place) : ""}</span>
         <span class="letter-excerpt">${esc(l.excerpt)}</span>
-      </button>`).join("")}</div>
+        <span class="letter-open-hint" aria-hidden="true">봉투를 열어 펼치기</span>
+      </button>`).join("")}</div></div>
     <article id="letter-reader" class="letter-reader" hidden></article>`;
   const reader = el.querySelector("#letter-reader");
+  let letterFont = 16;
   el.querySelectorAll("[data-letter]").forEach((btn) => btn.addEventListener("click", () => {
     const l = LETTERS_FULL.find((x) => x.id === btn.dataset.letter);
+    el.querySelectorAll("[data-letter]").forEach((b) => b.classList.toggle("opened", b === btn));
     reader.hidden = false;
-    reader.innerHTML = `<div class="letter-paper">
+    reader.innerHTML = `<div class="letter-paper" style="--letter-font:${letterFont}px">
+        <span class="letter-stamp letter-stamp-reader" aria-hidden="true"><i>${String(l.no).padStart(2, "0")}</i></span>
+        <span class="letter-postmark letter-postmark-reader" aria-hidden="true">${esc(l.place || "NULLPUNKT")}</span>
         <p class="letter-head">No.${String(l.no).padStart(2, "0")} · ${esc(l.title)}</p>
         <p class="letter-sub">${esc(l.author)}${l.date ? " · " + esc(l.date) : ""}${l.place ? " · " + esc(l.place) : ""}</p>
-        ${l.body.split(/\n\n+/).map((p) => `<p>${esc(p)}</p>`).join("")}
-        <button type="button" class="cta" id="letter-close">접기</button></div>`;
+        <div class="letter-body">${l.body.split(/\n\n+/).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+        <div class="letter-tools">
+          <button type="button" class="cta" id="letter-font-down" aria-label="글자 작게">A−</button>
+          <button type="button" class="cta" id="letter-font-up" aria-label="글자 크게">A+</button>
+          <button type="button" class="cta" id="letter-close">접어 봉투에 넣기</button>
+        </div></div>`;
+    if (!reduced && window.gsap) {
+      window.gsap.fromTo(reader.querySelector(".letter-paper"),
+        { opacity: 0, y: 26, rotateX: 7, transformOrigin: "50% 0%" },
+        { opacity: 1, y: 0, rotateX: 0, duration: .65, ease: "power3.out", clearProps: "transform,opacity" });
+    }
     reader.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-    reader.querySelector("#letter-close").addEventListener("click", () => { reader.hidden = true; });
+    const applyFont = () => reader.querySelector(".letter-paper")?.style.setProperty("--letter-font", letterFont + "px");
+    reader.querySelector("#letter-font-down").addEventListener("click", () => { letterFont = Math.max(14, letterFont - 1); applyFont(); });
+    reader.querySelector("#letter-font-up").addEventListener("click", () => { letterFont = Math.min(20, letterFont + 1); applyFont(); });
+    reader.querySelector("#letter-close").addEventListener("click", () => {
+      reader.hidden = true;
+      btn.classList.remove("opened");
+      btn.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      btn.focus({ preventScroll: true });
+    });
   }));
 }
 

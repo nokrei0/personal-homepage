@@ -18,5 +18,5 @@
 
 ## 코드 자산 (v12)
 - Color Thief 2.4.0 — lokesh/color-thief, MIT. `vendor/color-thief.umd.min.js`, 라이선스 `vendor/color-thief-LICENSE`.
-  도서관 사진에서 팔레트를 추출해 LIBRARY 히어로 색 칩으로 쓴다.
+  (v13에서 LIBRARY 색 칩 표시를 제거해 현재 화면에서는 쓰지 않는다.)
 - Lucide 아이콘 — lucide-icons/lucide, ISC. 필요한 아이콘만 인라인 SVG로 사용, 라이선스 `vendor/lucide-LICENSE`.

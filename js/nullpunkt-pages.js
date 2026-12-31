@@ -1,4 +1,4 @@
-import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798761600";
+import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798770000";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9,7 +9,7 @@ const PLATFORMS = {
   apple: { name: "Apple Music", url: (a, t) => `https://music.apple.com/kr/search?term=${encodeURIComponent(`${a} ${t}`)}` },
   melon: { name: "Melon", url: (a, t) => `https://www.melon.com/search/total/index.htm?q=${encodeURIComponent(`${a} ${t}`)}` },
 };
-const FILTERS = [["ALL", "전체"], ["ORCA", "SEE / ORCA"], ["EINS", "EINS"], ["SHARED", "SHARED"], ["JPOP", "J-POP"]];
+const FILTERS = [["ALL", "전체"], ["ORCA", "SEE / ORCA"], ["EINS", "EINS"], ["SHARED", "SHARED"], ["JPOP", "J-POP"], ["THEMA", "THEMA"]];
 
 // Lucide 아이콘 (ISC, lucide-icons/lucide) — 필요한 것만 인라인
 const ICON_PATHS = {
@@ -44,7 +44,7 @@ export function stopPlaylist() {
 let episodeCache = null;
 export async function openEpisode(id) {
   if (!episodeCache) {
-    const mod = await import("./episodes-data.js?v=1798761600");
+    const mod = await import("./episodes-data.js?v=1798770000");
     episodeCache = mod.EPISODES;
   }
   const ep = episodeCache[id];
@@ -138,7 +138,7 @@ export function renderPlaylist(el) {
         <div class="pl-hero-meta">
           <span><b>${PLAYLIST_TRACKS.length}</b> TRACKS</span>
           <span>ORCA ${countOf("ORCA")} · EINS ${countOf("EINS")}</span>
-          <span>SHARED ${countOf("SHARED")} · J-POP ${countOf("JPOP")}</span>
+          <span>SHARED ${countOf("SHARED")} · J-POP ${countOf("JPOP")} · THEMA ${countOf("THEMA")}</span>
         </div>
         <div class="pl-hero-bar">
           <div class="pl-filters" role="group" aria-label="트랙 필터">
@@ -482,7 +482,7 @@ export function renderLibrary(el) {
   const sections = [...new Set(LIBRARY_RECORDS.map((r) => r.section))];
   let filter = "ALL";
   let query = "";
-  const openSet = new Set([1]);
+  let openNo = null;
   const sectionLabel = (s) => s.replace(/^\[섹션 [^\]]+\]\s*/, "");
   const sectionId = (s) => s.includes("섹션 I]") ? "eins" : s.includes("섹션 II]") ? "orca" : "shared";
   const sectionShort = { eins: "EINS", orca: "ORCA", shared: "공통 · 교차" };
@@ -504,7 +504,6 @@ export function renderLibrary(el) {
         </div>
         <p class="lb-hero-system">${esc(LIBRARY_META.system)}</p>
         <p class="lb-hero-classes">${esc(LIBRARY_META.classes)}</p>
-        <div class="lb-palette" data-lb-palette aria-hidden="true"></div>
         <div class="lb-episodes">
           <button type="button" data-open-episode="nereid">${icon("book")}<span>C-09 네레이드-4 — 394일의 구조 전체 읽기</span></button>
           <button type="button" data-open-episode="guten">${icon("book")}<span>전자전 — 구텐 모르겐, 아인스 전체 읽기</span></button>
@@ -525,19 +524,39 @@ export function renderLibrary(el) {
   const body = el.querySelector(".lb-body");
   const input = el.querySelector(".lb-search input");
 
-  const SPOT = {
-    eins: ["#33506e", "#a8c8e0", "#f2c99a", "#1d344d", "#e8e2d2"],
-    orca: ["#b5503c", "#f2c99a", "#33506e", "#7d4a3a", "#e8e2d2"],
-    shared: ["#6b7250", "#d9b36c", "#33506e", "#b5503c", "#e8e2d2"],
+  // 책등 색: 섹션별 책천(cloth) 색 계열 안에서 권마다 조금씩 다르게
+  const CLOTH = {
+    eins: ["#2c4a68", "#33506e", "#243d57", "#3a5878", "#2a4258"],
+    orca: ["#8a4636", "#7d4a3a", "#93503c", "#6e3f33", "#84483a"],
+    shared: ["#5c6349", "#6b7250", "#525a42", "#646b52", "#59624b"],
   };
-  function card(r) {
-    const open = openSet.has(r.no);
+  const splitTitle = (r) => {
     const [title, ...rest] = r.title.split(" — ");
-    const author = rest.join(" — ");
+    return [title, rest.join(" — ")];
+  };
+  function spine(r) {
+    const [title, author] = splitTitle(r);
+    const sid = sectionId(r.section);
+    const cloth = CLOTH[sid][(r.no - 1) % CLOTH[sid].length];
+    const h = 292 + ((r.no * 37) % 5) * 13; // 권마다 책등 높이 차이
+    return `
+    <button type="button" class="lb-spine lb-spine-${sid} ${openNo === r.no ? "pulled" : ""}"
+      id="lib-spine-${r.no}" data-lib-open="${r.no}" style="--cloth:${cloth};--spine-h:${h}px"
+      aria-label="${esc(title)} 꺼내 펼치기">
+      <span class="lb-spine-band" aria-hidden="true"></span>
+      <span class="lb-spine-cat">${esc(r.category.replace(/^\d+\.\s*/, "").split("/")[0].trim())}</span>
+      <span class="lb-spine-title">${esc(title)}</span>
+      ${author ? `<span class="lb-spine-author">${esc(author)}</span>` : ""}
+      <span class="lb-spine-call">${esc(r.call)}</span>
+      <span class="lb-spine-band lb-spine-band-b" aria-hidden="true"></span>
+    </button>`;
+  }
+  function spread(r) {
+    const [title, author] = splitTitle(r);
     const sid = sectionId(r.section);
     const no = String(r.no).padStart(2, "0");
     return `
-    <article class="lb-card lb-card-${sid} ${open ? "open" : ""}" id="lib-record-${r.no}">
+    <article class="lb-card lb-card-${sid} open" id="lib-record-${r.no}" aria-label="${esc(title)} 펼친 면">
       <span class="lb-vlabel" aria-hidden="true">${esc(sectionShort[sid])} · ${esc(r.call)}</span>
       <div class="lb-page lb-page-left">
         <p class="lb-runhead"><span>${esc(sectionShort[sid])} ARCHIVE</span><span>${esc(r.call)}</span></p>
@@ -546,20 +565,15 @@ export function renderLibrary(el) {
         <h3>${esc(title)}</h3>
         ${author ? `<p class="lb-author">${esc(author)}</p>` : ""}
         <p class="lb-loan">${esc(r.meta)}</p>
-        <button type="button" class="lb-toggle" data-lib-toggle="${r.no}" aria-expanded="${open}">
-          ${icon("book")}<span>${open ? "접기" : "감상과 사서 메모 읽기"}</span>
+        <button type="button" class="lb-toggle" data-lib-close aria-expanded="true">
+          ${icon("book")}<span>책장에 꽂아두기</span>
         </button>
         <p class="lb-pageno" aria-hidden="true">— ${no} —</p>
       </div>
       <div class="lb-page lb-page-right">
         <p class="lb-runhead"><span>대출 원부</span><span>No.${no}</span></p>
-        <div class="lb-specimen" aria-hidden="true">
-          <span class="lb-aa">Aa</span>
-          <span class="lb-chips">${SPOT[sid].map((c, i) =>
-            `<i style="background:${c};--chip-i:${i}"></i>`).join("")}</span>
-        </div>
         <p class="lb-stamp" aria-hidden="true">${esc(r.call)}</p>
-        <div class="lb-notes" ${open ? "" : "hidden"}>
+        <div class="lb-notes">
           ${r.comments.map((c) => `<blockquote>${esc(c)}</blockquote>`).join("")}
           <p class="lb-memo">${esc(r.memo)}</p>
         </div>
@@ -568,13 +582,15 @@ export function renderLibrary(el) {
     </article>`;
   }
 
-  function draw() {
+  function draw(keepScroll = false) {
     const visible = LIBRARY_RECORDS.filter((r) => {
       const inFilter = filter === "ALL" || sectionId(r.section) === filter;
       const haystack = [r.category, r.title, r.call, r.meta, ...r.comments, r.memo].join(" ").toLowerCase();
       return inFilter && (!query || haystack.includes(query));
     });
-    body.innerHTML = visible.length ? sections.map((section) => {
+    const openRecord = openNo != null ? visible.find((r) => r.no === openNo) : null;
+    if (openNo != null && !openRecord) openNo = null;
+    const shelf = visible.length ? sections.map((section) => {
       const rows = visible.filter((r) => r.section === section);
       if (!rows.length) return "";
       return `<section class="lb-section lb-section-${sectionId(section)}">
@@ -583,12 +599,15 @@ export function renderLibrary(el) {
           <h2>${esc(sectionLabel(section))}</h2>
           <b>${rows.length}</b>
         </header>
-        <div class="lb-grid">${rows.map(card).join("")}</div>
+        <div class="lb-shelf" role="list" aria-label="${esc(sectionLabel(section))} 책장">${rows.map(spine).join("")}</div>
       </section>`;
     }).join("") : `<div class="lb-empty"><p>검색 결과가 없습니다.</p><button type="button" data-lib-reset>전체 원부로 돌아가기</button></div>`;
-
-    if (!reduced && window.gsap) {
-      window.gsap.fromTo(".lb-card", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .5, stagger: .04, ease: "power3.out", clearProps: "transform,opacity" });
+    body.innerHTML = (openRecord ? `<div class="lb-spread-wrap">${spread(openRecord)}</div>` : "") + shelf;
+    if (!reduced && window.gsap && !keepScroll) {
+      window.gsap.fromTo(".lb-spine", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .45, stagger: .03, ease: "power3.out", clearProps: "transform,opacity" });
+    }
+    if (openRecord && !reduced && window.gsap) {
+      window.gsap.fromTo(".lb-spread-wrap .lb-card", { opacity: 0, y: 18, scale: .985 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: "power3.out", clearProps: "transform,opacity" });
     }
   }
 
@@ -612,20 +631,21 @@ export function renderLibrary(el) {
       draw();
       return;
     }
-    const toggle = e.target.closest("[data-lib-toggle]");
-    if (toggle) {
-      const no = Number(toggle.dataset.libToggle);
-      const cardEl = el.querySelector(`#lib-record-${no}`);
-      const notes = cardEl.querySelector(".lb-notes");
-      const willOpen = notes.hidden;
-      notes.hidden = !willOpen;
-      cardEl.classList.toggle("open", willOpen);
-      toggle.setAttribute("aria-expanded", String(willOpen));
-      toggle.innerHTML = `${icon("book")}<span>${willOpen ? "접기" : "감상과 사서 메모 읽기"}</span>`;
-      if (willOpen) openSet.add(no); else openSet.delete(no);
-      if (willOpen && !reduced && window.gsap) {
-        window.gsap.fromTo(notes.children, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, stagger: .06, ease: "power3.out", clearProps: "transform,opacity" });
-      }
+    const spineBtn = e.target.closest("[data-lib-open]");
+    if (spineBtn) {
+      openNo = Number(spineBtn.dataset.libOpen);
+      draw(true);
+      el.querySelector(".lb-spread-wrap")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      return;
+    }
+    if (e.target.closest("[data-lib-close]")) {
+      const backNo = openNo;
+      openNo = null;
+      draw(true);
+      const back = el.querySelector(`#lib-spine-${backNo}`);
+      back?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      back?.focus({ preventScroll: true });
+      return;
     }
   };
   el.addEventListener("click", el._lbClick);
@@ -634,24 +654,4 @@ export function renderLibrary(el) {
     draw();
   });
   draw();
-  // Color Thief(lokesh/color-thief, MIT): 도서관 사진에서 팔레트를 뽑아 색 칩으로 쓴다.
-  try {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue("--photo-library");
-    const url = raw.match(/url\("?(data:[^")]+)"?\)/)?.[1];
-    if (url && window.ColorThief) {
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const palette = new window.ColorThief().getPalette(img, 6);
-          const slot = el.querySelector("[data-lb-palette]");
-          if (slot && palette?.length) {
-            slot.innerHTML = palette.map(([r, g, b], i) =>
-              `<i style="background:rgb(${r},${g},${b});--chip-i:${i}"></i>`).join("");
-            slot.classList.add("ready");
-          }
-        } catch {}
-      };
-      img.src = url;
-    }
-  } catch {}
 }
