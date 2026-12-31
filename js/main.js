@@ -1,6 +1,6 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798716800";
-import { LETTERS_FULL } from "./letters-data.js?v=1798716800";
-import { initCity } from "./city.js?v=1798716800";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798718600";
+import { LETTERS_FULL } from "./letters-data.js?v=1798718600";
+import { initCity } from "./city.js?v=1798718600";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -179,34 +179,104 @@ $("digital-clock").addEventListener("click", () => {
 let liveTimer = null;
 function setupLiveFeed() {
   clearInterval(liveTimer); liveTimer = null;
-  const feed = $("live-feed"), pins = $("report-pins");
-  pins.innerHTML = "";
+  const feed = $("live-feed");
+  city?.setReportMarkers([]);
   if (!world || (world.id !== "shilla" && world.id !== "ep74")) { feed.hidden = true; return; }
   feed.hidden = false;
   if (world.id === "shilla") {
-    let no = 1042;
-    const areas = ["종로구", "마포구", "성동구", "관악구", "노원구", "강서구", "동대문구", "서초구", "중구", "은평구"];
-    const kinds = ["귀문 징후", "역살 반응", "영파 이상", "결계 균열", "미확인 기척", "빙의 의심"];
-    feed.innerHTML = `<p class="live-title">민원신고 접수 <b id="live-count"></b></p><ul class="live-list" id="live-list"></ul>`;
-    const list = feed.querySelector("#live-list"), count = feed.querySelector("#live-count");
-    const addReport = () => {
-      no++;
-      const area = areas[Math.random() * areas.length | 0], kind = kinds[Math.random() * kinds.length | 0];
-      const li = document.createElement("li");
-      li.innerHTML = `<span>#${no}</span> ${area} · ${kind} <em>접수</em>`;
-      list.prepend(li);
-      while (list.children.length > 5) list.lastChild.remove();
-      count.textContent = no + "건";
-      const pin = document.createElement("i");
-      pin.className = "report-pin";
-      pin.style.left = (12 + Math.random() * 76) + "%";
-      pin.style.top = (18 + Math.random() * 58) + "%";
-      pins.appendChild(pin);
-      while (pins.children.length > 8) pins.firstChild.remove();
-      setTimeout(() => pin.remove(), 9500);
+    // 신고는 대부분 하찮은 민원이다. 큰 건은 드물게만 섞고,
+    // 접수 → 확인/배정 → 출동 → 종결까지 상태가 실제로 움직인다.
+    const districts = {
+      "도봉구": [58, 12], "성북구": [57, 24], "노원구": [68, 18], "은평구": [34, 25],
+      "마포구": [31, 43], "종로구": [45, 36], "중구": [49, 43], "성동구": [61, 45],
+      "강서구": [18, 48], "관악구": [38, 68], "서초구": [51, 66], "동대문구": [61, 34],
+      "의정부시": [62, 4],
     };
-    addReport(); addReport(); addReport();
-    liveTimer = setInterval(() => { if (!$("view-home").hidden) addReport(); }, 2600);
+    const trivial = [
+      "현관 센서등이 혼자 켜졌다 꺼짐", "냉장고에서 새벽마다 웅웅거리는 소리",
+      "엘리베이터 거울에 잔상이 남는 것 같음", "택배함 문이 자꾸 열려 있음",
+      "세탁기가 끝나면 누군가 한 번 더 돌림", "부적이 자꾸 떨어지는데 접착제 문제인지 문의",
+      "고양이가 빈방 구석만 보고 울음", "자동문이 사람 없이 열림",
+      "수도꼭지에서 밤에만 물방울 떨어짐", "꿈에 같은 할머니가 세 번 나옴",
+      "사진 배경에 얼굴 같은 얼룩이 찍힘", "보일러 배관에서 두드리는 소리",
+      "층간소음인 줄 알았는데 윗집이 비어 있음", "엘리베이터가 없는 층에서 한 번 멈춤",
+    ];
+    const normal = [
+      "지하주차장 구석에서 발소리가 따라옴", "빈 강의실 칠판에 젖은 손자국",
+      "골목 가로등 아래 그림자가 하나 더 있음", "폐점한 가게 안에서 전화벨 소리",
+      "옥상 물탱크 옆에서 속삭이는 소리", "지하철 환승통로 거울이 한 박자 늦음",
+    ];
+    const serious = [
+      { area: "의정부시", title: "막차에서 노선도에 없는 ‘구 무수원 앞’ 안내방송", grade: "C급 이상 변칙성" },
+      { area: "도봉구", title: "도봉산 초입 굴다리에서 승객 수가 계속 늘어남", grade: "C급 추정" },
+      { area: "성북구", title: "빈집 창문에 안쪽에서 찍힌 손바닥 자국", grade: "D급 추정" },
+    ];
+    const emergency = [
+      { area: "성북구", title: "베란다 방충망 바깥에 거꾸로 매달린 사람이 유리를 긁음", grade: "D급 추정 · 긴급" },
+    ];
+    const flows = {
+      trivial: ["접수", "전화 확인", "원격 확인", "종결"],
+      normal: ["접수", "특무2과 배정", "출동", "현장 확인", "종결"],
+      serious: ["접수", "현상조사 배정", "출동", "결계 격리", "처용국 이첩"],
+      emergency: ["긴급 접수", "특무2과 긴급 배정", "출동", "결계 격리", "처용국 이첩"],
+    };
+    const statusClass = (label) =>
+      label.includes("종결") || label.includes("이첩") ? "done" :
+      label.includes("출동") ? "dispatch" :
+      label.includes("배정") ? "assigned" :
+      label.includes("확인") || label.includes("격리") ? "checking" : "received";
+    let seq = 8836, doneToday = 11;
+    const reports = [];
+    const pick = (arr) => arr[Math.random() * arr.length | 0];
+    const makeReport = (forced) => {
+      const roll = Math.random();
+      const severity = forced || (roll < 0.68 ? "trivial" : roll < 0.92 ? "normal" : roll < 0.985 ? "serious" : "emergency");
+      const area = severity === "serious" || severity === "emergency" ? null : pick(Object.keys(districts).filter((a) => a !== "의정부시"));
+      const item = severity === "trivial" ? { area, title: pick(trivial), grade: "영파 미약" }
+        : severity === "normal" ? { area, title: pick(normal), grade: "E~D급 추정" }
+        : pick(severity === "serious" ? serious : emergency);
+      const [px, py] = districts[item.area];
+      return {
+        id: ++seq, ...item, severity, step: 0,
+        x: (px - 50) * 1.7 + (Math.random() - 0.5) * 7,
+        z: (py - 50) * 1.35 + (Math.random() - 0.5) * 6,
+      };
+    };
+    feed.innerHTML = `<p class="live-title">민원신고 <b id="live-count"></b></p><ul class="live-list" id="live-list"></ul>`;
+    const list = feed.querySelector("#live-list"), count = feed.querySelector("#live-count");
+    const renderReports = () => {
+      const active = reports.filter((r) => r.step < flows[r.severity].length - 1).length;
+      count.textContent = `처리 중 ${active}건 · 오늘 종결 ${doneToday}건`;
+      list.innerHTML = reports.slice(-5).reverse().map((r) => {
+        const status = flows[r.severity][r.step];
+        return `<li class="sev-${r.severity}"><span>#${r.id}</span><b>${esc(r.area)}</b> ${esc(r.title)}<small>${esc(r.grade)}</small><em class="st-${statusClass(status)}">${esc(status)}</em></li>`;
+      }).join("");
+      city?.setReportMarkers(reports.map((r) => ({
+        id: r.id, x: r.x, z: r.z, severity: r.severity,
+        status: statusClass(flows[r.severity][r.step]),
+        title: `${r.area} · ${r.title}`,
+      })));
+    };
+    // 초기값은 두 건만. 하나는 하찮은 민원 확인 중, 하나는 출동 중.
+    const first = makeReport("trivial"); first.step = 1;
+    const second = makeReport("normal"); second.step = 2;
+    reports.push(first, second);
+    renderReports();
+    liveTimer = setInterval(() => {
+      if ($("view-home").hidden) return;
+      // 종결된 건은 한 번 보여준 뒤 지도와 목록에서 빠진다.
+      for (let i = reports.length - 1; i >= 0; i--) {
+        if (reports[i].step >= flows[reports[i].severity].length - 1) reports.splice(i, 1);
+      }
+      const open = reports.filter((r) => r.step < flows[r.severity].length - 1);
+      if (open.length) {
+        const target = open[Math.random() * open.length | 0];
+        target.step++;
+        if (target.step >= flows[target.severity].length - 1) doneToday++;
+      }
+      if (reports.length < 4 && Math.random() < 0.42) reports.push(makeReport());
+      renderReports();
+    }, 3000);
   } else {
     const personal = world.timelineView === "personal";
     let wave = personal ? 68.4 : 312.0, assim = personal ? 12.0 : 62.0;

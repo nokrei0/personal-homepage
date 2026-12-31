@@ -81,6 +81,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
   let current = null;      // 정규화된 world
   let city = null;         // 현재 도시 그룹
   let labelEls = [];
+  let reportEls = []; // 지도 좌표에 고정되는 민원신고 마커
   let chars = [];          // 캐릭터 스프라이트 머티리얼 (nullpunkt 전용)
   let animators = [];      // (t, reduced) => void
 
@@ -963,6 +964,24 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       labelsEl.appendChild(b);
       return { spot, el: b, v: new THREE.Vector3(spot.pos[0], spot.pos[1] > 0 ? spot.pos[1] : spot.detail ? 5 : 7, spot.pos[2]) };
     });
+    for (const r of reportEls) labelsEl.appendChild(r.el);
+  }
+
+  // 민원신고 핀은 화면 좌표가 아니라 지도 좌표(x,z)에 고정한다.
+  // 카메라가 움직여도 라벨과 같은 투영을 거쳐 지점 위에 남는다.
+  function setReportMarkers(markers = []) {
+    const prev = new Map(reportEls.map((r) => [r.id, r]));
+    reportEls = markers.map((m) => {
+      const old = prev.get(m.id);
+      const el = old?.el || document.createElement("i");
+      el.className = `report-pin sev-${m.severity || "normal"} st-${m.status || "received"}`;
+      el.title = m.title || "";
+      if (!el.parentNode) labelsEl.appendChild(el);
+      return { id: m.id, el, v: new THREE.Vector3(m.x, 0.7, m.z) };
+    });
+    const keep = new Set(reportEls.map((r) => r.el));
+    for (const r of prev.values()) if (!keep.has(r.el)) r.el.remove();
+    projectLabels();
   }
 
   function setWorld(nextWorld) {
@@ -973,6 +992,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
     chars = built.chars;
     animators = built.animators;
     scene.add(city);
+    reportEls = [];
     buildLabels(current);
     canvas.dataset.world = current.id;
     canvas.setAttribute("aria-label", current.mapTitle);
@@ -1012,6 +1032,14 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
         el.style.opacity = String(detailFade);
         el.style.pointerEvents = detailFade > 0.35 ? "" : "none";
       }
+    }
+    for (const { el, v } of reportEls) {
+      const p = v.clone().project(camera);
+      const behind = p.z > 1 || p.x < -1.08 || p.x > 1.08 || p.y < -1.08 || p.y > 1.08;
+      el.style.display = behind ? "none" : "";
+      if (behind) continue;
+      el.style.left = ((p.x + 1) / 2) * wpx + "px";
+      el.style.top = ((1 - p.y) / 2) * hpx + "px";
     }
   }
   function resize() {
@@ -1084,6 +1112,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
     zoomOut: () => setDist(goal.dist * 1.28),
     reset: () => Object.assign(goal, HOME),
     setWorld,
+    setReportMarkers,
     setActive(v) {
       active = v;
       if (v) { resize(); cancelAnimationFrame(raf); frame(); }

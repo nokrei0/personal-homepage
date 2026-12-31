@@ -492,7 +492,7 @@ body::before{content:"";position:fixed;inset:-18%;z-index:0;pointer-events:none;
 #digital-clock.rewind .dc-digits{color:var(--accent);animation:dcFlicker .12s steps(2) infinite}
 #digital-clock.forward .dc-digits{color:var(--accent2);animation:dcFlicker .12s steps(2) infinite}
 @keyframes dcFlicker{50%{opacity:.55;transform:translateX(1px)}}
-#live-feed{position:absolute;left:clamp(16px,4vw,40px);top:132px;z-index:6;width:248px;pointer-events:none;
+#live-feed{position:absolute;left:clamp(16px,4vw,40px);top:132px;z-index:6;width:min(318px,calc(100vw - 32px));pointer-events:none;
   padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
   background:linear-gradient(165deg,rgba(2,6,12,.78),color-mix(in srgb,var(--sky2) 50%,rgba(2,6,12,.78)));
   backdrop-filter:blur(6px);box-shadow:0 18px 44px rgba(0,0,0,.5);font-size:12px}
@@ -501,18 +501,35 @@ body::before{content:"";position:fixed;inset:-18%;z-index:0;pointer-events:none;
 .live-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
 .live-list li{color:rgba(232,230,223,.92);letter-spacing:.04em;animation:notifIn .45s var(--motion) both}
 .live-list li span{font-family:ui-monospace,monospace;color:var(--accent2);margin-right:6px}
-.live-list li em{font-style:normal;color:var(--accent);font-size:10px;letter-spacing:.16em;margin-left:4px}
+.live-list li{line-height:1.45}
+.live-list li b{color:#fff;font-weight:650}
+.live-list li small{display:block;color:rgba(232,230,223,.58);font-size:10px;letter-spacing:.08em;margin-top:1px}
+.live-list li em{display:inline-block;font-style:normal;color:#0b0d12;background:var(--accent2);border-radius:999px;
+  font-size:10px;font-weight:700;letter-spacing:.08em;margin-top:3px;padding:1px 7px}
+.live-list li em.st-dispatch{background:#ff5a3c;color:#fff}
+.live-list li em.st-checking{background:#7dd3fc}
+.live-list li em.st-done{background:#86efac}
+.live-list li.sev-trivial{opacity:.82}
+.live-list li.sev-emergency{border-left:2px solid #ef4444;padding-left:8px}
 .live-num{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;color:rgba(232,230,223,.8);letter-spacing:.08em}
 .live-num b{font-family:ui-monospace,monospace;font-size:22px;color:#fff;font-variant-numeric:tabular-nums;
   text-shadow:0 0 14px color-mix(in srgb,var(--accent) 80%,transparent)}
 .live-bar{height:7px;border-radius:999px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)}
 .live-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .7s var(--motion)}
-#report-pins{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
-.report-pin{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;
-  background:var(--accent);box-shadow:0 0 16px var(--accent);animation:pinDrop .5s var(--motion) both}
+/* 신고 핀은 #labels 안에서 지도 좌표 투영으로 움직인다. */
+.report-pin{position:absolute;width:11px;height:11px;margin:-5.5px;border-radius:50%;pointer-events:none;
+  background:#f59e0b;box-shadow:0 0 14px rgba(245,158,11,.9);animation:pinDrop .45s var(--motion) both}
 .report-pin::after{content:"";position:absolute;inset:-6px;border-radius:50%;
-  border:1px solid var(--accent);animation:pinPulse 1.8s ease-out infinite}
-@keyframes pinDrop{from{opacity:0;transform:translateY(-26px) scale(.4)}to{opacity:1;transform:none}}
+  border:1px solid currentColor;color:#f59e0b;animation:pinPulse 2.2s ease-out infinite}
+.report-pin.sev-trivial{width:8px;height:8px;margin:-4px;background:#94a3b8;box-shadow:0 0 9px rgba(148,163,184,.75)}
+.report-pin.sev-trivial::after{color:#94a3b8}
+.report-pin.sev-serious{background:#fb923c;box-shadow:0 0 16px rgba(251,146,60,.95)}
+.report-pin.sev-serious::after{color:#fb923c}
+.report-pin.sev-emergency{width:14px;height:14px;margin:-7px;background:#ef4444;box-shadow:0 0 20px rgba(239,68,68,1)}
+.report-pin.sev-emergency::after{color:#ef4444;animation-duration:1.15s}
+.report-pin.st-dispatch::after{animation-duration:1s}
+.report-pin.st-done{opacity:.45;filter:saturate(.35)}
+@keyframes pinDrop{from{opacity:0;transform:translateY(-18px) scale(.4)}to{opacity:1;transform:none}}
 @keyframes pinPulse{from{transform:scale(.5);opacity:.9}to{transform:scale(2.6);opacity:0}}
 @media (max-width:760px){
   #digital-clock{top:96px;padding:10px 14px}
