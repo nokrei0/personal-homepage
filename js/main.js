@@ -1,6 +1,6 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, OOC } from "./data.js?v=1798716321";
-import { LETTERS_FULL } from "./letters-data.js?v=1798716321";
-import { initCity } from "./city.js?v=1798716321";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, OOC } from "./data.js?v=1798726321";
+import { LETTERS_FULL } from "./letters-data.js?v=1798726321";
+import { initCity } from "./city.js?v=1798726321";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,7 +33,7 @@ function scramble(el) {
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
 function reveal(root) {
   root.querySelectorAll(".reveal").forEach((el, i) => { el.style.setProperty("--d", (i % 8) * 70 + "ms"); io.observe(el); });
-  root.querySelectorAll(".world-card,.pair-card,.letter-card,.clock-choice").forEach((el) => {
+  root.querySelectorAll(".world-card,.pair-card,.letter-card").forEach((el) => {
     if (el.dataset.tilt) return; el.dataset.tilt = "1";
     el.addEventListener("pointermove", (e) => {
       if (reduced) return;
@@ -82,7 +82,7 @@ $("lockscreen").addEventListener("pointerup", (e) => { if (lockStartY !== null &
 // 세계관 선택 카드
 $("world-cards").innerHTML = WORLDS.map((w, i) => `
   <button type="button" class="world-card" data-world="${w.id}" style="--w-accent:${esc(w.accent)};--w-accent2:${esc(w.accent2)};--sky1:${esc(w.sky?.[0]||"#05070d")};--sky2:${esc(w.sky?.[1]||"#101828")};--sky3:${esc(w.sky?.[2]||"#24304a")};--sky4:${esc(w.sky?.[3]||"#3a4a66")}">
-    <span class="world-no">WORLD 0${i + 1} · ${esc(w.timeLabel || "")}</span>
+    <span class="world-no">WORLD 0${i + 1}</span>
     <span class="world-title">${esc(w.title)}</span>
     <span class="world-sub">${esc(w.subtitle)}</span>
     <span class="world-summary">${esc(w.summary)}</span>
@@ -123,36 +123,118 @@ function cityWorld(w) {
 function applyTimeline(w) {
   if (!w.timelines) return w;
   const view = w.timelines[timelineView] || w.timelines.main74;
-  return { ...w, ...view, id: w.id, title: w.title, accent: w.accent, accent2: w.accent2,
+  return { ...w, ...view, id: w.id, title: w.title,
+           accent: view.accent || w.accent, accent2: view.accent2 || w.accent2, sky: view.sky || w.sky,
            hasLetters: w.hasLetters, seedTimeline: w.seedTimeline, seedOoc: w.seedOoc,
            emptyLettersText: w.emptyLettersText, emptyGalleryText: w.emptyGalleryText,
            timelineView: view.id };
 }
-function openTimelineClock() {
-  const el = $("timeline-clock");
-  el.hidden = false;
-  const face = $("clock-face");
-  face.classList.remove("rewind", "forward");
-  void face.offsetWidth;
-  face.classList.add(timelineView === "personal" ? "rewind" : "forward");
+
+// ── 전자시계: 지도 위에서 숫자가 되감아지며 시간선 전환 ──
+const DC = {
+  personal: { label: "3년 전", digits: "-3Y 23:47", sub: "나의 영웅", days: -1095 },
+  main74: { label: "약 3년 뒤", digits: "D-90 08:13", sub: "석 달의 유예", days: 0 },
+};
+let dcAnimating = false;
+function syncDigitalClock() {
+  const el = $("digital-clock");
+  const show = !!baseWorld?.timelines;
+  el.hidden = !show;
+  if (!show) return;
+  const d = DC[timelineView];
+  $("dc-label").textContent = d.label;
+  $("dc-digits").textContent = d.digits;
+  $("dc-sub").textContent = d.sub;
 }
-function closeTimelineClock() { $("timeline-clock").hidden = true; }
-document.querySelectorAll("[data-timeline]").forEach((b) => b.addEventListener("click", () => {
-  const next = b.dataset.timeline;
-  const face = $("clock-face");
-  face.classList.remove("rewind", "forward");
-  void face.offsetWidth;
-  face.classList.add(next === "personal" ? "rewind" : "forward");
-  timelineView = next;
-  setTimeout(() => { closeTimelineClock(); if (baseWorld) enterWorld(baseWorld, (location.hash || "#home").slice(1), true); }, reduced ? 0 : 850);
-}));
-$("timeline-switch").addEventListener("click", openTimelineClock);
+$("digital-clock").addEventListener("click", () => {
+  if (dcAnimating || !baseWorld?.timelines) return;
+  const next = timelineView === "personal" ? "main74" : "personal";
+  const from = DC[timelineView], to = DC[next];
+  const digits = $("dc-digits"), el = $("digital-clock");
+  if (reduced) { timelineView = next; enterWorld(baseWorld, (location.hash || "#home").slice(1), true); return; }
+  dcAnimating = true;
+  el.classList.add(next === "personal" ? "rewind" : "forward");
+  const t0 = performance.now(), DUR = 1250;
+  let switched = false;
+  const tick = (now) => {
+    const k = Math.min(1, (now - t0) / DUR);
+    const ease = 1 - Math.pow(1 - k, 3);
+    const days = Math.round(from.days + (to.days - from.days) * ease);
+    const mins = Math.floor((now / 28) % 1440);
+    const hh = String(Math.floor(mins / 60)).padStart(2, "0"), mm = String(mins % 60).padStart(2, "0");
+    digits.textContent = `${days < 0 ? "-" : "+"}${Math.abs(days)}D ${hh}:${mm}`;
+    if (k > 0.58 && !switched) {
+      switched = true; timelineView = next;
+      enterWorld(baseWorld, (location.hash || "#home").slice(1), true);
+      el.classList.add(next === "personal" ? "rewind" : "forward");
+    }
+    if (k < 1) requestAnimationFrame(tick);
+    else { dcAnimating = false; el.classList.remove("rewind", "forward"); syncDigitalClock(); }
+  };
+  requestAnimationFrame(tick);
+});
+
+// ── 지도 실시간 연출: 신라 민원신고 / 74죽 수치 ──
+let liveTimer = null;
+function setupLiveFeed() {
+  clearInterval(liveTimer); liveTimer = null;
+  const feed = $("live-feed"), pins = $("report-pins");
+  pins.innerHTML = "";
+  if (!world || (world.id !== "shilla" && world.id !== "ep74")) { feed.hidden = true; return; }
+  feed.hidden = false;
+  if (world.id === "shilla") {
+    let no = 1042;
+    const areas = ["종로구", "마포구", "성동구", "관악구", "노원구", "강서구", "동대문구", "서초구", "중구", "은평구"];
+    const kinds = ["귀문 징후", "역살 반응", "영파 이상", "결계 균열", "미확인 기척", "빙의 의심"];
+    feed.innerHTML = `<p class="live-title">민원신고 접수 <b id="live-count"></b></p><ul class="live-list" id="live-list"></ul>`;
+    const list = feed.querySelector("#live-list"), count = feed.querySelector("#live-count");
+    const addReport = () => {
+      no++;
+      const area = areas[Math.random() * areas.length | 0], kind = kinds[Math.random() * kinds.length | 0];
+      const li = document.createElement("li");
+      li.innerHTML = `<span>#${no}</span> ${area} · ${kind} <em>접수</em>`;
+      list.prepend(li);
+      while (list.children.length > 5) list.lastChild.remove();
+      count.textContent = no + "건";
+      const pin = document.createElement("i");
+      pin.className = "report-pin";
+      pin.style.left = (12 + Math.random() * 76) + "%";
+      pin.style.top = (18 + Math.random() * 58) + "%";
+      pins.appendChild(pin);
+      while (pins.children.length > 8) pins.firstChild.remove();
+      setTimeout(() => pin.remove(), 9500);
+    };
+    addReport(); addReport(); addReport();
+    liveTimer = setInterval(() => { if (!$("view-home").hidden) addReport(); }, 2600);
+  } else {
+    const personal = world.timelineView === "personal";
+    let wave = personal ? 68.4 : 312.0, assim = personal ? 12.0 : 62.0;
+    feed.innerHTML = `<p class="live-title">${personal ? "파장 모니터" : "게이트 모니터"}</p>
+      <p class="live-num"><span>${personal ? "파장 불안정" : "활성 게이트 파장"}</span><b id="live-wave"></b></p>
+      <p class="live-num"><span>${personal ? "억제제 투여 간격" : "동화 게이지"}</span><b id="live-assim"></b></p>
+      <div class="live-bar"><i id="live-bar-fill"></i></div>`;
+    const wEl = feed.querySelector("#live-wave"), aEl = feed.querySelector("#live-assim"), fill = feed.querySelector("#live-bar-fill");
+    const draw = () => {
+      wEl.textContent = wave.toFixed(1);
+      aEl.textContent = assim.toFixed(1) + "%";
+      fill.style.width = Math.min(100, assim) + "%";
+    };
+    draw();
+    liveTimer = setInterval(() => {
+      if ($("view-home").hidden) return;
+      wave += Math.random() * (personal ? 0.9 : 2.4);
+      assim = Math.min(99.9, assim + Math.random() * 0.35);
+      draw();
+    }, 700);
+  }
+}
 function enterWorld(w, hash = "home", keepTimeline = false) {
   baseWorld = w;
   world = applyTimeline(w);
   w = world;
-  $("timeline-switch").hidden = !baseWorld.timelines;
+  syncDigitalClock();
   document.body.dataset.world = w.id;
+  document.body.dataset.timeline = w.timelineView || "";
   document.body.style.setProperty("--accent", w.accent);
   document.body.style.setProperty("--accent2", w.accent2);
   (w.sky || []).forEach((c, i) => document.body.style.setProperty("--sky" + (i + 1), c));
@@ -181,7 +263,7 @@ function enterWorld(w, hash = "home", keepTimeline = false) {
   renderAll();
   showSelect(false);
   if (location.hash !== "#" + hash) location.hash = hash; else route();
-  if (baseWorld.timelines && !keepTimeline) openTimelineClock();
+  setupLiveFeed();
 }
 
 // ── 세계관별 localStorage (OOC·타임라인 추가분) ──

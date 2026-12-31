@@ -21,7 +21,7 @@ export const WORLDS = [
     pairName: "오르카 × 아인스",
     accent: "#a8c8e0",
     accent2: "#f2c99a",
-    theme: "dawn", sky: ["#0b1626","#33506e","#c98a6a","#f2c99a"], timeLabel: "새벽",
+    theme: "dawn", sky: ["#0b1626","#33506e","#c98a6a","#f2c99a"],
     mapTitle: "TACTICAL MAP // DEUTSCHLAND × NADIR",
     homeTitle: "Nullpunkt",
     homeSub: "오르카와 아인스 · 서로의 귀환 좌표",
@@ -52,7 +52,7 @@ export const WORLDS = [
         quotes: [
           ["아인스", "내 허락 없이 죽는 것도, 사라지는 것도 절대 안 돼."],
           ["오르카", "재가 되지 말고, 돌아와."],
-          ["오르카", "Der Alte würfelt nicht, Matthias."],
+          ["오르카", "Der Alte würfelt nicht,MATTHIAS."],
           ["아인스", "퇴각은 반드시 함께하고, 허락 없이는 누구도 먼저 죽지 않기로."],
         ],
         scribble: "Nullpunkt — 여기서부터 다시 센다.",
@@ -87,9 +87,9 @@ export const WORLDS = [
     title: "퇴마협회 신라",
     subtitle: "정수혁과 서이정 · 서울",
     pairName: "정수혁 × 서이정",
-    accent: "#e0483a",
-    accent2: "#7a86c8",
-    theme: "night", sky: ["#03040a","#0a0e24","#1a1440","#3a1a2e"], timeLabel: "밤",
+    accent: "#ff5a3c",
+    accent2: "#e8c46a",
+    theme: "night", sky: ["#04060f","#0a1026","#1c1436","#5a1f2e"],
     mapTitle: "TACTICAL MAP // SEOUL · 신라 관제망",
     homeTitle: "퇴마협회 신라",
     homeSub: "불나면 119, 도둑 들면 112, 귀신은 신라 · 민원신고 접수 중",
@@ -191,9 +191,9 @@ export const WORLDS = [
     title: "나는 74화에 죽는다",
     subtitle: "차무혁 · 두 개의 시간선 · 서울",
     pairName: "차무혁 × 녹령",
-    accent: "#f09a5a",
-    accent2: "#8a5aa8",
-    theme: "dusk", sky: ["#1a1030","#4a2450","#b8543e","#f2a65a"], timeLabel: "황혼",
+    accent: "#ff8a4c",
+    accent2: "#c86ab0",
+    theme: "dusk", sky: ["#160a24","#341840","#7a2e4a","#e07a3e"],
     mapTitle: "TACTICAL MAP // SEOUL · 게이트 312 · 두 시간선",
     homeTitle: "나는 74화에 죽는다",
     homeSub: "두 개의 시간선",
@@ -215,6 +215,8 @@ export const WORLDS = [
     timelines: {
       personal: {
         id: "personal",
+        accent: "#39d0c4", accent2: "#ff7a3c",
+        sky: ["#020810","#06202e","#0a3a44","#155e63"],
         label: "3년 전 · 차무혁 개인챗",
         short: "나의 영웅",
         clock: "rewind",
@@ -280,6 +282,8 @@ export const WORLDS = [
       },
       main74: {
         id: "main74",
+        accent: "#ff8a4c", accent2: "#c86ab0",
+        sky: ["#160a24","#341840","#7a2e4a","#e07a3e"],
         label: "약 3년 뒤 · 74죽 시점",
         short: "석 달의 유예",
         clock: "forward",
@@ -471,7 +475,7 @@ export const TIMELINE_SCENES = [
     "lines": [
       [
         "오르카",
-        "Der Alte würfelt nicht, Matthias."
+        "Der Alte würfelt nicht,MATTHIAS."
       ],
       [
         "아인스",

@@ -23,8 +23,8 @@ const DEFAULT_SPOTS = [
 
 const WORLD_DEFAULTS = {
   nullpunkt: { accent: "#a8c8e0", accent2: "#f2c99a", sky: "#16283e", mapTitle: "NULLPUNKT · 독일" },
-  shilla:    { accent: "#e04a2f", accent2: "#7a86c8", sky: "#05060f", mapTitle: "퇴마협회 신라 · 서울" },
-  ep74:      { accent: "#f09a5a", accent2: "#8a5aa8", sky: "#241430", mapTitle: "나는 74화에 죽는다 · 서울" },
+  shilla:    { accent: "#ff5a3c", accent2: "#e8c46a", sky: "#0a1026", mapTitle: "퇴마협회 신라 · 서울" },
+  ep74:      { accent: "#ff8a4c", accent2: "#c86ab0", sky: "#341840", mapTitle: "나는 74화에 죽는다 · 서울" },
 };
 
 function normalizeWorld(world) {
