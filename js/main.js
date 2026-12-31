@@ -1,6 +1,6 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, OOC } from "./data.js?v=1798707999";
-import { LETTERS_FULL } from "./letters-data.js?v=1798707999";
-import { initCity } from "./city.js?v=1798707999";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, OOC } from "./data.js?v=1798708999";
+import { LETTERS_FULL } from "./letters-data.js?v=1798708999";
+import { initCity } from "./city.js?v=1798708999";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -412,7 +412,7 @@ function renderTimeline(el) {
       <article class="scene-window">
         <button type="button" class="scene-close" data-scene-close aria-label="닫기">✕</button>
         <p class="scene-period"></p><h2 class="scene-title"></h2>
-        <div class="scene-lines"></div>
+        <div class="scene-manuscript"></div>
       </article>
     </div>`;
   const modal = el.querySelector(".scene-modal");
@@ -425,8 +425,11 @@ function renderTimeline(el) {
       const chapters = seed.filter((x) => !x.part);
       modal.querySelector(".scene-period").textContent = chapters[Number(card.dataset.scene)]?.period || "";
       modal.querySelector(".scene-title").textContent = scene.title;
-      modal.querySelector(".scene-lines").innerHTML = scene.lines.map(([who, line], i) =>
-        `<div class="scene-line ${i % 2 ? "right" : ""}"><span>${esc(who)}</span><p>${esc(line)}</p></div>`).join("");
+      modal.querySelector(".scene-manuscript").innerHTML = scene.excerpt.map((block) => `
+        <section class="scene-turn">
+          <h3>${esc(block.speaker)}</h3>
+          ${block.paragraphs.map((paragraph) => `<p>${esc(paragraph).replace(/\n/g, "<br>")}</p>`).join("")}
+        </section>`).join("");
       modal.hidden = false;
       modal.querySelector(".scene-close").focus();
     };

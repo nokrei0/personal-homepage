@@ -443,31 +443,36 @@ body::before{content:"";position:fixed;inset:-18%;z-index:0;pointer-events:none;
 .tl-card:hover,.tl-card:focus-visible{transform:translateY(-4px);box-shadow:0 22px 48px rgba(0,0,0,.55),0 0 0 1px var(--accent)}
 .tl-open{margin:12px 0 0;font-size:11px;letter-spacing:.18em;color:#8a2f2f}
 
-/* 대표 장면 창 */
+/* 대표 장면 창: 원문 원고 */
 .scene-modal{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:20px}
 .scene-modal[hidden]{display:none!important}
-.scene-backdrop{position:absolute;inset:0;background:rgba(3,5,10,.72);backdrop-filter:blur(8px);animation:fade .3s var(--motion)}
-.scene-window{position:relative;width:min(560px,94vw);max-height:86vh;overflow:auto;border-radius:24px;
-  padding:clamp(24px,5vw,40px);color:var(--ink);
-  background:linear-gradient(180deg,var(--sky1),var(--sky2) 58%,color-mix(in srgb,var(--sky3) 70%,var(--sky2)));
-  border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
+.scene-backdrop{position:absolute;inset:0;background:rgba(3,5,10,.78);backdrop-filter:blur(8px);animation:fade .3s var(--motion)}
+.scene-window{position:relative;width:min(780px,96vw);max-height:90vh;overflow:auto;border-radius:8px;
+  padding:clamp(28px,6vw,56px) clamp(22px,7vw,64px);color:#292728;
+  background:linear-gradient(180deg,#fbf9f5,#f3eee6);
+  border:1px solid rgba(41,39,40,.18);
   box-shadow:0 40px 100px rgba(0,0,0,.75);animation:sceneIn .5s var(--motion)}
-@keyframes sceneIn{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
-.scene-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:999px;
-  border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(0,0,0,.28);transition:all .25s var(--motion)}
-.scene-close:hover{transform:rotate(90deg);border-color:var(--accent);color:var(--accent)}
-.scene-period{margin:0;font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.22em;color:var(--accent)}
-.scene-title{margin:8px 0 22px;font-size:clamp(22px,4vw,30px)}
-.scene-lines{display:flex;flex-direction:column;gap:10px}
-.scene-line{max-width:86%;border-radius:20px;padding:11px 15px;background:rgba(255,255,255,.92);color:#14161e;
-  border-bottom-left-radius:6px;animation:notifIn .5s var(--motion) both}
-.scene-line:nth-child(2){animation-delay:.14s}.scene-line:nth-child(3){animation-delay:.28s}
-.scene-line.right{align-self:flex-end;background:color-mix(in srgb,var(--accent) 80%,#101828);color:#fff;
-  border-bottom-left-radius:20px;border-bottom-right-radius:6px}
-.scene-line span{display:block;font-size:10px;letter-spacing:.2em;opacity:.7;margin-bottom:2px}
-.scene-line p{margin:0;line-height:1.65;font-size:14.5px}
+@keyframes sceneIn{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+.scene-close{position:sticky;float:right;top:0;width:38px;height:38px;margin:-8px -14px 8px 16px;border-radius:999px;
+  border:1px solid rgba(41,39,40,.28);color:#292728;background:rgba(251,249,245,.9);transition:all .25s var(--motion)}
+.scene-close:hover{transform:rotate(90deg);border-color:#8a2f2f;color:#8a2f2f}
+.scene-period{margin:0;font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.22em;color:#8a2f2f}
+.scene-title{margin:8px 0 30px;padding-bottom:18px;border-bottom:1px solid rgba(41,39,40,.18);
+  font-family:"KoPub Batang","Noto Serif KR","Batang",serif;font-size:clamp(24px,4vw,34px);font-weight:700}
+.scene-manuscript{font-family:"KoPub Batang","Noto Serif KR","Batang",serif;font-size:16px;line-height:1.95;word-break:keep-all;overflow-wrap:anywhere}
+.scene-turn{margin:0 0 34px}
+.scene-turn:last-child{margin-bottom:0}
+.scene-turn h3{margin:0 0 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+  font-size:11px;font-weight:700;letter-spacing:.28em;color:#8a2f2f}
+.scene-turn p{margin:0 0 1.15em}
+.scene-turn p:last-child{margin-bottom:0}
+@media (max-width:560px){
+  .scene-modal{padding:10px}
+  .scene-window{max-height:94vh;border-radius:6px}
+  .scene-manuscript{font-size:15px;line-height:1.9}
+}
 @media (prefers-reduced-motion:reduce){
-  body::before,.kchar,.scene-window,.scene-line{animation:none!important}
+  body::before,.kchar,.scene-window{animation:none!important}
   .kchar{opacity:1;transform:none}
 }
 
