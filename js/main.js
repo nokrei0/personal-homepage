@@ -1,6 +1,6 @@
-import { PROFILE, WORLDS, TIMELINE, OOC } from "./data.js?v=1798706321";
-import { LETTERS_FULL } from "./letters-data.js?v=1798706321";
-import { initCity } from "./city.js?v=1798706321";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, OOC } from "./data.js?v=1798716321";
+import { LETTERS_FULL } from "./letters-data.js?v=1798716321";
+import { initCity } from "./city.js?v=1798716321";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -31,7 +31,28 @@ function scramble(el) {
   tick();
 }
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
-function reveal(root) { root.querySelectorAll(".reveal").forEach((el) => io.observe(el)); }
+function reveal(root) {
+  root.querySelectorAll(".reveal").forEach((el, i) => { el.style.setProperty("--d", (i % 8) * 70 + "ms"); io.observe(el); });
+  root.querySelectorAll(".world-card,.pair-card,.letter-card,.clock-choice").forEach((el) => {
+    if (el.dataset.tilt) return; el.dataset.tilt = "1";
+    el.addEventListener("pointermove", (e) => {
+      if (reduced) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--rx", ((e.clientY - r.top) / r.height - .5) * -5 + "deg");
+      el.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 6 + "deg");
+      el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+      el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+    });
+    el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
+  });
+}
+function kinetic(el) {
+  if (!el) return;
+  const text = el.dataset.text || el.textContent;
+  if (reduced) { el.textContent = text; return; }
+  el.setAttribute("aria-label", text);
+  el.innerHTML = [...text].map((c, i) => `<span class="kchar" style="--i:${i}" aria-hidden="true">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+}
 
 // ── 상태: 잠금화면 → 세계관 선택 → 세계관 접속 ──
 let world = null; // 접속한 세계관 (시간선 적용본)
@@ -69,6 +90,7 @@ $("world-cards").innerHTML = WORLDS.map((w, i) => `
   </button>`).join("");
 $("world-cards").querySelectorAll("[data-world]").forEach((b) =>
   b.addEventListener("click", () => enterWorld(WORLDS.find((w) => w.id === b.dataset.world))));
+reveal($("world-cards"));
 $("world-about").addEventListener("click", () => {
   if (!world) enterWorld(WORLDS[0], "about"); else { showSelect(false); location.hash = "about"; }
 });
@@ -135,7 +157,7 @@ function enterWorld(w, hash = "home", keepTimeline = false) {
   document.body.style.setProperty("--accent2", w.accent2);
   (w.sky || []).forEach((c, i) => document.body.style.setProperty("--sky" + (i + 1), c));
   $("brand-world").textContent = "· " + w.title.toUpperCase();
-  $("home-title").textContent = w.homeTitle || w.title;
+  $("home-title").dataset.text = w.homeTitle || w.title; kinetic($("home-title"));
   $("home-sub").textContent = w.homeSub || "";
   $("hud-title").textContent = w.mapTitle || "TACTICAL MAP";
   $("hud-panel").innerHTML = w.hud ? `<p class="hud-panel-title">${esc(w.hud.title)}</p>
@@ -229,7 +251,7 @@ function sheetHtml(card) {
         ${notif.map(([dt, dd]) => `<div class="notif"><span class="notif-app">${esc(dt)}</span><p>${esc(dd)}</p></div>`).join("")}
       </div>
       <div class="phone-msgs">
-        ${card.quote ? `<div class="msg in"><p>${esc(card.quote)}</p></div>` : ""}
+        ${(card.quotes || (card.quote ? [["", card.quote]] : [])).map(([who, line], qi) => `<div class="msg ${qi % 2 ? "out" : "in"}">${who ? `<span class="msg-tag">${esc(who)}</span>` : ""}<p>${esc(line)}</p></div>`).join("")}
         ${rest.map(([dt, dd]) => `<div class="msg out"><span class="msg-tag">${esc(dt)}</span><p>${esc(dd)}</p></div>`).join("")}
         ${card.scribble ? `<div class="msg memo"><p>${esc(card.scribble)}</p></div>` : ""}
       </div>
@@ -278,9 +300,10 @@ function renderTimeline(el) {
     if (item.part) { side = 0; return `<div class="tl-part"><span>${esc(item.part)}</span></div>`; }
     no++;
     const cls = side++ % 2 === 0 ? "tl-item" : "tl-item right";
-    return `<div class="${cls} reveal"><article class="tl-card">
+    return `<div class="${cls} reveal"><article class="tl-card" data-scene="${no - 1}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(item.title)} 대표 장면">
       <p class="tl-date"><span class="tl-no">CH.${String(no).padStart(2, "0")}</span> ${esc(item.period)}</p>
-      <h2 class="tl-title">${esc(item.title)}</h2><p class="tl-body">${esc(item.body)}</p></article></div>`;
+      <h2 class="tl-title">${esc(item.title)}</h2><p class="tl-body">${esc(item.body)}</p>
+      <p class="tl-open">대표 장면 ▸</p></article></div>`;
   }).join("");
   const addedHtml = added.map((item, i) => {
     const cls = (side + i) % 2 === 0 ? "tl-item" : "tl-item right";
@@ -301,7 +324,33 @@ function renderTimeline(el) {
       <textarea id="tl-body" placeholder="요약을 붙여넣으세요" rows="4" required></textarea>
       <button type="submit" class="cta">타임라인에 추가</button>
     </form>` : ""}
-    ${empty ? `<div class="empty-state reveal"><p>${esc(world.emptyTimelineText || "—")}</p></div>` : `<div class="timeline">${seedHtml}${addedHtml}</div>`}`;
+    ${empty ? `<div class="empty-state reveal"><p>${esc(world.emptyTimelineText || "—")}</p></div>` : `<div class="timeline">${seedHtml}${addedHtml}</div>`}
+    <div class="scene-modal" hidden role="dialog" aria-modal="true" aria-label="대표 장면">
+      <div class="scene-backdrop" data-scene-close></div>
+      <article class="scene-window">
+        <button type="button" class="scene-close" data-scene-close aria-label="닫기">✕</button>
+        <p class="scene-period"></p><h2 class="scene-title"></h2>
+        <div class="scene-lines"></div>
+      </article>
+    </div>`;
+  const modal = el.querySelector(".scene-modal");
+  const closeScene = () => { modal.hidden = true; };
+  modal.querySelectorAll("[data-scene-close]").forEach((b) => b.addEventListener("click", closeScene));
+  modal.addEventListener("keydown", (e) => { if (e.key === "Escape") closeScene(); });
+  el.querySelectorAll("[data-scene]").forEach((card) => {
+    const open = () => {
+      const scene = TIMELINE_SCENES[Number(card.dataset.scene)]; if (!scene) return;
+      const chapters = seed.filter((x) => !x.part);
+      modal.querySelector(".scene-period").textContent = chapters[Number(card.dataset.scene)]?.period || "";
+      modal.querySelector(".scene-title").textContent = scene.title;
+      modal.querySelector(".scene-lines").innerHTML = scene.lines.map(([who, line], i) =>
+        `<div class="scene-line ${i % 2 ? "right" : ""}"><span>${esc(who)}</span><p>${esc(line)}</p></div>`).join("");
+      modal.hidden = false;
+      modal.querySelector(".scene-close").focus();
+    };
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  });
   wireLockBar(el, () => renderTimeline(el));
   el.querySelector("#tl-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -425,7 +474,7 @@ function route() {
   city?.setActive(isHome);
   if (!isHome) {
     scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-    scramble(document.querySelector(`#view-${id} .scramble`));
+    kinetic(document.querySelector(`#view-${id} .scramble`));
   }
 }
 addEventListener("hashchange", route);
