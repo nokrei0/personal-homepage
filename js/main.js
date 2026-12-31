@@ -1,6 +1,6 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, OOC } from "./data.js?v=1798708999";
-import { LETTERS_FULL } from "./letters-data.js?v=1798708999";
-import { initCity } from "./city.js?v=1798708999";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC } from "./data.js?v=1798712400";
+import { LETTERS_FULL } from "./letters-data.js?v=1798712400";
+import { initCity } from "./city.js?v=1798712400";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -125,7 +125,8 @@ function applyTimeline(w) {
   const view = w.timelines[timelineView] || w.timelines.main74;
   return { ...w, ...view, id: w.id, title: w.title,
            accent: view.accent || w.accent, accent2: view.accent2 || w.accent2, sky: view.sky || w.sky,
-           hasLetters: w.hasLetters, seedTimeline: w.seedTimeline, seedOoc: w.seedOoc,
+           hasLetters: view.hasLetters ?? w.hasLetters, seedTimeline: w.seedTimeline, seedOoc: w.seedOoc,
+           timelineData: EP74_TIMELINES[view.id] || null, timelineScenes: EP74_SCENES[view.id] || null,
            emptyLettersText: w.emptyLettersText, emptyGalleryText: w.emptyGalleryText,
            timelineView: view.id };
 }
@@ -375,7 +376,7 @@ function renderPair(el) {
 }
 
 function renderTimeline(el) {
-  const seed = world.seedTimeline ? TIMELINE : [];
+  const seed = world.timelineData || (world.seedTimeline ? TIMELINE : []);
   const added = store.load(tlKey());
   let side = 0, no = 0;
   const seedHtml = seed.map((item) => {
@@ -421,11 +422,11 @@ function renderTimeline(el) {
   modal.addEventListener("keydown", (e) => { if (e.key === "Escape") closeScene(); });
   el.querySelectorAll("[data-scene]").forEach((card) => {
     const open = () => {
-      const scene = TIMELINE_SCENES[Number(card.dataset.scene)]; if (!scene) return;
+      const scene = (world.timelineScenes || TIMELINE_SCENES)[Number(card.dataset.scene)]; if (!scene) return;
       const chapters = seed.filter((x) => !x.part);
       modal.querySelector(".scene-period").textContent = chapters[Number(card.dataset.scene)]?.period || "";
       modal.querySelector(".scene-title").textContent = scene.title;
-      modal.querySelector(".scene-manuscript").innerHTML = scene.excerpt.map((block) => `
+      modal.querySelector(".scene-manuscript").innerHTML = (scene.excerpt.length ? scene.excerpt : [{ speaker: "", paragraphs: [chapters[Number(card.dataset.scene)]?.body || ""] }]).map((block) => `
         <section class="scene-turn">
           <h3>${esc(block.speaker)}</h3>
           ${block.paragraphs.map((paragraph) => `<p>${esc(paragraph).replace(/\n/g, "<br>")}</p>`).join("")}
