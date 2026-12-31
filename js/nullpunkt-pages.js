@@ -1,4 +1,4 @@
-import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798736400";
+import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798743600";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9,6 +9,7 @@ const PLATFORMS = {
   apple: { name: "Apple Music", url: (a, t) => `https://music.apple.com/kr/search?term=${encodeURIComponent(`${a} ${t}`)}` },
   melon: { name: "Melon", url: (a, t) => `https://www.melon.com/search/total/index.htm?q=${encodeURIComponent(`${a} ${t}`)}` },
 };
+const FILTERS = [["ALL", "전체"], ["ORCA", "SEE / ORCA"], ["EINS", "EINS"], ["SHARED", "SHARED"], ["JPOP", "J-POP"]];
 
 let playerState = null;
 
@@ -17,219 +18,196 @@ export function stopPlaylist() {
   playerState.playing = false;
   clearInterval(playerState.timer);
   try { playerState.yt?.stopVideo?.(); } catch {}
-  playerState.root?.querySelector(".np-dock")?.setAttribute("hidden", "");
-  playerState.root?.querySelector(".np-bottom")?.setAttribute("hidden", "");
+  playerState.root?.querySelector(".pl-player")?.setAttribute("hidden", "");
+  playerState.root?.querySelector(".pl-video")?.setAttribute("hidden", "");
   playerState.sync?.();
 }
 
 export function renderPlaylist(el) {
   stopPlaylist();
   const state = {
-    root: el, filter: "ALL", mode: "player", platform: "ytmusic",
+    root: el, filter: "ALL", platform: "ytmusic",
     tracks: [...PLAYLIST_TRACKS], index: 0, playing: false, elapsed: 0,
-    timer: null, yt: null, apiReady: !!window.YT?.Player, minimized: false,
+    timer: null, yt: null, apiReady: !!window.YT?.Player, minimized: false, started: false,
   };
   playerState = state;
   const track = () => state.tracks[state.index] || PLAYLIST_TRACKS[0];
   const platform = () => PLATFORMS[state.platform];
   const fmt = (sec) => `${String(Math.floor(Math.max(0, sec) / 60)).padStart(2, "0")}:${String(Math.floor(Math.max(0, sec) % 60)).padStart(2, "0")}`;
+  const countOf = (g) => g === "ALL" ? PLAYLIST_TRACKS.length : PLAYLIST_TRACKS.filter((t) => t.group === g).length;
 
   el.innerHTML = `
-    <div class="np-head">
-      <p class="eyebrow">PLAYLIST · NULLPUNKT</p>
-      <h1 class="scramble" data-text="ARCHIVE STREAM">ARCHIVE STREAM</h1>
-      <div class="np-head-meta"><span>ORCA / EINS</span><span>${PLAYLIST_TRACKS.length} TRACKS</span><span>NULLPUNKT ONLY</span></div>
-    </div>
-    <div class="np-toolbar" aria-label="플레이리스트 도구">
-      <div class="np-filters" role="group" aria-label="트랙 필터">
-        ${[["ALL", "ALL"], ["ORCA", "SEE / ORCA"], ["EINS", "EINS"], ["SHARED", "SHARED"], ["JPOP", "J-POP"]].map(([v, label]) => `<button type="button" data-filter="${v}" class="${v === "ALL" ? "active" : ""}">${label}</button>`).join("")}
-      </div>
-      <div class="np-tools">
-        <div class="np-segment" role="group" aria-label="보기 방식">
-          <button type="button" data-mode="player" class="active">Player</button>
-          <button type="button" data-mode="list">List</button>
+  <div class="pl">
+    <header class="pl-hero">
+      <div class="pl-hero-shade" aria-hidden="true"></div>
+      <div class="pl-hero-inner">
+        <p class="eyebrow">PLAYLIST · NULLPUNKT</p>
+        <h1 class="scramble" data-text="ARCHIVE STREAM">ARCHIVE STREAM</h1>
+        <p class="pl-hero-sub">오르카와 아인스의 기록에 붙은 음악들. 새벽 활주로에서 킬까지, 여섯 시간의 비행에 실어 보내는 38곡.</p>
+        <div class="pl-hero-meta">
+          <span><b>${PLAYLIST_TRACKS.length}</b> TRACKS</span>
+          <span>ORCA ${countOf("ORCA")} · EINS ${countOf("EINS")}</span>
+          <span>SHARED ${countOf("SHARED")} · J-POP ${countOf("JPOP")}</span>
         </div>
-        <label class="np-platform"><span>APP</span><select data-platform aria-label="연결 플랫폼">
-          ${Object.entries(PLATFORMS).map(([v, p]) => `<option value="${v}">${p.name}</option>`).join("")}
-        </select></label>
-      </div>
-    </div>
-
-    <div class="np-player-view">
-      <section class="np-stage" aria-label="현재 트랙">
-        <div class="np-ambient" aria-hidden="true"></div>
-        <div class="np-stage-meta"><span data-stage-meta></span><span data-stage-duration></span></div>
-        <div class="np-objects">
-          <div class="np-ipod" aria-label="iPod 플레이어">
-            <div class="np-lcd">
-              <div class="np-lcd-top"><span data-lcd-group></span><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-lcd-num></span></div>
-              <div class="np-cover"><span data-cover-code></span><b data-cover-badge></b></div>
-              <p class="np-lcd-title" data-lcd-title></p>
-              <p class="np-lcd-artist" data-lcd-artist></p>
-              <div class="np-lcd-bottom"><span data-lcd-bottom></span><button type="button" data-action="toggle" data-play-label>▶ PLAY</button></div>
-            </div>
-            <div class="np-wheel">
-              <button type="button" class="np-wheel-menu" data-action="drawer">MENU</button>
-              <button type="button" class="np-wheel-prev" data-action="prev" aria-label="이전 곡">◀◀</button>
-              <button type="button" class="np-wheel-next" data-action="next" aria-label="다음 곡">▶▶</button>
-              <button type="button" class="np-wheel-play" data-action="toggle" aria-label="재생 또는 일시정지">▶❚❚</button>
-              <button type="button" class="np-wheel-center" data-action="toggle" data-wheel-label>PLAY</button>
-            </div>
+        <div class="pl-hero-bar">
+          <div class="pl-filters" role="group" aria-label="트랙 필터">
+            ${FILTERS.map(([v, label]) => `<button type="button" data-filter="${v}" class="${v === "ALL" ? "active" : ""}" aria-pressed="${v === "ALL"}">${label}<small>${countOf(v)}</small></button>`).join("")}
           </div>
+          <label class="pl-platform"><span>APP</span><select data-platform aria-label="연결 플랫폼">
+            ${Object.entries(PLATFORMS).map(([v, p]) => `<option value="${v}">${p.name}</option>`).join("")}
+          </select></label>
+        </div>
+      </div>
+    </header>
 
-          <div class="np-vinyl-wrap">
-            <button type="button" class="np-vinyl" data-action="toggle" aria-label="바이닐 재생 또는 일시정지">
-              <span class="np-vinyl-grooves" aria-hidden="true"></span>
-              <span class="np-vinyl-label"><b data-vinyl-badge></b><small data-vinyl-code></small><small data-vinyl-no></small></span>
-            </button>
-            <div class="np-tonearm" aria-hidden="true"><i></i></div>
-            <p class="np-vinyl-status"><span class="np-status-dot"></span><span data-vinyl-status>33⅓ RPM · STANDBY</span></p>
-            <div class="np-vinyl-controls">
-              <button type="button" data-action="prev" aria-label="이전 곡">◀◀</button>
-              <button type="button" class="np-primary" data-action="toggle"><span data-vinyl-icon>▶</span> <span data-vinyl-label>PLAY VINYL</span></button>
-              <button type="button" data-action="next" aria-label="다음 곡">▶▶</button>
-            </div>
-            <div class="np-stage-actions">
-              <button type="button" data-action="drawer">트랙 목록 <span data-count></span></button>
-              <button type="button" data-action="platform" data-platform-open>↗ YouTube Music 열기</button>
-              <button type="button" data-action="copy">링크 복사</button>
-            </div>
+    <div class="pl-main">
+      <section class="pl-now" aria-label="현재 트랙">
+        <div class="pl-cover">
+          <div class="pl-cover-art" data-cover-art>
+            <span class="pl-cover-code" data-cover-code></span>
+            <b class="pl-cover-badge" data-cover-badge></b>
+            <span class="pl-cover-sub" data-cover-sub></span>
           </div>
+          <div class="pl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         </div>
-      </section>
-
-      <section class="np-now">
-        <div class="np-now-banner"><span data-now-sub></span><span data-now-time></span></div>
-        <h2 data-now-title></h2>
-        <div class="np-eq-large" aria-hidden="true">${"<i></i>".repeat(18)}</div>
-        <div class="np-note">
-          <p class="np-note-tag"><span data-note-tag></span><span data-note-code></span></p>
-          <p data-note></p>
-          <div class="np-lyrics" data-lyrics></div>
+        <p class="pl-now-kicker"><span data-now-kicker></span><time data-now-time></time></p>
+        <h2 class="pl-now-title" data-now-title></h2>
+        <p class="pl-now-artist" data-now-artist></p>
+        <p class="pl-now-desc" data-note></p>
+        <details class="pl-lyrics">
+          <summary>가사 노트 <span data-note-code></span></summary>
+          <div data-lyrics></div>
+        </details>
+        <div class="pl-seek">
+          <span data-elapsed>00:00</span>
+          <input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
+          <span data-duration>00:00</span>
         </div>
-        <div class="np-now-actions">
-          <button type="button" class="np-primary" data-action="toggle" data-stage-play>현재 화면에서 바로 듣기</button>
-          <button type="button" data-action="platform" data-stage-platform>YouTube Music에서 열기 ↗</button>
+        <div class="pl-controls">
+          <button type="button" class="pl-ctl" data-action="prev" aria-label="이전 곡">◀◀</button>
+          <button type="button" class="pl-ctl pl-ctl-main" data-action="toggle" aria-label="재생 또는 일시정지"><span data-play-icon>▶</span></button>
+          <button type="button" class="pl-ctl" data-action="next" aria-label="다음 곡">▶▶</button>
         </div>
-        <div class="np-prevnext">
+        <div class="pl-now-actions">
+          <button type="button" data-action="platform" data-platform-open>↗ YouTube Music에서 열기</button>
+          <button type="button" data-action="copy">링크 복사</button>
+        </div>
+        <div class="pl-prevnext">
           <button type="button" data-action="prev"><small>PREVIOUS</small><span data-prev-title></span></button>
           <button type="button" data-action="next"><small>NEXT</small><span data-next-title></span></button>
         </div>
       </section>
+
+      <section class="pl-list-wrap" aria-label="트랙 목록">
+        <div class="pl-list-head"><h2 data-list-title>전체 트랙</h2><span data-list-count></span></div>
+        <ol class="pl-list"></ol>
+      </section>
     </div>
 
-    <section class="np-list-view" hidden aria-label="전체 트랙 목록"><div class="np-full-list"></div></section>
-
-    <div class="np-dock" hidden aria-label="영상 플레이어">
-      <div class="np-dock-head" data-dock-handle>
-        <span aria-hidden="true">⋮⋮</span><span class="np-status-dot"></span><strong data-dock-title>Now Playing</strong>
+    <div class="pl-video" hidden aria-label="영상 플레이어">
+      <div class="pl-video-head" data-video-handle>
+        <span class="pl-status-dot" aria-hidden="true"></span><strong data-video-title>Now Playing</strong>
         <button type="button" data-action="minimize" aria-label="접기 또는 펼치기">—</button>
         <button type="button" data-action="close" aria-label="플레이어 닫기">✕</button>
       </div>
-      <div class="np-video-wrap"><div class="np-yt"></div></div>
+      <div class="pl-video-frame"><div class="pl-yt"></div></div>
     </div>
 
-    <div class="np-bottom" hidden aria-label="재생 위치">
-      <span class="np-mini-cover" data-bar-cover></span>
-      <span data-bar-elapsed>00:00</span>
-      <input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
-      <span data-bar-duration>00:00</span>
-      <button type="button" class="np-mini-cover" data-action="next" data-bar-next aria-label="다음 곡"></button>
+    <div class="pl-player" hidden aria-label="재생 바">
+      <span class="pl-player-thumb" data-bar-thumb></span>
+      <span class="pl-player-text"><strong data-bar-title></strong><small data-bar-artist></small></span>
+      <span class="pl-player-time" data-bar-elapsed>00:00</span>
+      <input type="range" min="0" max="100" value="0" step="0.1" data-seek-bar aria-label="재생 위치">
+      <span class="pl-player-time" data-bar-duration>00:00</span>
+      <button type="button" class="pl-player-btn" data-action="prev" aria-label="이전 곡">◀◀</button>
+      <button type="button" class="pl-player-btn pl-player-main" data-action="toggle" aria-label="재생 또는 일시정지"><span data-bar-icon>▶</span></button>
+      <button type="button" class="pl-player-btn" data-action="next" aria-label="다음 곡">▶▶</button>
     </div>
-
-    <div class="np-drawer" hidden role="dialog" aria-modal="true" aria-label="트랙 선택">
-      <div class="np-drawer-panel">
-        <div class="np-drawer-head"><strong>ARCHIVE TRACKLIST</strong><button type="button" data-action="drawer" aria-label="닫기">✕</button></div>
-        <div class="np-drawer-list"></div>
-      </div>
-    </div>
-    <div class="np-toast" role="status" aria-live="polite"></div>`;
+    <div class="pl-toast" role="status" aria-live="polite"></div>
+  </div>`;
 
   const q = (sel) => el.querySelector(sel);
   const qa = (sel) => [...el.querySelectorAll(sel)];
   let toastTimer = null;
   const toast = (msg) => {
-    const t = q(".np-toast"); t.textContent = msg; t.classList.add("show");
+    const t = q(".pl-toast"); t.textContent = msg; t.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
   };
 
   function syncTimeline() {
     const t = track();
+    const pct = Math.min(100, Math.max(0, state.elapsed / (t.sec || 200) * 100));
+    q("[data-elapsed]").textContent = fmt(state.elapsed);
+    q("[data-duration]").textContent = t.time;
+    q("[data-seek]").value = pct;
+    q("[data-seek]").style.setProperty("--fill", pct + "%");
     q("[data-bar-elapsed]").textContent = fmt(state.elapsed);
     q("[data-bar-duration]").textContent = t.time;
-    q("[data-seek]").value = Math.min(100, Math.max(0, state.elapsed / (t.sec || 200) * 100));
+    q("[data-seek-bar]").value = pct;
+    q("[data-seek-bar]").style.setProperty("--fill", pct + "%");
   }
   function syncPlay() {
     el.classList.toggle("is-playing", state.playing);
-    q("[data-play-label]").textContent = state.playing ? "❚❚ PAUSE" : "▶ PLAY";
-    q("[data-wheel-label]").textContent = state.playing ? "PAUSE" : "PLAY";
-    q("[data-stage-play]").textContent = state.playing ? "재생 일시정지" : "현재 화면에서 바로 듣기";
-    q("[data-vinyl-icon]").textContent = state.playing ? "❚❚" : "▶";
-    q("[data-vinyl-label]").textContent = state.playing ? "PAUSE VINYL" : "PLAY VINYL";
-    q("[data-vinyl-status]").textContent = state.playing ? "33⅓ RPM · SPINNING" : "33⅓ RPM · STANDBY";
+    q("[data-play-icon]").textContent = state.playing ? "❚❚" : "▶";
+    q("[data-bar-icon]").textContent = state.playing ? "❚❚" : "▶";
+    qa(".pl-row").forEach((row, i) => {
+      row.classList.toggle("active", i === state.index);
+      row.setAttribute("aria-current", i === state.index ? "true" : "false");
+      const icon = row.querySelector("[data-row-icon]");
+      if (icon) icon.textContent = i === state.index && state.playing ? "❚❚" : "▶";
+    });
   }
   state.sync = syncPlay;
 
-  function renderLists() {
-    q(".np-drawer-list").innerHTML = state.tracks.map((t, i) => `
-      <button type="button" data-select="${i}" class="${i === state.index ? "active" : ""}">
-        <span>${String(i + 1).padStart(2, "0")}</span>
-        <span><strong>${esc(t.title)}</strong><small>${esc(t.artist)} · ${esc(t.group)}</small></span>
-        <time>${esc(t.time)}</time>
-      </button>`).join("");
-    q(".np-full-list").innerHTML = state.tracks.map((t, i) => `
-      <article class="np-track-row ${i === state.index ? "active" : ""}">
-        <div class="np-track-main">
-          <span class="np-track-no">${String(i + 1).padStart(2, "0")}</span>
-          <span class="np-track-group">${esc(t.group)}</span>
-          <div><h3>${esc(t.title)}</h3><p>${esc(t.artist)} · <time>${esc(t.time)}</time></p></div>
-        </div>
-        <div class="np-track-actions">
-          <button type="button" class="np-primary" data-list-play="${i}">▶ 재생</button>
-          <button type="button" data-list-platform="${i}">↗ ${esc(platform().name)}</button>
-          <button type="button" data-list-copy="${i}">복사</button>
-        </div>
-        <p class="np-track-desc">${esc(t.desc)}</p>
-      </article>`).join("");
+  function renderList() {
+    q("[data-list-title]").textContent = state.filter === "ALL" ? "전체 트랙" : FILTERS.find(([v]) => v === state.filter)[1];
+    q("[data-list-count]").textContent = `${state.tracks.length} TRACKS`;
+    q(".pl-list").innerHTML = state.tracks.map((t, i) => `
+      <li class="pl-row ${i === state.index ? "active" : ""}" aria-current="${i === state.index}">
+        <button type="button" class="pl-row-main" data-select="${i}" aria-label="${esc(t.title)} 재생">
+          <span class="pl-row-no">${String(i + 1).padStart(2, "0")}</span>
+          <span class="pl-row-thumb" style="background:${esc(t.themeGradient)}"><b>${esc(t.badge)}</b></span>
+          <span class="pl-row-text"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></span>
+          <span class="pl-row-group">${esc(t.group === "JPOP" ? "J-POP" : t.group)}</span>
+          <time>${esc(t.time)}</time>
+          <span class="pl-row-play" data-row-icon aria-hidden="true">${i === state.index && state.playing ? "❚❚" : "▶"}</span>
+        </button>
+        <span class="pl-row-actions">
+          <button type="button" data-row-platform="${i}" aria-label="${esc(t.title)} ${esc(platform().name)}에서 열기">↗</button>
+          <button type="button" data-row-copy="${i}" aria-label="${esc(t.title)} 링크 복사">⧉</button>
+        </span>
+      </li>`).join("");
   }
 
-  function renderStage() {
+  function renderStage(animate = true) {
     const t = track();
     const prev = state.tracks[(state.index - 1 + state.tracks.length) % state.tracks.length] || t;
     const next = state.tracks[(state.index + 1) % state.tracks.length] || t;
-    q(".np-ambient").style.background = t.themeGradient;
-    q(".np-now-banner").style.backgroundColor = t.bannerColor;
-    q("[data-stage-meta]").textContent = `TRACK ${String(state.index + 1).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")} · ${t.group} ARCHIVE`;
-    q("[data-stage-duration]").textContent = t.time;
-    q("[data-lcd-group]").textContent = t.group;
-    q("[data-lcd-num]").textContent = String(state.index + 1).padStart(3, "0");
-    q(".np-cover").style.background = t.themeGradient;
+    q("[data-cover-art]").style.background = t.themeGradient;
     q("[data-cover-code]").textContent = t.code;
     q("[data-cover-badge]").textContent = t.badge;
-    q("[data-lcd-title]").textContent = t.title;
-    q("[data-lcd-artist]").textContent = t.artist;
-    q("[data-lcd-bottom]").textContent = `${String(state.index + 1).padStart(2, "0")} · ${t.title} - ${t.artist}`;
-    q(".np-vinyl-label").style.background = t.themeGradient;
-    q("[data-vinyl-badge]").textContent = t.badge;
-    q("[data-vinyl-code]").textContent = t.code;
-    q("[data-vinyl-no]").textContent = `SIDE A · ${String(state.index + 1).padStart(2, "0")}`;
-    q("[data-count]").textContent = `(${state.tracks.length})`;
-    q("[data-now-sub]").textContent = t.sub;
+    q("[data-cover-sub]").textContent = t.sub;
+    q("[data-now-kicker]").textContent = `TRACK ${String(state.index + 1).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")} · ${t.group === "JPOP" ? "J-POP" : t.group} ARCHIVE`;
     q("[data-now-time]").textContent = t.time;
-    q("[data-now-title]").textContent = `${t.title} — ${t.artist}`;
-    q("[data-note-tag]").textContent = `ARCHIVE NOTE // ${t.badge}`;
-    q("[data-note-code]").textContent = t.code;
+    q("[data-now-title]").textContent = t.title;
+    q("[data-now-artist]").textContent = t.artist;
     q("[data-note]").textContent = t.desc;
+    q("[data-note-code]").textContent = `// ${t.code}`;
     q("[data-lyrics]").innerHTML = (t.lyrics || []).map((l) => `
       <div><p>${esc(l.orig)}</p><small>${esc(l.pron)}</small><span>${esc(l.ko)}</span></div>`).join("");
     q("[data-prev-title]").textContent = prev.title;
     q("[data-next-title]").textContent = next.title;
-    q("[data-dock-title]").textContent = `${t.title} - ${t.artist}`;
-    const cover = q("[data-bar-cover]"); cover.style.background = t.themeGradient; cover.textContent = t.badge;
-    const nextCover = q("[data-bar-next]"); nextCover.style.background = next.themeGradient; nextCover.textContent = next.badge;
-    q("[data-platform-open]").textContent = `↗ ${platform().name} 열기`;
-    q("[data-stage-platform]").textContent = `${platform().name}에서 열기 ↗`;
-    syncTimeline(); syncPlay(); renderLists();
+    q("[data-video-title]").textContent = `${t.title} - ${t.artist}`;
+    q("[data-bar-thumb]").style.background = t.themeGradient;
+    q("[data-bar-thumb]").textContent = t.badge;
+    q("[data-bar-title]").textContent = t.title;
+    q("[data-bar-artist]").textContent = t.artist;
+    q("[data-platform-open]").textContent = `↗ ${platform().name}에서 열기`;
+    syncTimeline(); renderList(); syncPlay();
+    if (animate && !reduced && window.gsap) {
+      window.gsap.fromTo(".pl-cover-art", { scale: .965, opacity: .55 }, { scale: 1, opacity: 1, duration: .55, ease: "power3.out", clearProps: "transform,opacity" });
+      window.gsap.fromTo(".pl-now-title,.pl-now-artist,.pl-now-desc", { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .05, ease: "power3.out", clearProps: "transform,opacity" });
+    }
   }
 
   function ensureApi() {
@@ -245,14 +223,14 @@ export function renderPlaylist(el) {
 
   function loadVideo(start = 0) {
     const t = track();
-    q(".np-dock").hidden = false;
-    q(".np-bottom").hidden = false;
+    q(".pl-video").hidden = false;
+    q(".pl-player").hidden = false;
     if (state.yt?.loadVideoById) {
       state.yt.loadVideoById({ videoId: t.ytId, startSeconds: Math.floor(start) });
       return;
     }
     if (state.apiReady && window.YT?.Player) {
-      const holder = q(".np-yt");
+      const holder = q(".pl-yt");
       holder.innerHTML = "";
       const target = document.createElement("div");
       holder.append(target);
@@ -270,7 +248,7 @@ export function renderPlaylist(el) {
         },
       });
     } else {
-      q(".np-yt").innerHTML = `<iframe title="${esc(t.title)}" src="https://www.youtube.com/embed/${encodeURIComponent(t.ytId)}?autoplay=1&start=${Math.floor(start)}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      q(".pl-yt").innerHTML = `<iframe title="${esc(t.title)}" src="https://www.youtube.com/embed/${encodeURIComponent(t.ytId)}?autoplay=1&start=${Math.floor(start)}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
       setTimeout(() => { if (state.playing && !state.yt) ensureApi(); }, 1200);
     }
   }
@@ -287,12 +265,12 @@ export function renderPlaylist(el) {
     }, 1000);
   }
   function play() {
-    state.playing = true; syncPlay(); startTimer(); loadVideo(state.elapsed);
+    state.playing = true; state.started = true; syncPlay(); startTimer(); loadVideo(state.elapsed);
   }
   function pause() {
     state.playing = false; syncPlay(); clearInterval(state.timer);
     try { state.yt?.pauseVideo?.(); } catch {}
-    const iframe = q(".np-yt iframe");
+    const iframe = q(".pl-yt iframe");
     if (iframe && !state.yt) iframe.remove();
   }
   function select(index, autoplay = true) {
@@ -316,80 +294,64 @@ export function renderPlaylist(el) {
     window.open(platform().url(t.artist, t.title), "_blank", "noopener,noreferrer");
   }
 
-  if (el._npClick) el.removeEventListener("click", el._npClick);
-  el._npClick = (e) => {
+  if (el._plClick) el.removeEventListener("click", el._plClick);
+  el._plClick = (e) => {
     const filterBtn = e.target.closest("[data-filter]");
     if (filterBtn) {
       state.filter = filterBtn.dataset.filter;
       state.tracks = state.filter === "ALL" ? [...PLAYLIST_TRACKS] : PLAYLIST_TRACKS.filter((t) => t.group === state.filter);
       state.index = 0; state.elapsed = 0;
-      qa("[data-filter]").forEach((b) => b.classList.toggle("active", b === filterBtn));
+      qa("[data-filter]").forEach((b) => {
+        b.classList.toggle("active", b === filterBtn);
+        b.setAttribute("aria-pressed", b === filterBtn ? "true" : "false");
+      });
       renderStage();
       if (state.playing) loadVideo(0);
       return;
     }
-    const modeBtn = e.target.closest("[data-mode]");
-    if (modeBtn) {
-      state.mode = modeBtn.dataset.mode;
-      qa("[data-mode]").forEach((b) => b.classList.toggle("active", b === modeBtn));
-      q(".np-player-view").hidden = state.mode !== "player";
-      q(".np-list-view").hidden = state.mode !== "list";
-      renderLists();
-      return;
-    }
     const selectBtn = e.target.closest("[data-select]");
-    if (selectBtn) { q(".np-drawer").hidden = true; select(Number(selectBtn.dataset.select), true); return; }
-    const listPlay = e.target.closest("[data-list-play]");
-    if (listPlay) {
-      state.mode = "player";
-      qa("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === "player"));
-      q(".np-player-view").hidden = false; q(".np-list-view").hidden = true;
-      select(Number(listPlay.dataset.listPlay), true);
-      el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    if (selectBtn) {
+      const i = Number(selectBtn.dataset.select);
+      if (i === state.index && state.started) { state.playing ? pause() : play(); }
+      else select(i, true);
       return;
     }
-    const listPlatform = e.target.closest("[data-list-platform]");
-    if (listPlatform) { openPlatform(state.tracks[Number(listPlatform.dataset.listPlatform)]); return; }
-    const listCopy = e.target.closest("[data-list-copy]");
-    if (listCopy) { copyUrl(state.tracks[Number(listCopy.dataset.listCopy)]); return; }
+    const rowPlatform = e.target.closest("[data-row-platform]");
+    if (rowPlatform) { openPlatform(state.tracks[Number(rowPlatform.dataset.rowPlatform)]); return; }
+    const rowCopy = e.target.closest("[data-row-copy]");
+    if (rowCopy) { copyUrl(state.tracks[Number(rowCopy.dataset.rowCopy)]); return; }
 
     const action = e.target.closest("[data-action]")?.dataset.action;
     if (!action) return;
     if (action === "toggle") state.playing ? pause() : play();
     else if (action === "prev") step(-1);
     else if (action === "next") step(1);
-    else if (action === "drawer") {
-      const drawer = q(".np-drawer");
-      drawer.hidden = !drawer.hidden;
-      if (!drawer.hidden) { renderLists(); drawer.querySelector("[data-action='drawer']")?.focus(); }
-    } else if (action === "platform") openPlatform();
+    else if (action === "platform") openPlatform();
     else if (action === "copy") copyUrl();
     else if (action === "minimize") {
       state.minimized = !state.minimized;
-      q(".np-video-wrap").classList.toggle("minimized", state.minimized);
+      q(".pl-video-frame").classList.toggle("minimized", state.minimized);
       q("[data-action='minimize']").textContent = state.minimized ? "+" : "—";
     } else if (action === "close") stopPlaylist();
   };
-  el.addEventListener("click", el._npClick);
-  q(".np-drawer").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.hidden = true; });
-  if (el._npKey) el.removeEventListener("keydown", el._npKey);
-  el._npKey = (e) => { if (e.key === "Escape") q(".np-drawer").hidden = true; };
-  el.addEventListener("keydown", el._npKey);
+  el.addEventListener("click", el._plClick);
   q("[data-platform]").addEventListener("change", (e) => {
     state.platform = e.target.value;
-    renderStage();
+    renderStage(false);
     toast(`연결 플랫폼이 ${platform().name}(으)로 설정되었습니다.`);
   });
-  q("[data-seek]").addEventListener("input", (e) => {
+  const onSeek = (e) => {
     const t = track();
     state.elapsed = Math.floor(Number(e.target.value) / 100 * (t.sec || 200));
     syncTimeline();
     try { state.yt?.seekTo?.(state.elapsed, true); } catch {}
     if (!state.yt && state.playing) loadVideo(state.elapsed);
-  });
+  };
+  q("[data-seek]").addEventListener("input", onSeek);
+  q("[data-seek-bar]").addEventListener("input", onSeek);
 
-  // 도크 드래그: 원본의 마우스/터치 이동을 Pointer Events로 통합한다.
-  const dock = q(".np-dock"), handle = q("[data-dock-handle]");
+  // 영상 도크 드래그 (Pointer Events)
+  const dock = q(".pl-video"), handle = q("[data-video-handle]");
   let drag = null;
   handle.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button")) return;
@@ -407,15 +369,73 @@ export function renderPlaylist(el) {
   handle.addEventListener("pointerup", () => { drag = null; });
   handle.addEventListener("pointercancel", () => { drag = null; });
 
-  renderStage();
+  renderStage(false);
 }
 
 export function renderLibrary(el) {
   const sections = [...new Set(LIBRARY_RECORDS.map((r) => r.section))];
   let filter = "ALL";
   let query = "";
+  const openSet = new Set([1]);
   const sectionLabel = (s) => s.replace(/^\[섹션 [^\]]+\]\s*/, "");
   const sectionId = (s) => s.includes("섹션 I]") ? "eins" : s.includes("섹션 II]") ? "orca" : "shared";
+  const sectionShort = { eins: "EINS", orca: "ORCA", shared: "공통 · 교차" };
+  const countOf = (id) => id === "ALL" ? LIBRARY_RECORDS.length : LIBRARY_RECORDS.filter((r) => sectionId(r.section) === id).length;
+
+  el.innerHTML = `
+  <div class="lb">
+    <header class="lb-hero">
+      <div class="lb-hero-shade" aria-hidden="true"></div>
+      <div class="lb-hero-inner">
+        <p class="eyebrow">LIBRARY · NULLPUNKT</p>
+        <h1 class="scramble" data-text="대출 원부">대출 원부</h1>
+        <p class="lb-hero-title">${esc(LIBRARY_META.title)}</p>
+        <p class="lb-hero-sub">${esc(LIBRARY_META.target)} — 두 사람이 빌려 읽고, 여백에 남긴 말들.</p>
+        <div class="lb-hero-meta">
+          <span><b>${LIBRARY_RECORDS.length}</b> RECORDS</span>
+          <span>EINS ${countOf("eins")} · ORCA ${countOf("orca")} · 공통 ${countOf("shared")}</span>
+          <span>${esc(LIBRARY_META.printed)}</span>
+        </div>
+        <p class="lb-hero-system">${esc(LIBRARY_META.system)}</p>
+        <p class="lb-hero-classes">${esc(LIBRARY_META.classes)}</p>
+      </div>
+    </header>
+    <div class="lb-toolbar">
+      <div class="lb-filters" role="group" aria-label="도서관 섹션 필터">
+        ${[["ALL", "전체"], ["eins", "EINS"], ["orca", "ORCA"], ["shared", "공통 · 교차"]].map(([v, label]) =>
+          `<button type="button" data-lib-filter="${v}" class="${v === "ALL" ? "active" : ""}" aria-pressed="${v === "ALL"}">${label}<small>${countOf(v)}</small></button>`).join("")}
+      </div>
+      <label class="lb-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="제목 · 청구기호 · 메모 검색" aria-label="도서관 검색"></label>
+    </div>
+    <div class="lb-body"></div>
+    <footer class="lb-footer">${LIBRARY_META.footer.map((line) => `<p>${esc(line)}</p>`).join("")}</footer>
+  </div>`;
+
+  const body = el.querySelector(".lb-body");
+  const input = el.querySelector(".lb-search input");
+
+  function card(r) {
+    const open = openSet.has(r.no);
+    const [title, ...rest] = r.title.split(" — ");
+    const author = rest.join(" — ");
+    return `
+    <article class="lb-card lb-card-${sectionId(r.section)} ${open ? "open" : ""}" id="lib-record-${r.no}">
+      <div class="lb-spine" aria-hidden="true"><span>${String(r.no).padStart(2, "0")}</span></div>
+      <div class="lb-card-main">
+        <p class="lb-card-kicker"><span>${esc(r.category.replace(/^\d+\.\s*/, ""))}</span><span class="lb-call">${esc(r.call)}</span></p>
+        <h3>${esc(title)}</h3>
+        ${author ? `<p class="lb-author">${esc(author)}</p>` : ""}
+        <p class="lb-loan">${esc(r.meta)}</p>
+        <button type="button" class="lb-toggle" data-lib-toggle="${r.no}" aria-expanded="${open}">
+          ${open ? "접기" : "감상과 사서 메모 읽기"}<span aria-hidden="true">${open ? "⌃" : "⌄"}</span>
+        </button>
+        <div class="lb-notes" ${open ? "" : "hidden"}>
+          ${r.comments.map((c) => `<blockquote>${esc(c)}</blockquote>`).join("")}
+          <p class="lb-memo">${esc(r.memo)}</p>
+        </div>
+      </div>
+    </article>`;
+  }
 
   function draw() {
     const visible = LIBRARY_RECORDS.filter((r) => {
@@ -423,64 +443,62 @@ export function renderLibrary(el) {
       const haystack = [r.category, r.title, r.call, r.meta, ...r.comments, r.memo].join(" ").toLowerCase();
       return inFilter && (!query || haystack.includes(query));
     });
-    el.innerHTML = `
-      <div class="lib-head">
-        <p class="eyebrow">LIBRARY · NULLPUNKT</p>
-        <h1 class="scramble" data-text="대출 원부">대출 원부</h1>
-        <p class="lib-system">${esc(LIBRARY_META.system)}</p>
-        <h2>${esc(LIBRARY_META.title)}</h2>
-        <div class="lib-meta"><span>${esc(LIBRARY_META.target)}</span><span>${esc(LIBRARY_META.printed)}</span></div>
-        <p class="lib-classes">${esc(LIBRARY_META.classes)}</p>
-      </div>
-      <div class="lib-toolbar">
-        <div class="lib-filters" role="group" aria-label="도서관 섹션 필터">
-          <button type="button" data-lib-filter="ALL" class="${filter === "ALL" ? "active" : ""}">ALL · ${LIBRARY_RECORDS.length}</button>
-          ${sections.map((s) => `<button type="button" data-lib-filter="${sectionId(s)}" class="${filter === sectionId(s) ? "active" : ""}">${esc(sectionLabel(s))} · ${LIBRARY_RECORDS.filter((r) => r.section === s).length}</button>`).join("")}
-        </div>
-        <label class="lib-search"><span>SEARCH</span><input type="search" value="${esc(query)}" placeholder="제목 · 청구기호 · 메모" aria-label="도서관 검색"></label>
-      </div>
-      <div class="lib-index" aria-label="도서 색인">
-        ${visible.map((r) => `<a href="#library" data-lib-jump="${r.no}"><span>${String(r.no).padStart(2, "0")}</span>${esc(r.title.split(" — ")[0])}</a>`).join("") || "<p>—</p>"}
-      </div>
-      ${sections.map((section) => {
-        const rows = visible.filter((r) => r.section === section);
-        if (!rows.length) return "";
-        return `<section class="lib-section lib-${sectionId(section)}">
-          <header><span>${esc(section.match(/\[섹션 [^\]]+\]/)?.[0] || "")}</span><h2>${esc(sectionLabel(section))}</h2><b>${rows.length}</b></header>
-          <div class="lib-records">${rows.map((r) => `
-            <details class="lib-record" id="lib-record-${r.no}" ${r.no === 1 ? "open" : ""}>
-              <summary>
-                <span class="lib-no">${String(r.no).padStart(2, "0")}</span>
-                <span class="lib-summary-main"><small>${esc(r.category.replace(/^\d+\.\s*/, ""))}</small><strong>${esc(r.title)}</strong></span>
-                <span class="lib-call">${esc(r.call)}</span>
-                <span class="lib-chevron" aria-hidden="true">⌄</span>
-              </summary>
-              <div class="lib-record-body">
-                <p class="lib-loan">${esc(r.meta)}</p>
-                ${r.comments.map((c) => `<blockquote>${esc(c)}</blockquote>`).join("")}
-                <p class="lib-memo">${esc(r.memo)}</p>
-              </div>
-            </details>`).join("")}</div>
-        </section>`;
-      }).join("")}
-      <footer class="lib-footer">${LIBRARY_META.footer.map((line) => `<p>${esc(line)}</p>`).join("")}</footer>`;
+    body.innerHTML = visible.length ? sections.map((section) => {
+      const rows = visible.filter((r) => r.section === section);
+      if (!rows.length) return "";
+      return `<section class="lb-section lb-section-${sectionId(section)}">
+        <header class="lb-section-head">
+          <span class="lb-section-tag">${esc(section.match(/\[섹션 [^\]]+\]/)?.[0] || "")}</span>
+          <h2>${esc(sectionLabel(section))}</h2>
+          <b>${rows.length}</b>
+        </header>
+        <div class="lb-grid">${rows.map(card).join("")}</div>
+      </section>`;
+    }).join("") : `<div class="lb-empty"><p>검색 결과가 없습니다.</p><button type="button" data-lib-reset>전체 원부로 돌아가기</button></div>`;
 
-    el.querySelectorAll("[data-lib-filter]").forEach((btn) => btn.addEventListener("click", () => {
-      filter = btn.dataset.libFilter; draw();
-    }));
-    const input = el.querySelector(".lib-search input");
-    input.addEventListener("input", () => {
-      query = input.value.trim().toLowerCase();
-      const pos = input.selectionStart;
-      draw();
-      const next = el.querySelector(".lib-search input");
-      next.focus(); next.setSelectionRange(pos, pos);
-    });
-    el.querySelectorAll("[data-lib-jump]").forEach((a) => a.addEventListener("click", (e) => {
-      e.preventDefault();
-      const record = el.querySelector(`#lib-record-${a.dataset.libJump}`);
-      if (record) { record.open = true; record.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); }
-    }));
+    if (!reduced && window.gsap) {
+      window.gsap.fromTo(".lb-card", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .5, stagger: .04, ease: "power3.out", clearProps: "transform,opacity" });
+    }
   }
+
+  if (el._lbClick) el.removeEventListener("click", el._lbClick);
+  el._lbClick = (e) => {
+    const filterBtn = e.target.closest("[data-lib-filter]");
+    if (filterBtn) {
+      filter = filterBtn.dataset.libFilter;
+      el.querySelectorAll("[data-lib-filter]").forEach((b) => {
+        b.classList.toggle("active", b === filterBtn);
+        b.setAttribute("aria-pressed", b === filterBtn ? "true" : "false");
+      });
+      draw();
+      return;
+    }
+    if (e.target.closest("[data-lib-reset]")) {
+      filter = "ALL"; query = ""; input.value = "";
+      el.querySelectorAll("[data-lib-filter]").forEach((b) => b.classList.toggle("active", b.dataset.libFilter === "ALL"));
+      draw();
+      return;
+    }
+    const toggle = e.target.closest("[data-lib-toggle]");
+    if (toggle) {
+      const no = Number(toggle.dataset.libToggle);
+      const cardEl = el.querySelector(`#lib-record-${no}`);
+      const notes = cardEl.querySelector(".lb-notes");
+      const willOpen = notes.hidden;
+      notes.hidden = !willOpen;
+      cardEl.classList.toggle("open", willOpen);
+      toggle.setAttribute("aria-expanded", String(willOpen));
+      toggle.innerHTML = `${willOpen ? "접기" : "감상과 사서 메모 읽기"}<span aria-hidden="true">${willOpen ? "⌃" : "⌄"}</span>`;
+      if (willOpen) openSet.add(no); else openSet.delete(no);
+      if (willOpen && !reduced && window.gsap) {
+        window.gsap.fromTo(notes.children, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, stagger: .06, ease: "power3.out", clearProps: "transform,opacity" });
+      }
+    }
+  };
+  el.addEventListener("click", el._lbClick);
+  input.addEventListener("input", () => {
+    query = input.value.trim().toLowerCase();
+    draw();
+  });
   draw();
 }

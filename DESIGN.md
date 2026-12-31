@@ -137,3 +137,11 @@
   taste/Chroma/Paper Shaders/Emil/Motion/GSAP 관점을 반영한다. 모바일 글래스 하단 탭 바 추가.
   iskunzhenbai 링크: Sonner식 토스트, Vaul식 제스처 드로어, NumberFlow식 숫자 표기, 글래스 탭 바를
   바닐라 동등 품질로 구현. cmdk/Embla/TanStack/input-otp는 현재 콘텐츠에 필요가 없어 제외.
+
+
+## v10 — PLAYLIST · LIBRARY 전면 재설계 (2027-01-01)
+
+- 첨부 HTML 양식(iPod 클릭휠·바이닐 오브제·대출 원부 표)에 충실했던 두 화면을 버리고, 잠금화면·세계관 선택과 같은 사진 히어로 + 투명 글래스 + 새벽 청회색 Nullpunkt 테마로 재설계했다. 내용은 데이터 파일 그대로 보존한다(38곡, 원부 15건).
+- PLAYLIST: 헤드폰 사진 히어로 + 글래스 필터 바, 현재 곡 커버/노트/가사 노트 스티키 패널, 에디토리얼 트랙 행, 하단 글래스 플레이어 바, 드래그 영상 도크. GSAP은 곡 전환·진입 모션에만 쓴다.
+- LIBRARY: 도서관 사진 히어로, 스티키 글래스 검색/필터 바, 책등 스파인이 있는 책 카드 그리드, 펼치면 한지 감상 카드 + 사서 메모. 표 양식은 제거했다.
+- 사진은 기존 Pexels 자산(playlist/library)을 CSS 변수로 추출해 재사용한다. 출처는 CREDITS.md.

@@ -1,8 +1,8 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798736400";
-import { LETTERS_FULL } from "./letters-data.js?v=1798736400";
-import { initCity } from "./city.js?v=1798736400";
-import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798736400";
-import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798736400";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798743600";
+import { LETTERS_FULL } from "./letters-data.js?v=1798743600";
+import { initCity } from "./city.js?v=1798743600";
+import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798743600";
+import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798743600";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,7 +21,7 @@ function animatePage(view) {
   if (reduced || !view) return;
   const title = view.querySelector("h1.scramble");
   if (title) animate(title, { innerHTML: scrambleText({ text: title.dataset.text || title.textContent, chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·—", duration: 650 }) });
-  const targets = view.querySelectorAll(".np-head,.np-toolbar,.np-stage,.np-now,.np-track-row,.lib-head,.lib-toolbar,.lib-index,.lib-section");
+  const targets = view.querySelectorAll(".pl-hero,.pl-now,.pl-row,.lb-hero,.lb-toolbar,.lb-section");
   if (targets.length && window.gsap) {
     window.gsap.fromTo(targets, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: .72, stagger: .045, ease: "power3.out", clearProps: "transform" });
   } else if (targets.length) animate(targets, { opacity: [0, 1], y: [18, 0], duration: 620, delay: stagger(28, { start: 40 }), ease: "outCubic" });
