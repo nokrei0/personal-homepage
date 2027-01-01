@@ -304,7 +304,7 @@ export function renderPlaylist(el) {
     q("[data-cover-code]").textContent = t.code;
     q("[data-cover-badge]").textContent = t.badge;
     q("[data-cover-sub]").textContent = t.sub;
-    const flow = q("[data-track-flow]"); if (flow) flow.update(state.index + 1);
+    const flow = q("[data-track-flow]"); if (flow && flow.update) flow.update(state.index + 1);
     q("[data-now-kicker]").textContent = `NOW PLAYING · TRACK ${String(state.index + 1).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")} · ${t.group === "JPOP" ? "J-POP" : t.group}${t.sunoUrl ? " · SUNO" : ""}`;
     el.classList.toggle("is-suno", !!t.sunoUrl);
     q("[data-action='episode']").hidden = !t.episode;

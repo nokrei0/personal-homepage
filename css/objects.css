@@ -746,3 +746,32 @@
 #view-playlist .pl-now-title{font-size:clamp(38px,5vw,64px);letter-spacing:-.01em;text-shadow:3px 3px 0 rgba(0,0,0,.08)}
 #view-playlist .pl-now-artist{font-weight:700;letter-spacing:.34em}
 #view-playlist .pl-cover-badge{text-shadow:0 6px 24px rgba(140,180,220,.55)}
+
+/* PLAYLIST 전면 재작업 — Gemini 명세: 아이팟 단일 기기, 화면 상단/휠 하단 그리드 분리(겹침 금지) */
+#view-playlist .pl-stage{align-items:start}
+#view-playlist .pl-visual{height:660px;overflow:visible;perspective:1400px}
+#view-playlist .pl-earbuds{left:-14%;top:6%;width:72%;height:86%;z-index:1}
+#view-playlist .pl-phone{left:27%;top:8px;width:308px;height:524px;padding:24px 22px 22px;display:grid;grid-template-rows:220px minmax(0,1fr);gap:14px;border-radius:36px;z-index:2;
+  transform:rotateZ(-8deg) rotateY(calc(-15deg + var(--tilt-y))) rotateX(calc(4deg + var(--tilt-x)));
+  background:linear-gradient(135deg,#f5f5f7 0%,#dfe1e3 42%,#c9ccd0 74%,#e8eaec 100%);
+  box-shadow:38px 52px 70px rgba(0,0,0,.28),16px 20px 34px rgba(0,0,0,.16),inset 0 1px 1px rgba(255,255,255,.9),inset 0 -4px 10px rgba(0,0,0,.16),inset 3px 0 6px rgba(255,255,255,.85),inset -4px 0 8px rgba(0,0,0,.14)}
+#view-playlist .pl-phone-screen{flex:none;height:220px;min-height:0;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+#view-playlist .pl-cover-art{flex:1;min-height:0;padding:12px 14px;justify-content:center}
+#view-playlist .pl-cover-badge{font-size:36px;line-height:1.05}
+#view-playlist .pl-cover-sub{font-size:9.5px}
+#view-playlist .pl-phone-meta{padding:10px 14px 12px;flex:none}
+#view-playlist .pl-phone-meta span:first-child{font-size:14px}
+#view-playlist .pl-wheel-wrap{position:relative;right:auto;bottom:auto;margin:0;display:flex;align-items:center;justify-content:center;transform:translateZ(14px);z-index:5}
+#view-playlist .pl-wheel{width:196px;height:196px;flex:none;background:radial-gradient(circle,#fafafc 0%,#e3e4e6 68%,#cfd0d3 100%);box-shadow:inset 0 4px 8px rgba(0,0,0,.14),inset 0 -10px 20px rgba(0,0,0,.12),0 10px 22px rgba(0,0,0,.20)}
+#view-playlist .pl-wheel-center{width:80px;height:80px;background:linear-gradient(135deg,#fff 0%,#e3e4e6 100%);box-shadow:inset 0 2px 4px rgba(255,255,255,.85),inset 0 -5px 10px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.16)}
+#view-playlist .pl-wheel-mode{position:absolute;left:50%;bottom:-58px;transform:translateX(-50%);white-space:nowrap}
+#view-playlist .pl-wheel-mode:active{transform:translateX(-50%) scale(.96)}
+@media(max-width:820px){
+  #view-playlist .pl-visual{height:600px}
+  #view-playlist .pl-phone{left:50%;top:4px;width:276px;height:478px;padding:20px 18px 18px;grid-template-rows:198px minmax(0,1fr);gap:12px;
+    transform:translateX(-50%) rotateZ(-6deg) rotateY(calc(-12deg + var(--tilt-y))) rotateX(calc(3deg + var(--tilt-x)))}
+  #view-playlist .pl-phone-screen{height:198px}
+  #view-playlist .pl-wheel{width:172px;height:172px}
+  #view-playlist .pl-wheel-center{width:70px;height:70px}
+  #view-playlist .pl-earbuds{left:-16%;width:66%}
+}
