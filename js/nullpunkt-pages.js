@@ -133,46 +133,49 @@ export function renderPlaylist(el) {
       <div class="pl-visual">
         <svg class="pl-earbuds" viewBox="0 0 520 640" fill="none" aria-hidden="true">
           <defs>
-            <radialGradient id="budG" cx=".34" cy=".26" r=".95"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#f2f3f5"/><stop offset=".78" stop-color="#cfd3d8"/><stop offset="1" stop-color="#a9aeb6"/></radialGradient>
-            <linearGradient id="stemG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9bec6"/><stop offset=".28" stop-color="#ffffff"/><stop offset=".62" stop-color="#e6e8eb"/><stop offset="1" stop-color="#9aa0a9"/></linearGradient>
-            <radialGradient id="meshG" cx=".4" cy=".36" r=".8"><stop offset="0" stop-color="#e9ebee"/><stop offset=".7" stop-color="#c6cad0"/><stop offset="1" stop-color="#969da6"/></radialGradient>
-            <pattern id="meshP" width="5.2" height="5.2" patternUnits="userSpaceOnUse"><circle cx="2.6" cy="2.6" r="1.25" fill="#7d848e"/></pattern>
-            <filter id="budShadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="10" dy="18" stdDeviation="12" flood-color="#000" flood-opacity=".45"/></filter>
+            <radialGradient id="budG" cx=".32" cy=".24" r="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#f4f5f7"/><stop offset=".74" stop-color="#ccd1d8"/><stop offset="1" stop-color="#98a0ab"/></radialGradient>
+            <linearGradient id="stemG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7aeb8"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".62" stop-color="#e3e6ea"/><stop offset="1" stop-color="#8b939f"/></linearGradient>
+            <radialGradient id="meshG" cx=".4" cy=".34" r=".85"><stop offset="0" stop-color="#dfe3e8"/><stop offset=".68" stop-color="#aeb5bf"/><stop offset="1" stop-color="#79828e"/></radialGradient>
+            <pattern id="meshP" width="4.6" height="4.6" patternUnits="userSpaceOnUse"><circle cx="2.3" cy="2.3" r="1.1" fill="#5d6570"/></pattern>
+            <linearGradient id="jackG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c848f"/><stop offset=".35" stop-color="#f2f4f6"/><stop offset=".65" stop-color="#c3c9d2"/><stop offset="1" stop-color="#6e7681"/></linearGradient>
+            <filter id="budShadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="9" dy="16" stdDeviation="11" flood-color="#000" flood-opacity=".5"/></filter>
           </defs>
-          <!-- 케이블: 그림자/본체/하이라이트 3겹 -->
           <g stroke-linecap="round" fill="none">
-            <path d="M118 252 C40 340 58 462 166 504 C284 550 408 478 376 366 C350 276 216 258 154 344 C96 424 160 548 286 572 C384 590 466 518 464 428" stroke="rgba(0,0,0,.5)" stroke-width="9" transform="translate(7 12)"/>
-            <path d="M118 252 C40 340 58 462 166 504 C284 550 408 478 376 366 C350 276 216 258 154 344 C96 424 160 548 286 572 C384 590 466 518 464 428" stroke="#c9ccd1" stroke-width="7"/>
-            <path d="M118 252 C40 340 58 462 166 504 C284 550 408 478 376 366 C350 276 216 258 154 344 C96 424 160 548 286 572 C384 590 466 518 464 428" stroke="#ffffff" stroke-width="3.4"/>
-            <path d="M184 226 C262 112 416 124 448 244 C472 336 386 418 292 380" stroke="rgba(0,0,0,.45)" stroke-width="8" transform="translate(6 10)"/>
-            <path d="M184 226 C262 112 416 124 448 244 C472 336 386 418 292 380" stroke="#c9ccd1" stroke-width="6.4"/>
-            <path d="M184 226 C262 112 416 124 448 244 C472 336 386 418 292 380" stroke="#ffffff" stroke-width="3"/>
+            <path d="M126 268 C52 356 74 478 182 518 C300 562 420 486 388 378 C362 290 232 272 168 356 C112 430 176 552 300 576 C396 594 474 524 470 438" stroke="rgba(0,0,0,.55)" stroke-width="7.5" transform="translate(6 11)"/>
+            <path d="M126 268 C52 356 74 478 182 518 C300 562 420 486 388 378 C362 290 232 272 168 356 C112 430 176 552 300 576 C396 594 474 524 470 438" stroke="#b9bec7" stroke-width="5.6"/>
+            <path d="M126 268 C52 356 74 478 182 518 C300 562 420 486 388 378 C362 290 232 272 168 356 C112 430 176 552 300 576 C396 594 474 524 470 438" stroke="#ffffff" stroke-width="2.6"/>
+            <path d="M196 240 C272 128 424 138 456 256 C478 344 398 428 306 392" stroke="rgba(0,0,0,.5)" stroke-width="7" transform="translate(5 9)"/>
+            <path d="M196 240 C272 128 424 138 456 256 C478 344 398 428 306 392" stroke="#b9bec7" stroke-width="5.2"/>
+            <path d="M196 240 C272 128 424 138 456 256 C478 344 398 428 306 392" stroke="#ffffff" stroke-width="2.4"/>
           </g>
-          <!-- 인라인 리모트 -->
-          <g transform="rotate(34 338 478)" filter="url(#budShadow)">
-            <rect x="322" y="438" width="32" height="82" rx="16" fill="url(#stemG)" stroke="#8f959e"/>
-            <circle cx="338" cy="460" r="4.5" fill="#a7adb6"/><rect x="330" y="478" width="16" height="3.4" rx="1.7" fill="#a7adb6"/><rect x="330" y="490" width="16" height="3.4" rx="1.7" fill="#a7adb6"/>
-            <circle cx="338" cy="506" r="2.2" fill="#7d848e"/>
+          <g transform="rotate(38 466 420)" filter="url(#budShadow)">
+            <rect x="452" y="392" width="27" height="58" rx="13" fill="url(#stemG)" stroke="#8b939f"/>
+            <rect x="459" y="446" width="13" height="34" rx="3" fill="url(#jackG)" stroke="#6e7681"/>
+            <path d="M459 458h13M459 468h13" stroke="#4c545f" stroke-width="2.4"/>
           </g>
-          <!-- 왼쪽 이어버드 -->
-          <g transform="rotate(-15 110 200)" filter="url(#budShadow)">
-            <path d="M98 168 L94 252 Q94 264 106 264 L114 264 Q126 264 125 250 L120 166 Z" fill="url(#stemG)" stroke="#8f959e"/>
-            <path d="M64 146 C52 96 78 52 116 48 C156 44 182 82 168 126 C158 158 132 176 106 174 C82 172 70 166 64 146Z" fill="url(#budG)" stroke="#9aa0a9" stroke-width="1.6"/>
-            <path d="M78 92 C88 66 112 54 134 60" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
-            <ellipse cx="116" cy="110" rx="27" ry="39" fill="url(#meshG)" stroke="#8f959e"/>
-            <ellipse cx="116" cy="110" rx="23" ry="35" fill="url(#meshP)" opacity=".8"/>
-            <ellipse cx="116" cy="110" rx="23" ry="35" fill="none" stroke="rgba(255,255,255,.65)"/>
-            <text x="104" y="196" font-family="ui-monospace,monospace" font-size="13" fill="#8a9099">L</text>
+          <g transform="rotate(30 344 486)" filter="url(#budShadow)">
+            <rect x="329" y="448" width="30" height="78" rx="15" fill="url(#stemG)" stroke="#8b939f"/>
+            <circle cx="344" cy="468" r="4.2" fill="#98a0ab"/><rect x="336" y="486" width="16" height="3.2" rx="1.6" fill="#98a0ab"/><rect x="336" y="498" width="16" height="3.2" rx="1.6" fill="#98a0ab"/>
           </g>
-          <!-- 오른쪽 이어버드 -->
-          <g transform="rotate(13 190 232)" filter="url(#budShadow)">
-            <path d="M178 196 L174 282 Q174 294 186 294 L194 294 Q206 294 205 280 L200 194 Z" fill="url(#stemG)" stroke="#8f959e"/>
-            <path d="M144 174 C132 124 158 80 196 76 C236 72 262 110 248 154 C238 186 212 204 186 202 C162 200 150 194 144 174Z" fill="url(#budG)" stroke="#9aa0a9" stroke-width="1.6"/>
-            <path d="M158 120 C168 94 192 82 214 88" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
-            <ellipse cx="196" cy="138" rx="27" ry="39" fill="url(#meshG)" stroke="#8f959e"/>
-            <ellipse cx="196" cy="138" rx="23" ry="35" fill="url(#meshP)" opacity=".8"/>
-            <ellipse cx="196" cy="138" rx="23" ry="35" fill="none" stroke="rgba(255,255,255,.65)"/>
-            <text x="184" y="226" font-family="ui-monospace,monospace" font-size="13" fill="#8a9099">R</text>
+          <g transform="rotate(-18 118 196)" filter="url(#budShadow)">
+            <path d="M104 176 L100 262 Q100 274 112 274 L120 274 Q132 274 131 260 L126 174 Z" fill="url(#stemG)" stroke="#8b939f"/>
+            <path d="M62 150 C46 100 66 46 112 38 C158 30 192 66 182 116 C174 156 144 184 108 182 C80 180 68 168 62 150Z" fill="url(#budG)" stroke="#98a0ab" stroke-width="1.6"/>
+            <path d="M76 92 C86 60 112 46 138 52" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+            <path d="M150 84 C168 96 176 118 170 140" stroke="rgba(120,130,145,.5)" stroke-width="3" stroke-linecap="round"/>
+            <g transform="rotate(-14 122 112)"><ellipse cx="122" cy="112" rx="26" ry="40" fill="url(#meshG)" stroke="#79828e"/>
+            <ellipse cx="122" cy="112" rx="22" ry="36" fill="url(#meshP)" opacity=".85"/>
+            <ellipse cx="122" cy="112" rx="22" ry="36" fill="none" stroke="rgba(255,255,255,.7)"/></g>
+            <text x="108" y="208" font-family="ui-monospace,monospace" font-size="13" fill="#7c848f">L</text>
+          </g>
+          <g transform="rotate(15 198 228)" filter="url(#budShadow)">
+            <path d="M184 208 L180 294 Q180 306 192 306 L200 306 Q212 306 211 292 L206 206 Z" fill="url(#stemG)" stroke="#8b939f"/>
+            <path d="M142 182 C126 132 146 78 192 70 C238 62 272 98 262 148 C254 188 224 216 188 214 C160 212 148 200 142 182Z" fill="url(#budG)" stroke="#98a0ab" stroke-width="1.6"/>
+            <path d="M156 124 C166 92 192 78 218 84" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+            <path d="M230 116 C248 128 256 150 250 172" stroke="rgba(120,130,145,.5)" stroke-width="3" stroke-linecap="round"/>
+            <g transform="rotate(-14 202 144)"><ellipse cx="202" cy="144" rx="26" ry="40" fill="url(#meshG)" stroke="#79828e"/>
+            <ellipse cx="202" cy="144" rx="22" ry="36" fill="url(#meshP)" opacity=".85"/>
+            <ellipse cx="202" cy="144" rx="22" ry="36" fill="none" stroke="rgba(255,255,255,.7)"/></g>
+            <text x="188" y="240" font-family="ui-monospace,monospace" font-size="13" fill="#7c848f">R</text>
           </g>
         </svg>
         <div class="pl-phone" data-phone-3d>
@@ -575,8 +578,19 @@ export function renderPlaylist(el) {
       if(wheelMode==="track"){select(state.index+dir,false); wheel.setAttribute("aria-valuenow",state.index+1);}
       else setVol(wheelVol+dir*5);
     }});
-  const endWheel=()=>{lastAngle=null;acc=0;};
-  wheel.addEventListener("pointerup",endWheel); wheel.addEventListener("pointercancel",endWheel);
+  let downAt=0, downAngle=0, downDist=0;
+  wheel.addEventListener("pointerdown",(e)=>{downAt=performance.now(); downAngle=angleOf(e);
+    const r=wheel.getBoundingClientRect(); downDist=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))/(r.width/2);});
+  const endWheel=(e)=>{const wasDrag=Math.abs(acc)>=10; lastAngle=null;acc=0;
+    if(!e||e.type!=="pointerup"||wasDrag||performance.now()-downAt>420||downDist<0.34)return;
+    const a=((downAngle+360)%360);
+    const zone=a>=315||a<45?"right":a<135?"bottom":a<225?"left":"top";
+    wheel.classList.add("zone-"+zone); setTimeout(()=>wheel.classList.remove("zone-"+zone),240);
+    if(zone==="right")select(state.index+1,true);
+    else if(zone==="left")select(state.index-1,true);
+    else if(zone==="bottom"){state.playing?pause():play();}
+    else q(".pl-list-wrap")?.scrollIntoView({behavior:"smooth",block:"start"});};
+  wheel.addEventListener("pointerup",endWheel); wheel.addEventListener("pointercancel",()=>endWheel(null));
   wheel.addEventListener("keydown",(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault(); wheelMode==="track"?select(state.index+1,false):setVol(wheelVol+5);} if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault(); wheelMode==="track"?select(state.index-1,false):setVol(wheelVol-5);}});
 
   renderStage(false);

@@ -1,7 +1,7 @@
 import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798777200";
 import { LETTERS_FULL } from "./letters-data.js?v=1798777200";
-import { initCity } from "./city.js?v=1798777200";
-import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798873600";
+import { initCity } from "./city.js?v=1798880000";
+import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798880000";
 import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798777200";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
@@ -124,7 +124,7 @@ const endLockDrag = (e) => {
   const velocity = dy / dt;
   lockDrag = null;
   lockEl.classList.remove("dragging");
-  if (dy > 90 || velocity > 0.55) openWorldSelect();
+  if (dy > 90 || velocity > 0.55 || (Math.abs(dy) < 14 && dt < 450)) openWorldSelect();
   else { lockEl.style.transform = ""; lockEl.style.setProperty("--lock-progress", "0"); const bg = lockEl.querySelector(".lock-bg"); if (bg) bg.style.transform = ""; }
 };
 lockEl.addEventListener("pointerup", endLockDrag);
@@ -403,7 +403,7 @@ function enterWorld(w, hash = "home", keepTimeline = false) {
   if (w.id !== "nullpunkt") stopPlaylist();
   $("home-title").dataset.text = w.homeTitle || w.title; kinetic($("home-title"));
   $("home-sub").textContent = w.homeSub || "";
-  $("hud-title").textContent = w.mapTitle || "TACTICAL MAP";
+  const ht=$("hud-title"); if(ht) ht.textContent = w.mapTitle || "TACTICAL MAP";
   $("hud-panel").innerHTML = w.hud ? `<p class="hud-panel-title">${esc(w.hud.title)}</p>
     ${w.hud.ticker ? `<p class="hud-ticker"><span>${esc(w.hud.ticker)} · ${esc(w.hud.ticker)} · </span></p>` : ""}
     ${w.hud.gauge != null ? `<p class="gauge-label">${esc(w.hud.gaugeLabel || "")}</p><div class="gauge"><i style="width:${w.hud.gauge}%"></i></div><p class="gauge-num">${w.hud.gauge}%</p>` : ""}

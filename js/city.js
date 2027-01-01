@@ -66,7 +66,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x05070d);
-  scene.fog = new THREE.Fog(0x05070d, 130, 280);
+  scene.fog = new THREE.Fog(0x05070d, 95, 245);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 520);
 
   // 별은 세계관이 바뀌어도 유지하고 색만 물들인다.
@@ -106,12 +106,12 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       new THREE.LineBasicMaterial({ color, transparent: true, opacity });
     const mats = {
       face: new THREE.MeshBasicMaterial({ color: w.id === "ep74" ? "#22252a" : w.id === "shilla" ? "#0e1624" : mix(w.accent, "#0a1020", 0.9) }),
-      edge: lineMat(ink, 0.5),
-      edgeAccent: lineMat(accent, 0.85),
-      edgeAccent2: lineMat(accent2, 0.85),
-      landmark: lineMat(mix(w.accent, "#ffffff", 0.25), 0.95),
-      landmark2: lineMat(mix(w.accent2, "#ffffff", 0.2), 0.95),
-      dim: lineMat(mix(w.accent, "#141c30", 0.55), 0.55),
+      edge: lineMat(ink, 0.26),
+      edgeAccent: lineMat(accent, 0.5),
+      edgeAccent2: lineMat(mix(w.accent2, "#8a94a6", 0.62), 0.42),
+      landmark: lineMat(mix(w.accent, "#ffffff", 0.25), 0.58),
+      landmark2: lineMat(mix(w.accent2, "#c8cfdb", 0.66), 0.5),
+      dim: lineMat(mix(w.accent, "#141c30", 0.55), 0.3),
       road: lineMat(mix(w.accent2, "#d8c49a", 0.4), 0.32),
       water: new THREE.MeshBasicMaterial({ color: w.id === "ep74" ? "#2b2723" : w.id === "shilla" ? "#0c1a2c" : mix(w.accent, "#0a2440", 0.72), transparent: true, opacity: 0.85 }),
       waterLine: lineMat(w.id === "ep74" ? mix(w.accent, "#f5f1e8", 0.35) : w.id === "shilla" ? "#5f7d96" : mix(w.accent, "#3f7fbf", 0.55), 0.9),
@@ -198,10 +198,10 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
     const grid = new THREE.GridHelper(230, 58, mix(w.accent, "#2a3350", 0.45), mix(w.accent, "#141c30", 0.72));
     grid.position.y = -0.02;
     grid.material.transparent = true;
-    grid.material.opacity = 0.8;
+    grid.material.opacity = 0.32;
     add(grid);
     const minor = new THREE.GridHelper(230, 46, mix(w.accent, "#1a2438", 0.6), mix(w.accent, "#101828", 0.8));
-    minor.position.y = -0.01; minor.material.transparent = true; minor.material.opacity = 0.35; add(minor);
+    minor.position.y = -0.01; minor.material.transparent = true; minor.material.opacity = 0.14; add(minor);
     for (let v = -100; v <= 100; v += 10) {
       const major = v % 50 === 0, len = major ? 4 : 2;
       seg(v, 0.03, -115, v, 0.03, -115 + len, major ? mats.edgeAccent : mats.dim);
@@ -868,7 +868,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
     };
     const winPts = [];
     let placed = 0;
-    for (let i = 0; i < 900 && placed < 320; i++) {
+    for (let i = 0; i < 900 && placed < 205; i++) {
       const x = (rand() - 0.5) * 196, z = (rand() - 0.5) * 166;
       if (inWater(x, z)) continue;
       if (Math.abs(z + 6) < 4.5 || Math.abs(x) < 4.5 || Math.abs(z - 44) < 4) continue; // 도로
@@ -876,7 +876,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       if (w.spots.some((sp) => Math.hypot(x - sp.pos[0], z - sp.pos[2]) < 10)) continue;
       const bw = 3 + rand() * 6, bd = 3 + rand() * 6;
       const centerBoost = Math.max(0, 1 - Math.hypot(x, z) / 95);
-      const h = (2.5 + rand() * 7 + centerBoost * rand() * 17) * (w.id === "shilla" ? 0.82 : 1);
+      const h = (2 + rand() * 5 + centerBoost * rand() * 11) * (w.id === "shilla" ? 0.82 : 1);
       const geo = new THREE.BoxGeometry(bw, h, bd);
       solid(geo, x, h / 2, z);
       const r = rand();
