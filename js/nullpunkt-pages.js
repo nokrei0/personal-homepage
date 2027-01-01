@@ -538,7 +538,7 @@ export function renderLibrary(el) {
   const CLOTH = {
     eins: ["#2c4a68", "#1d2c3d", "#46586a", "#243d57", "#33475e", "#1f3550"],
     orca: ["#7d3b2e", "#5d3226", "#8a4a38", "#4c3a30", "#6e4034", "#3f3436"],
-    shared: ["#525a42", "#3e4638", "#6e6248", "#47523e", "#5c5340", "#424a3a"],
+    shared: ["#525a42", "#3e4638", "#63573f", "#47523e", "#5c5340", "#424a3a"],
   };
   const TEXTURES = ["leather", "cloth", "paper"];
   const splitTitle = (r) => {

@@ -21,3 +21,15 @@
   (v13에서 LIBRARY 색 칩 표시를 제거해 현재 화면에서는 쓰지 않는다.)
 - Lucide 아이콘 — lucide-icons/lucide, ISC. 필요한 아이콘만 인라인 SVG로 사용, 라이선스 `vendor/lucide-LICENSE`.
 - NumberFlow 0.6.2 — barvian/number-flow, MIT. `vendor/number-flow.mjs`(esbuild 번들), 라이선스 `vendor/number-flow-LICENSE.md`. PLAYLIST 트랙 번호 롤링에 사용.
+
+## 디자인 도구 (v15, 2027-01-01 다운로드)
+사용자가 준 X 게시물에서 확인된 GitHub 저장소 6개를 `~/workspace/design-tools/`에 다운로드해 점검 기준으로 활용했다. 코드 자체는 사이트에 복사·vendoring하지 않았고, 지침과 원칙만 적용했다.
+
+| 저장소 | 라이선스 | 적용 |
+| --- | --- | --- |
+| Leonxlnx/taste-skill | MIT | 한 액센트·장식 절제·포커스 가시성 점검 |
+| gka/chroma.js | BSD-3-Clause AND Apache-2.0 | 책등·액센트 대비 검증 기준(4.5:1) |
+| paper-design/shaders | Apache-2.0 | WebGL 대신 CSS 그라데이션 오로라로 대체(모바일 성능) |
+| emilkowalski/skills | MIT | 눌림 피드백 transform만, hover 게이팅 |
+| motiondivision/motion | MIT | 기존 gsap/anime 중복으로 미도입, 스프링 곡선만 통일 |
+| greensock/gsap-skills | MIT | transform/opacity 우선, will-change 제한 |

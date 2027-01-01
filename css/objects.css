@@ -355,3 +355,37 @@
   font-size:7.5px;letter-spacing:.02em;color:#4a3b24}
 .pl-deck-count{flex-wrap:nowrap;white-space:nowrap}
 .pl-deck-count small{white-space:nowrap}
+
+/* ══ v15 — design-tools 6종 점검 적용 ══
+   taste-skill: 한 주제·한 액센트, 장식 규칙 제거, 포커스 가시성
+   emil skills: 눌림 피드백은 transform만, hover는 hover 가능 기기에서만
+   gsap-skills performance: transform/opacity만, will-change는 상호작용 직전만
+   chroma.js 기준 팔레트 검증: 책등 18색 전부 크림 글자 대비 4.5:1 이상
+     (최저 shared #63573f로 보정), 액센트 #f2c99a/#191007 대비 12.2:1
+   paper shaders 대안: WebGL 대신 CSS 그라데이션 오로라(모바일 성능·reduced-motion)
+   motion 대안: 기존 gsap/anime와 중복이라 라이브러리 추가 없이 스프링 곡선만 통일 */
+:root{--spring:cubic-bezier(.34,1.4,.64,1);--ease-out:cubic-bezier(.22,1,.36,1)}
+.pl-hero{position:relative;overflow:hidden}
+.pl-hero::before{content:"";position:absolute;inset:-40%;pointer-events:none;opacity:.5;
+  background:radial-gradient(38% 30% at 22% 30%,rgba(86,140,190,.34),transparent 70%),
+    radial-gradient(34% 28% at 78% 22%,rgba(242,201,154,.2),transparent 70%),
+    radial-gradient(42% 34% at 62% 82%,rgba(46,92,140,.3),transparent 72%);
+  animation:plAurora 26s ease-in-out infinite alternate}
+@keyframes plAurora{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
+.pl-hero-inner{position:relative;z-index:1}
+.lb-spine:focus-visible,.pl-row:focus-visible,.pl-deck .pl-ctl:focus-visible,
+.pl-filters button:focus-visible,.world-card:focus-visible,.map-label:focus-visible{
+  outline:2px solid #f2c99a;outline-offset:3px}
+@media (hover:hover){
+  .lb-spine:hover{will-change:transform}
+  .world-card{transition:transform .32s var(--spring)}
+  .world-card:hover{transform:translateY(-4px)}
+  .world-card:active{transform:translateY(-1px) scale(.99)}
+}
+.pl-filters button,.pl-now-actions button{transition:transform .14s var(--spring),background .2s}
+.pl-filters button:active,.pl-now-actions button:active{transform:scale(.96)}
+.map-label{transition:transform .18s var(--spring)}
+@media (prefers-reduced-motion:reduce){
+  .pl-hero::before{animation:none}
+  .world-card,.map-label{transition:none}
+}
