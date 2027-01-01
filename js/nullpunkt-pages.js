@@ -1,4 +1,4 @@
-import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798837200";
+import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798840800";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -129,107 +129,73 @@ export function renderPlaylist(el) {
 
   el.innerHTML = `
   <div class="pl">
-    <header class="pl-hero">
-      <div class="pl-hero-shade" aria-hidden="true"></div>
-      <div class="pl-hero-inner">
-        <p class="eyebrow">my playlist · PLAYLIST · NULLPUNKT</p>
-        <h1 class="scramble" data-text="ARCHIVE STREAM">ARCHIVE STREAM</h1>
-        <p class="pl-hero-sub">오르카와 아인스의 기록에 붙은 음악들. 새벽 활주로에서 킬까지, 여섯 시간의 비행에 실어 보내는 ${PLAYLIST_TRACKS.length}곡.</p>
-        <div class="pl-hero-meta">
-          <span><b>${PLAYLIST_TRACKS.length}</b> TRACKS</span>
-          <span>ORCA ${countOf("ORCA")} · EINS ${countOf("EINS")}</span>
-          <span>SHARED ${countOf("SHARED")} · J-POP ${countOf("JPOP")} · THEMA ${countOf("THEMA")}</span>
-        </div>
-        <div class="pl-hero-bar">
-          <div class="pl-filters" role="group" aria-label="트랙 필터">
-            ${FILTERS.map(([v, label]) => `<button type="button" data-filter="${v}" class="${v === "ALL" ? "active" : ""}" aria-pressed="${v === "ALL"}">${label}<small>${countOf(v)}</small></button>`).join("")}
-          </div>
-          <label class="pl-platform"><span>APP</span><select data-platform aria-label="연결 플랫폼">
-            ${Object.entries(PLATFORMS).map(([v, p]) => `<option value="${v}">${p.name}</option>`).join("")}
-          </select></label>
-        </div>
-      </div>
-    </header>
-
-    <div class="pl-window">
-      <div class="pl-titlebar" aria-hidden="true">
-        <span class="pl-win-title">PLAYLIST.EXE</span>
-        <span class="pl-win-side" data-side-label></span>
-        <span class="pl-win-btns"><i>_</i><i>□</i><i>×</i></span>
-      </div>
-    <div class="pl-main">
-      <section class="pl-now" aria-label="현재 트랙">
-        <div class="pl-device">
-          <div class="pl-device-top" aria-hidden="true"><span>ARCHIVE STREAM</span><span class="pl-device-model">MP3 · NULLPUNKT</span><i class="pl-led"></i></div>
-          <div class="pl-screen">
-            <div class="pl-cover">
-              <div class="pl-cover-art" data-cover-art>
-                <span class="pl-cover-code" data-cover-code></span>
-                <b class="pl-cover-badge" data-cover-badge></b>
-                <span class="pl-cover-sub" data-cover-sub></span>
-              </div>
-              <div class="pl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="pl-stage">
+      <div class="pl-visual" aria-hidden="true">
+        <svg class="pl-earbuds" viewBox="0 0 520 620" fill="none">
+          <path d="M118 210 C40 300 70 430 170 470 C280 515 390 450 360 350 C335 265 210 250 150 330 C95 405 150 520 270 545 C360 563 450 500 455 420" stroke="#d8d8d8" stroke-width="7" stroke-linecap="round"/>
+          <path d="M150 180 C230 90 390 110 420 220 C445 315 350 390 260 350" stroke="#e2e2e2" stroke-width="6" stroke-linecap="round"/>
+          <g transform="rotate(-14 105 205)"><rect x="92" y="150" width="26" height="92" rx="13" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><ellipse cx="105" cy="150" rx="34" ry="42" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><ellipse cx="105" cy="150" rx="17" ry="24" fill="#f2f2f2" stroke="#d8d8d8"/></g>
+          <g transform="rotate(10 175 235)"><rect x="162" y="182" width="26" height="92" rx="13" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><ellipse cx="175" cy="182" rx="34" ry="42" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><ellipse cx="175" cy="182" rx="17" ry="24" fill="#f2f2f2" stroke="#d8d8d8"/></g>
+        </svg>
+        <div class="pl-phone">
+          <div class="pl-phone-screen">
+            <div class="pl-cover-art" data-cover-art>
+              <span class="pl-cover-code" data-cover-code></span>
+              <b class="pl-cover-badge" data-cover-badge></b>
+              <span class="pl-cover-sub" data-cover-sub></span>
             </div>
-            <div class="pl-screen-info">
-              <p class="pl-now-kicker"><span data-now-kicker></span><time data-now-time></time></p>
-              <h2 class="pl-now-title" data-now-title></h2>
-              <p class="pl-now-artist" data-now-artist></p>
-              <div class="pl-seek">
-                <span data-elapsed>00:00</span>
-                <span class="pl-wave-wrap">
-                  <span class="pl-wave" aria-hidden="true">${Array.from({ length: 64 }, (_, i) => `<i style="height:${22 + Math.round(66 * Math.abs(Math.sin(i * 1.7) * .62 + Math.sin(i * .53) * .38))}%"></i>`).join("")}</span>
-                  <span class="pl-wave pl-wave-fill" data-wave-fill aria-hidden="true">${Array.from({ length: 64 }, (_, i) => `<i style="height:${22 + Math.round(66 * Math.abs(Math.sin(i * 1.7) * .62 + Math.sin(i * .53) * .38))}%"></i>`).join("")}</span>
-                  <i class="pl-playhead" data-playhead aria-hidden="true"></i><input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
-                </span>
-                <span data-duration>00:00</span>
-              </div>
+            <div class="pl-phone-meta"><span data-phone-title></span><small data-phone-artist></small>
+              <span class="pl-phone-bar"><i data-phone-fill></i></span>
+              <span class="pl-phone-ctl">⏮&nbsp;&nbsp;❚❚&nbsp;&nbsp;⏭</span>
             </div>
           </div>
-          <div class="pl-deck" role="group" aria-label="재생 컨트롤">
-            <span class="pl-deck-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-            <button type="button" class="pl-ctl pl-ctl-prev" data-action="prev" aria-label="이전 곡">${icon("prev")}</button>
-            <button type="button" class="pl-ctl" data-action="pause" aria-label="일시정지">${icon("pause")}</button>
-            <button type="button" class="pl-ctl pl-ctl-main" data-action="play" aria-label="재생"><span data-play-icon>${icon("play")}</span></button>
-            <button type="button" class="pl-ctl pl-ctl-next" data-action="next" aria-label="다음 곡">${icon("next")}</button>
-            <span class="pl-deck-count" aria-hidden="true">TRACK <number-flow data-track-flow></number-flow><small>/ ${PLAYLIST_TRACKS.length}</small></span>
-            <span class="pl-vol"><b>VOL</b><span class="pl-vol-bars" role="group" aria-label="볼륨">${Array.from({length:10},(_,i)=>`<button type="button" data-vol="${(i+1)*10}" aria-label="볼륨 ${(i+1)*10}%" class="${i<7?'on':''}"></button>`).join("")}</span></span>
-          </div>
+          <span class="pl-phone-home"></span>
         </div>
-        <div class="pl-info">
-        <p class="pl-info-label">INFO</p><div class="pl-filters pl-filters2" role="group" aria-label="트랙 필터">${FILTERS.map(([v,label])=>`<button type="button" data-filter="${v}" class="${v==="ALL"?"active":""}" aria-pressed="${v==="ALL"}">${label}<small>${countOf(v)}</small></button>`).join("")}</div><label class="pl-platform"><span>APP</span><select data-platform aria-label="연결 플랫폼">${Object.entries(PLATFORMS).map(([v,p])=>`<option value="${v}">${p.name}</option>`).join("")}</select></label>
-        <p class="pl-now-desc" data-note></p>
-        <details class="pl-lyrics">
-          <summary>가사 노트 <span data-note-code></span></summary>
-          <div data-lyrics></div>
-        </details>
-        <div class="pl-now-actions">
-          <button type="button" data-action="platform" data-platform-open>${icon("external")}<span>YouTube Music에서 열기</span></button>
-          <button type="button" data-action="copy">${icon("copy")}<span>링크 복사</span></button>
-          <button type="button" class="pl-episode-btn" data-action="episode" hidden>${icon("book")}<span>에피소드 전체 읽기</span></button>
-        </div>
-        <div class="pl-prevnext">
-          <button type="button" data-action="prev"><small>PREVIOUS</small><span data-prev-title></span></button>
-          <button type="button" data-action="next"><small>NEXT</small><span data-next-title></span></button>
-        </div>
-        </div>
-      </section>
-
-      <section class="pl-list-wrap" aria-label="트랙 목록">
-        <div class="pl-list-head"><h2 data-list-title>전체 트랙</h2><span data-list-count></span></div>
-        <ol class="pl-list"></ol>
-        <footer class="pl-backcover" aria-hidden="true">
-          <span class="pl-backcover-text">NULLPUNKT ARCHIVE · ${PLAYLIST_TRACKS.length} TRACKS · SIDE A/B<br>새벽 활주로에서 킬까지 — 여섯 시간의 비행 기록</span>
-          <span class="pl-barcode"><i></i><small>NULLPUNKT-43</small></span>
-        </footer>
-      </section>
-    </div>
-      <div class="pl-statusbar" aria-hidden="true">
-        <span class="pl-status-file" data-file-label>01_track.mp3</span>
-        <span class="pl-status-track"><i data-status-fill></i></span>
-        <span class="pl-status-side" data-side-label2>Side A</span>
       </div>
+      <section class="pl-right" aria-label="현재 트랙">
+        <p class="pl-now-kicker"><span class="pl-eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-now-kicker></span><time data-now-time></time></p>
+        <h2 class="pl-now-title" data-now-title></h2>
+        <p class="pl-now-artist" data-now-artist></p>
+        <div class="pl-seek">
+          <span data-elapsed>00:00</span>
+          <span class="pl-wave-wrap">
+            <span class="pl-wave" aria-hidden="true">${Array.from({ length: 72 }, (_, i) => `<i style="height:${18 + Math.round(78 * Math.abs(Math.sin(i * 1.63) * .6 + Math.sin(i * .47) * .4))}%"></i>`).join("")}</span>
+            <span class="pl-wave pl-wave-fill" data-wave-fill aria-hidden="true">${Array.from({ length: 72 }, (_, i) => `<i style="height:${18 + Math.round(78 * Math.abs(Math.sin(i * 1.63) * .6 + Math.sin(i * .47) * .4))}%"></i>`).join("")}</span>
+            <i class="pl-playhead" data-playhead aria-hidden="true"></i>
+            <input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
+          </span>
+          <span data-duration>00:00</span>
+        </div>
+        <div class="pl-deck" role="group" aria-label="재생 컨트롤">
+          <button type="button" class="pl-ctl" data-action="prev" aria-label="이전 곡">${icon("prev")}</button>
+          <button type="button" class="pl-ctl" data-action="pause" aria-label="일시정지">${icon("pause")}</button>
+          <button type="button" class="pl-ctl" data-action="play" aria-label="재생"><span data-play-icon>${icon("play")}</span></button>
+          <button type="button" class="pl-ctl" data-action="next" aria-label="다음 곡">${icon("next")}</button>
+          <span class="pl-deck-count">TRACK <number-flow data-track-flow></number-flow> / ${PLAYLIST_TRACKS.length}</span>
+          <span class="pl-vol"><b>VOL</b><span class="pl-vol-bars" role="group" aria-label="볼륨">${Array.from({length:12},(_,i)=>`<button type="button" data-vol="${Math.round((i+1)*100/12)}" aria-label="볼륨" class="${i<8?'on':''}"></button>`).join("")}</span></span>
+        </div>
+        <section class="pl-list-wrap" aria-label="트랙 목록">
+          <div class="pl-list-head"><h3 data-list-title>전체 트랙</h3><span data-list-count></span></div>
+          <ol class="pl-list"></ol>
+        </section>
+      </section>
     </div>
-
+    <div class="pl-info">
+      <div class="pl-filters" role="group" aria-label="트랙 필터">${FILTERS.map(([v,label])=>`<button type="button" data-filter="${v}" class="${v==="ALL"?"active":""}" aria-pressed="${v==="ALL"}">${label}<small>${countOf(v)}</small></button>`).join("")}</div>
+      <label class="pl-platform"><span>APP</span><select data-platform aria-label="연결 플랫폼">${Object.entries(PLATFORMS).map(([v,p])=>`<option value="${v}">${p.name}</option>`).join("")}</select></label>
+      <p class="pl-now-desc" data-note></p>
+      <details class="pl-lyrics"><summary>가사 노트 <span data-note-code></span></summary><div data-lyrics></div></details>
+      <div class="pl-now-actions">
+        <button type="button" data-action="platform" data-platform-open>${icon("external")}<span>YouTube Music에서 열기</span></button>
+        <button type="button" data-action="copy">${icon("copy")}<span>링크 복사</span></button>
+        <button type="button" class="pl-episode-btn" data-action="episode" hidden>${icon("book")}<span>에피소드 전체 읽기</span></button>
+      </div>
+      <div class="pl-prevnext">
+        <button type="button" data-action="prev"><small>PREVIOUS</small><span data-prev-title></span></button>
+        <button type="button" data-action="next"><small>NEXT</small><span data-next-title></span></button>
+      </div>
+      <p class="pl-fileline"><span data-file-label></span> · <span data-side-label></span><span data-side-label2 hidden></span></p>
+    </div>
     <div class="pl-video" hidden aria-label="영상 플레이어">
       <div class="pl-video-head" data-video-handle>
         <span class="pl-status-dot" aria-hidden="true"></span><strong data-video-title>Now Playing</strong>
@@ -238,7 +204,6 @@ export function renderPlaylist(el) {
       </div>
       <div class="pl-video-frame"><div class="pl-yt"></div></div>
     </div>
-
     <div class="pl-player" hidden aria-label="재생 바">
       <span class="pl-player-thumb" data-bar-thumb></span>
       <span class="pl-player-text"><strong data-bar-title></strong><small data-bar-artist></small></span>
@@ -274,8 +239,7 @@ export function renderPlaylist(el) {
     const waveFill = q("[data-wave-fill]");
     if (waveFill) waveFill.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
     const ph=q("[data-playhead]"); if(ph) ph.style.left=pct+"%";
-    const statusFill = q("[data-status-fill]");
-    if (statusFill) statusFill.style.width = pct + "%";
+    const pf=q("[data-phone-fill]"); if(pf) pf.style.width=pct+"%";
   }
   function syncPlay() {
     el.classList.toggle("is-playing", state.playing);
@@ -315,7 +279,7 @@ export function renderPlaylist(el) {
     const t = track();
     const prev = state.tracks[(state.index - 1 + state.tracks.length) % state.tracks.length] || t;
     const next = state.tracks[(state.index + 1) % state.tracks.length] || t;
-    q("[data-cover-art]").style.background = t.themeGradient;
+    q("[data-cover-art]").style.background = "linear-gradient(160deg,#101418,#000 70%)";
     q("[data-cover-code]").textContent = t.code;
     q("[data-cover-badge]").textContent = t.badge;
     q("[data-cover-sub]").textContent = t.sub;
@@ -327,6 +291,8 @@ export function renderPlaylist(el) {
     q("[data-now-time]").textContent = t.time;
     q("[data-now-title]").textContent = t.title;
     q("[data-now-artist]").textContent = t.artist;
+    q("[data-phone-title]").textContent = t.title;
+    q("[data-phone-artist]").textContent = t.artist;
     q("[data-note]").textContent = t.desc;
     q("[data-note-code]").textContent = `// ${t.code}`;
     q("[data-lyrics]").innerHTML = (t.lyrics || []).map((l) => `
