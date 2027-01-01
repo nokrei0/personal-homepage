@@ -132,14 +132,48 @@ export function renderPlaylist(el) {
     <div class="pl-stage">
       <div class="pl-visual">
         <svg class="pl-earbuds" viewBox="0 0 520 640" fill="none" aria-hidden="true">
-          <defs><linearGradient id="bud" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f4f4"/><stop offset="1" stop-color="#d9d9d9"/></linearGradient></defs>
-          <path d="M112 238 C36 330 62 452 168 492 C282 535 402 468 372 362 C348 278 218 262 156 344 C98 420 158 540 282 562 C378 579 462 512 462 428" stroke="#cfcfcf" stroke-width="8" stroke-linecap="round"/>
-          <path d="M112 238 C36 330 62 452 168 492 C282 535 402 468 372 362 C348 278 218 262 156 344 C98 420 158 540 282 562 C378 579 462 512 462 428" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M168 214 C250 104 410 118 442 238 C466 330 382 408 288 372" stroke="#d5d5d5" stroke-width="7" stroke-linecap="round"/>
-          <path d="M168 214 C250 104 410 118 442 238 C466 330 382 408 288 372" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-          <g transform="rotate(-16 104 196)"><path d="M104 238 L104 150" stroke="#e8e8e8" stroke-width="22" stroke-linecap="round"/><path d="M104 238 L104 150" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M72 150 C62 104 84 66 112 62 C146 58 164 92 152 128 C144 152 124 166 104 166 C86 166 76 164 72 150Z" fill="url(#bud)" stroke="#c9c9c9" stroke-width="2"/><ellipse cx="112" cy="112" rx="24" ry="34" fill="#ececec" stroke="#d2d2d2"/><ellipse cx="112" cy="112" rx="13" ry="22" fill="#dcdcdc"/><circle cx="112" cy="104" r="3" fill="#bbb"/><circle cx="104" cy="116" r="2.4" fill="#c4c4c4"/><circle cx="120" cy="116" r="2.4" fill="#c4c4c4"/></g>
-          <g transform="rotate(12 178 224)"><path d="M178 266 L178 178" stroke="#e8e8e8" stroke-width="22" stroke-linecap="round"/><path d="M178 266 L178 178" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M146 178 C136 132 158 94 186 90 C220 86 238 120 226 156 C218 180 198 194 178 194 C160 194 150 192 146 178Z" fill="url(#bud)" stroke="#c9c9c9" stroke-width="2"/><ellipse cx="186" cy="140" rx="24" ry="34" fill="#ececec" stroke="#d2d2d2"/><ellipse cx="186" cy="140" rx="13" ry="22" fill="#dcdcdc"/><circle cx="186" cy="132" r="3" fill="#bbb"/><circle cx="178" cy="144" r="2.4" fill="#c4c4c4"/><circle cx="194" cy="144" r="2.4" fill="#c4c4c4"/></g>
-          <g transform="rotate(38 330 470)"><rect x="314" y="438" width="32" height="72" rx="14" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><circle cx="330" cy="458" r="4" fill="#ccc"/><rect x="322" y="474" width="16" height="3" rx="1.5" fill="#d8d8d8"/><rect x="322" y="484" width="16" height="3" rx="1.5" fill="#d8d8d8"/></g>
+          <defs>
+            <radialGradient id="budG" cx=".34" cy=".26" r=".95"><stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#f2f3f5"/><stop offset=".78" stop-color="#cfd3d8"/><stop offset="1" stop-color="#a9aeb6"/></radialGradient>
+            <linearGradient id="stemG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9bec6"/><stop offset=".28" stop-color="#ffffff"/><stop offset=".62" stop-color="#e6e8eb"/><stop offset="1" stop-color="#9aa0a9"/></linearGradient>
+            <radialGradient id="meshG" cx=".4" cy=".36" r=".8"><stop offset="0" stop-color="#e9ebee"/><stop offset=".7" stop-color="#c6cad0"/><stop offset="1" stop-color="#969da6"/></radialGradient>
+            <pattern id="meshP" width="5.2" height="5.2" patternUnits="userSpaceOnUse"><circle cx="2.6" cy="2.6" r="1.25" fill="#7d848e"/></pattern>
+            <filter id="budShadow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="10" dy="18" stdDeviation="12" flood-color="#000" flood-opacity=".45"/></filter>
+          </defs>
+          <!-- 케이블: 그림자/본체/하이라이트 3겹 -->
+          <g stroke-linecap="round" fill="none">
+            <path d="M118 252 C40 340 58 462 166 504 C284 550 408 478 376 366 C350 276 216 258 154 344 C96 424 160 548 286 572 C384 590 466 518 464 428" stroke="rgba(0,0,0,.5)" stroke-width="9" transform="translate(7 12)"/>
+            <path d="M118 252 C40 340 58 462 166 504 C284 550 408 478 376 366 C350 276 216 258 154 344 C96 424 160 548 286 572 C384 590 466 518 464 428" stroke="#c9ccd1" stroke-width="7"/>
+            <path d="M118 252 C40 340 58 462 166 504 C284 550 408 478 376 366 C350 276 216 258 154 344 C96 424 160 548 286 572 C384 590 466 518 464 428" stroke="#ffffff" stroke-width="3.4"/>
+            <path d="M184 226 C262 112 416 124 448 244 C472 336 386 418 292 380" stroke="rgba(0,0,0,.45)" stroke-width="8" transform="translate(6 10)"/>
+            <path d="M184 226 C262 112 416 124 448 244 C472 336 386 418 292 380" stroke="#c9ccd1" stroke-width="6.4"/>
+            <path d="M184 226 C262 112 416 124 448 244 C472 336 386 418 292 380" stroke="#ffffff" stroke-width="3"/>
+          </g>
+          <!-- 인라인 리모트 -->
+          <g transform="rotate(34 338 478)" filter="url(#budShadow)">
+            <rect x="322" y="438" width="32" height="82" rx="16" fill="url(#stemG)" stroke="#8f959e"/>
+            <circle cx="338" cy="460" r="4.5" fill="#a7adb6"/><rect x="330" y="478" width="16" height="3.4" rx="1.7" fill="#a7adb6"/><rect x="330" y="490" width="16" height="3.4" rx="1.7" fill="#a7adb6"/>
+            <circle cx="338" cy="506" r="2.2" fill="#7d848e"/>
+          </g>
+          <!-- 왼쪽 이어버드 -->
+          <g transform="rotate(-15 110 200)" filter="url(#budShadow)">
+            <path d="M98 168 L94 252 Q94 264 106 264 L114 264 Q126 264 125 250 L120 166 Z" fill="url(#stemG)" stroke="#8f959e"/>
+            <path d="M64 146 C52 96 78 52 116 48 C156 44 182 82 168 126 C158 158 132 176 106 174 C82 172 70 166 64 146Z" fill="url(#budG)" stroke="#9aa0a9" stroke-width="1.6"/>
+            <path d="M78 92 C88 66 112 54 134 60" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+            <ellipse cx="116" cy="110" rx="27" ry="39" fill="url(#meshG)" stroke="#8f959e"/>
+            <ellipse cx="116" cy="110" rx="23" ry="35" fill="url(#meshP)" opacity=".8"/>
+            <ellipse cx="116" cy="110" rx="23" ry="35" fill="none" stroke="rgba(255,255,255,.65)"/>
+            <text x="104" y="196" font-family="ui-monospace,monospace" font-size="13" fill="#8a9099">L</text>
+          </g>
+          <!-- 오른쪽 이어버드 -->
+          <g transform="rotate(13 190 232)" filter="url(#budShadow)">
+            <path d="M178 196 L174 282 Q174 294 186 294 L194 294 Q206 294 205 280 L200 194 Z" fill="url(#stemG)" stroke="#8f959e"/>
+            <path d="M144 174 C132 124 158 80 196 76 C236 72 262 110 248 154 C238 186 212 204 186 202 C162 200 150 194 144 174Z" fill="url(#budG)" stroke="#9aa0a9" stroke-width="1.6"/>
+            <path d="M158 120 C168 94 192 82 214 88" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+            <ellipse cx="196" cy="138" rx="27" ry="39" fill="url(#meshG)" stroke="#8f959e"/>
+            <ellipse cx="196" cy="138" rx="23" ry="35" fill="url(#meshP)" opacity=".8"/>
+            <ellipse cx="196" cy="138" rx="23" ry="35" fill="none" stroke="rgba(255,255,255,.65)"/>
+            <text x="184" y="226" font-family="ui-monospace,monospace" font-size="13" fill="#8a9099">R</text>
+          </g>
         </svg>
         <div class="pl-phone" data-phone-3d>
           <span class="pl-phone-back" aria-hidden="true"></span><span class="pl-phone-edge pl-phone-edge-l" aria-hidden="true"></span><span class="pl-phone-edge pl-phone-edge-r" aria-hidden="true"></span><span class="pl-phone-edge pl-phone-edge-b" aria-hidden="true"></span>

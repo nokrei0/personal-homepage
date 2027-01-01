@@ -1,0 +1,142 @@
+/* PREMIUM — 그래픽 디자인 레이어 (Gemini 명세: 사진 주도·듀오톤·타이포 대비·유리/브러시드 알루미늄)
+   코드 조형(점토 3D·흰 플라스틱) 대신 사진·활자·헤어라인·재질로 승부한다. 형태는 유지. */
+:root{--hair:rgba(232,234,231,.16);--hair2:rgba(232,234,231,.32);
+--disp:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+--serif-d:"Cormorant Garamond","Noto Serif KR",serif}
+html{scrollbar-width:thin;scrollbar-color:rgba(210,219,235,.35) transparent}
+body{font-family:var(--disp);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#d2dbeb;color:#01162b}
+/* 필름 그레인 — 전역 질감 */
+body::before{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.05;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+animation:grain 9s steps(6) infinite}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-2%,1%)}40%{transform:translate(1%,-2%)}60%{transform:translate(-1%,2%)}80%{transform:translate(2%,-1%)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+
+/* ── 잠금화면: 사진 풀블리드 + 오프센터 활자 ── */
+.lock-bg{background:linear-gradient(180deg,rgba(1,22,43,.25),rgba(1,22,43,.08) 40%,rgba(1,22,43,.72) 88%),url("../assets/photos/nullpunkt.webp") center/cover no-repeat!important;filter:saturate(.82) contrast(1.06)}
+#lockscreen .lock-top{text-align:left;padding:0 clamp(24px,6vw,72px)}
+.lock-date{font-family:var(--font-mono);font-size:11px;letter-spacing:.34em;text-transform:uppercase}
+.lock-time{font-size:clamp(96px,17vw,210px);font-weight:200;letter-spacing:-.055em;line-height:.95}
+.lock-user{align-items:flex-start;text-align:left;padding:0 clamp(24px,6vw,72px)}
+.lock-avatar{width:54px;height:54px;margin:0;border-radius:50%;border:1px solid var(--hair2);backdrop-filter:blur(8px)}
+.lock-name{font-size:13px;letter-spacing:.42em;margin:12px 0 16px}
+.lock-notif{background:rgba(1,22,43,.34);border:1px solid var(--hair);border-radius:2px;backdrop-filter:blur(14px) saturate(1.3)}
+.lock-hint{font-family:var(--font-mono);font-size:10px;letter-spacing:.4em}
+
+/* ── 세계관 선택: 풀블리드 사진 컬럼 (카드 폐기) ── */
+#world-select{max-width:none;padding:clamp(28px,5vh,56px) clamp(20px,4vw,56px) 40px}
+#world-select .eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:.42em;color:rgba(232,234,231,.6)}
+#world-select h1{font-size:clamp(40px,6.4vw,88px);font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:10px 0 34px}
+.world-cards{display:flex;gap:1px;background:var(--hair);border:1px solid var(--hair);margin:0 0 26px}
+.world-card{flex:1 1 0;min-height:min(68vh,680px);border:0;border-radius:0!important;margin:0!important;
+padding:26px 26px 30px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;
+transition:flex .7s cubic-bezier(.22,.9,.24,1);box-shadow:none!important;isolation:isolate}
+.world-card::before{content:"";display:block!important;position:absolute;inset:0;z-index:-2;
+background-size:cover;background-position:center;filter:grayscale(.55) contrast(1.08) brightness(.82);
+transition:transform 1.2s cubic-bezier(.22,.9,.24,1),filter .7s}
+.world-card:nth-child(1)::before{background-image:url("../assets/photos/nullpunkt.webp")}
+.world-card:nth-child(2)::before{background-image:url("../assets/photos/shilla.webp")}
+.world-card:nth-child(3)::before{background-image:url("../assets/photos/ep74.webp")}
+.world-card::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:0;
+background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 34%,rgba(0,0,0,.78) 92%);opacity:1;transform:none!important}
+.world-card:nth-child(1){background:linear-gradient(180deg,transparent,#01162b 130%)}
+.world-card:nth-child(2){background:linear-gradient(180deg,transparent,#28264B 130%)}
+.world-card:nth-child(3){background:linear-gradient(180deg,transparent,#383e3f 130%)}
+.world-card:hover{flex:1.55 1 0;transform:none}
+.world-card:hover::before{transform:scale(1.06);filter:grayscale(.08) contrast(1.05) brightness(.95)}
+.world-no{position:absolute;top:24px;left:26px;font-family:var(--font-mono);font-size:10px;letter-spacing:.4em;color:rgba(255,255,255,.75)}
+.world-title{font-size:clamp(30px,3.4vw,50px);font-weight:800;letter-spacing:-.03em;line-height:1.04;color:#fff}
+.world-sub{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.3em;color:rgba(255,255,255,.72);margin:14px 0 0;text-transform:uppercase}
+.world-summary{color:rgba(255,255,255,.82);font-size:14px;line-height:1.75;max-width:34ch;margin:14px 0 22px;
+opacity:.0;transform:translateY(10px);transition:opacity .5s .08s,transform .5s .08s}
+.world-card:hover .world-summary,.world-card:focus-visible .world-summary{opacity:1;transform:none}
+.world-enter{align-self:flex-start;background:none!important;border:0;border-bottom:1px solid rgba(255,255,255,.85);
+border-radius:0;padding:4px 0;color:#fff;font-family:var(--font-mono);font-size:11px;letter-spacing:.34em}
+#world-about{background:none;border:1px solid var(--hair2);border-radius:999px;color:rgba(232,234,231,.85);
+font-family:var(--font-mono);font-size:10.5px;letter-spacing:.3em;padding:12px 22px}
+@media(max-width:820px){.world-cards{flex-direction:column}.world-card{min-height:300px;flex:none}
+.world-summary{opacity:1;transform:none}.world-card:hover{flex:none}}
+
+/* ── 상단바: 헤어라인 유리 ── */
+.topbar{background:linear-gradient(180deg,rgba(3,8,16,.55),transparent);backdrop-filter:blur(2px);
+border-bottom:1px solid transparent;padding:18px clamp(20px,4vw,48px)}
+.brand{font-family:var(--font-mono);letter-spacing:.3em;font-size:11px}
+.textmenu a{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.28em}
+.menu-switch{border:1px solid var(--hair2);border-radius:999px;background:rgba(255,255,255,.04);backdrop-filter:blur(10px)}
+
+/* ── 지도: 사진 질감 오버레이 + 비네트, 라벨은 활자+헤어라인 ── */
+#city{filter:saturate(.68) contrast(1.1) brightness(.8)}
+.view-home::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:overlay;opacity:.34;
+background:url("../assets/photos/nullpunkt.webp") center/cover}
+body[data-world="shilla"] .view-home::before{background-image:url("../assets/photos/shilla.webp")}
+body[data-world="ep74"] .view-home::before{background-image:url("../assets/photos/ep74.webp")}
+.view-home::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+background:radial-gradient(120% 90% at 50% 42%,transparent 52%,rgba(0,0,0,.52) 100%),linear-gradient(180deg,rgba(0,0,0,.34),transparent 22%,transparent 72%,rgba(0,0,0,.5))}
+#labels{z-index:4}.hud{z-index:5}.home-hint{z-index:5}.zoomctl{z-index:5}#bgm-widget{z-index:6}
+.map-label .tag{background:none;border:0;border-bottom:1px solid var(--hair2);border-radius:0;padding:2px 1px;
+font-family:var(--font-mono);font-size:10.5px;letter-spacing:.32em;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.map-label .ko{font-size:10px;letter-spacing:.2em;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.map-label:hover .tag{background:none;color:#fff;border-color:#fff}
+.home-title{font-size:clamp(44px,6vw,84px);font-weight:800;letter-spacing:-.04em;line-height:.98;text-shadow:0 10px 44px rgba(0,0,0,.6)}
+.home-sub{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:rgba(232,234,231,.78)}
+.hud{font-size:10px;letter-spacing:.26em;color:rgba(232,234,231,.72)}
+.hud-panel{background:rgba(3,10,20,.42);border:1px solid var(--hair);border-radius:2px;backdrop-filter:blur(16px) saturate(1.35)}
+.zoomctl button{background:rgba(3,10,20,.4);border:1px solid var(--hair);backdrop-filter:blur(12px);border-radius:50%}
+
+/* ── 일반 페이지: 에디토리얼 활자 ── */
+.page{max-width:1180px;padding-top:132px}
+.page .eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:.42em;color:rgba(210,219,235,.65);
+display:flex;align-items:center;gap:16px}
+.page .eyebrow::after{content:"";flex:1;height:1px;background:var(--hair)}
+.page h1{font-size:clamp(44px,6.2vw,84px);font-weight:800;letter-spacing:-.04em;line-height:1.0;margin:14px 0 18px}
+.page .lead{font-size:16px;line-height:1.85;color:rgba(232,234,231,.74)}
+.panel{background:rgba(255,255,255,.025);border:1px solid var(--hair);border-radius:2px;backdrop-filter:blur(10px)}
+.panel:hover{border-color:var(--hair2)}
+.tl-card{border-radius:2px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.tl-title{font-size:19px;letter-spacing:-.02em}
+.letter-card{border-radius:2px;background:rgba(255,255,255,.025)}
+.cta{border-radius:999px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.26em}
+
+/* ── PLAYLIST: 어두운 사진 무대 + 블랙 아노다이즈드 기기 ── */
+#view-playlist{background:linear-gradient(180deg,rgba(1,10,20,.86),rgba(1,22,43,.78) 45%,rgba(0,0,0,.92)),
+url("../assets/photos/playlist.webp") center/cover fixed;border-radius:2px}
+#view-playlist .pl-phone{background:linear-gradient(150deg,#3a3f45 0%,#171a1e 34%,#262a2f 58%,#0c0e11 100%)!important;
+box-shadow:44px 60px 90px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.35),inset 0 -6px 14px rgba(0,0,0,.7),inset 3px 0 8px rgba(255,255,255,.14),inset -4px 0 10px rgba(0,0,0,.6)}
+#view-playlist .pl-phone-screen{border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px #000,0 18px 40px rgba(0,0,0,.55)}
+#view-playlist .pl-cover-art{background:linear-gradient(180deg,rgba(1,22,43,.24),rgba(1,22,43,.78)),url("../assets/photos/nullpunkt.webp") center/cover!important}
+#view-playlist .pl-wheel{background:radial-gradient(circle at 36% 30%,#4a5058,#22262b 62%,#14171b 100%)!important;
+box-shadow:inset 0 3px 8px rgba(255,255,255,.22),inset 0 -14px 26px rgba(0,0,0,.75),0 16px 34px rgba(0,0,0,.6)!important;color:#d2dbeb}
+#view-playlist .pl-wheel-center{background:linear-gradient(150deg,#565d66,#1d2126)!important;
+box-shadow:inset 0 2px 5px rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.7),0 6px 16px rgba(0,0,0,.55)!important}
+#view-playlist .pl-earbuds{filter:brightness(.94) contrast(1.05) drop-shadow(0 24px 34px rgba(0,0,0,.55))}
+#view-playlist .pl-now-title{color:#fff;font-weight:800;letter-spacing:-.035em;text-shadow:none}
+#view-playlist .pl-now-kicker{font-family:var(--font-mono);letter-spacing:.38em;font-size:10px;color:rgba(210,219,235,.7)}
+#view-playlist .pl-now-artist{font-family:var(--font-mono);letter-spacing:.4em;color:rgba(210,219,235,.85)}
+#view-playlist .pl-row{background:rgba(255,255,255,.03);border:1px solid var(--hair);border-radius:2px;backdrop-filter:blur(8px)}
+#view-playlist .pl-row:hover{background:rgba(255,255,255,.07);transform:none}
+#view-playlist .pl-row.active{border-color:rgba(210,219,235,.55);background:linear-gradient(100deg,rgba(106,144,180,.22),rgba(255,255,255,.03) 62%)}
+.glass-tabbar{background:rgba(3,10,20,.55);border:1px solid var(--hair);backdrop-filter:blur(18px) saturate(1.4)}
+
+/* 캡처 수정: 원형 마스크 제거·요약 상시 표시·플레이리스트 내부 무대 다크화 */
+.world-card::before{border-radius:0!important;width:auto!important;height:auto!important;inset:0!important}
+.world-summary{opacity:.88;transform:none}
+.world-enter{color:#fff!important}
+#view-playlist .pl,#view-playlist .pl-stage{background:transparent!important;color:#e8eae7}
+#view-playlist .pl-stats,#view-playlist .pl-info,#view-playlist .pl-filters{color:rgba(232,234,231,.85)}
+#view-playlist .pl-stats span{border-color:var(--hair)}
+#view-playlist .pl-list-head{color:#fff}
+#view-playlist .pl-row{color:#e8eae7}
+#view-playlist .pl-deck .pl-ctl{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--hair2);box-shadow:none}
+#view-playlist .pl-wave i{background:rgba(210,219,235,.4)}
+#view-playlist .pl-seek{color:rgba(210,219,235,.8)}
+#view-playlist{background:linear-gradient(180deg,rgba(1,10,20,.88),rgba(1,22,43,.8) 45%,rgba(0,0,0,.94)),url("../assets/photos/playlist.webp") center/cover no-repeat!important}
+.world-card::before{filter:grayscale(.32) contrast(1.04) brightness(1.04)}
+.world-card::after{background:linear-gradient(180deg,rgba(0,0,0,.14),transparent 36%,rgba(0,0,0,.72) 94%)}
+#view-playlist .pl-list-wrap{background:rgba(3,10,20,.55)!important;border:1px solid var(--hair);backdrop-filter:blur(16px) saturate(1.3)}
+#view-playlist .pl-row{background:rgba(255,255,255,.03)!important;color:#e8eae7!important}
+#view-playlist .pl-row *{color:inherit}
+#view-playlist .pl-stats{color:rgba(232,234,231,.85)!important}
+#view-playlist .pl-stats b{color:#fff}
+#view-playlist .pl-list{background:transparent!important;border:0!important}
+#view-playlist .pl-row{border-bottom:1px solid var(--hair)!important}
