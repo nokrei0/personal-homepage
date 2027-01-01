@@ -188,10 +188,96 @@ body[data-theme=cyber] .mood,body[data-theme=sf] .mood{background:rgba(255,255,2
  .datecard{flex-wrap:wrap}.avatar{width:60px;height:60px}
  .ddaybox{margin-left:0;text-align:left}
 }
+/* ===== Mobile-first (Momo: left rail tap -> page, cards stack) ===== */
+@media(max-width:720px){
+ html{-webkit-text-size-adjust:100%}
+ body{padding:8px 8px calc(16px + env(safe-area-inset-bottom))}
+ .topbar{margin-bottom:10px}
+ .topbar .pill{display:none}
+ .search{max-width:none;padding:10px 16px;min-height:44px}
+ .search input{font-size:16px}
+ .window{grid-template-columns:52px minmax(0,1fr);gap:10px;min-height:0}
+ .rail{position:sticky;top:8px;height:calc(100dvh - 84px);padding:12px 0;border-radius:20px}
+ .rail .logo{font-size:19px;margin-bottom:10px}
+ .rail button{width:44px;height:44px;border-radius:14px;flex:none}
+ .rail .tip{display:none}
+ .rail .sp{display:block;flex:1}
+ .stage{padding:2px 0 8px;min-width:0}
+ .head{margin-bottom:12px;gap:6px}
+ .eyebrow{font-size:10px;letter-spacing:.18em}
+ h1{font-size:25px}
+ .grid{display:flex;flex-direction:column;gap:12px}
+ .card{padding:16px;border-radius:20px;width:100%}
+ .datecard{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+ .datecard>div:nth-child(2){display:contents}
+ .avatar{width:52px;height:52px;border-radius:16px;font-size:26px;grid-column:1;grid-row:1/span 2}
+ .datecard .big{grid-column:2;grid-row:1;font-size:21px;white-space:nowrap}
+ .datecard .sub{grid-column:2;grid-row:2;font-size:12px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .ddaybox{grid-column:3;grid-row:1/span 2;margin:0;text-align:right}
+ .ddaybox b{font-size:19px}.ddaybox span{font-size:11px}
+ .week{grid-column:1/-1;grid-row:3;min-width:0!important;width:100%;margin-top:10px;gap:4px}
+ .week .dn{padding:8px 0;border-radius:11px;font-size:14px}
+ .quote .mark{font-size:44px;line-height:.6}
+ .quote blockquote{font-size:20px;min-height:0}
+ .quote .src{font-size:10px;letter-spacing:.14em;line-height:1.7}
+ .quote .acts{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px}
+ .quote .acts button{min-height:44px;justify-content:center;border:1.5px solid var(--line);border-radius:14px}
+ #time{font-size:42px}
+ .cal{font-size:13px;gap:2px}.cal span,.cal b{padding:8px 0;border-radius:9px}
+ li{padding:10px 12px;border-radius:16px;align-items:flex-start}
+ li .grow{white-space:normal;overflow:visible}
+ li button{min-width:36px;min-height:36px}
+ .field{min-height:44px;font-size:16px;padding:10px 12px}
+ .btn{min-height:44px;padding:10px 18px}
+ .row{gap:8px}
+ .row .field.grow{flex:1 1 100%}
+ .row select.field{flex:1}
+ textarea.field{min-height:96px}
+ .photocard{padding:0}.photocard img{height:140px}
+ .statgrid{grid-template-columns:repeat(3,1fr);gap:8px}
+ .stat{padding:14px 6px}.stat b{font-size:20px}.stat span{font-size:11px}
+ #timer{font-size:54px;padding:14px 0}
+ .themes{grid-template-columns:1fr;gap:10px}
+ .moods{gap:6px;justify-content:space-between}
+ .mood{width:44px;height:44px;font-size:22px}
+ .paper{padding:16px}.paper textarea{min-height:180px}
+ .deco{font-size:22px;letter-spacing:6px}
+ .sticker{min-width:44px;min-height:44px}
+ .np .row{flex-direction:column;align-items:stretch}
+ .np .row .btn,.np .row a{width:100%}
+ .np .row a .btn{width:100%}
+ #npView{font-size:18px}
+ iframe{height:170px}
+ .foot .pill{white-space:normal;text-align:center;line-height:1.6}
+ .toast{width:calc(100% - 32px);text-align:center;bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){.datecard .big{font-size:18px}.ddaybox b{font-size:16px}.datecard{gap:4px 8px}h1{font-size:23px}}
+
+/* ===== Photo1 UI: search pill / quote card / floating icons / clock & music widgets ===== */
+.searchicons{font-size:13px;opacity:.65;white-space:nowrap}
+.quote{position:relative;overflow:visible}
+.floaticons{position:absolute;right:-14px;top:34px;display:flex;flex-direction:column;gap:10px;z-index:3}
+.floaticons button{width:46px;height:46px;border-radius:50%;border:0;background:#3a4652;color:#fff;font-size:19px;display:grid;place-items:center;box-shadow:0 10px 24px rgba(34,48,60,.35);transition:.2s}
+.floaticons button:hover{transform:translateY(-2px);background:var(--acc2)}
+.clockmeta{display:flex;justify-content:space-between;margin-top:12px;color:var(--mut);font-size:13px}
+.npcontrols{display:flex;align-items:center;gap:18px;margin:6px 0 14px;position:relative;z-index:1}
+.npcontrols button{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.22);color:#fff;font-size:18px;display:grid;place-items:center}
+.npheart{margin-left:auto;color:#ff5b7f;font-size:20px;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+@media(max-width:720px){
+ .topbar{gap:8px}
+ .topbar .pill.solid{display:block;padding:10px 16px;min-height:44px}
+ .search{padding:10px 14px}
+ .floaticons{right:-6px;top:26px;gap:8px}
+ .floaticons button{width:42px;height:42px;font-size:17px}
+ .quote{margin-right:14px}
+ .quote .acts{grid-template-columns:repeat(4,1fr)}
+ .quote .acts button{flex-direction:column;gap:2px;font-size:11px;padding:6px 2px}
+ .clockcard #time{font-size:46px}
+}
 </style></head><body>
 <div class="topbar">
  <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
- <input id="search" placeholder="Please enter the contents — 메모·할 일·발췌 검색"></label>
+ <input id="search" placeholder="Please enter the contents"><span class="searchicons" aria-hidden="true">⌨ 🎙</span></label>
  <button class="pill" data-go="diary">DIARY</button>
  <button class="pill solid" data-go="study">STUDY</button>
 </div>
@@ -219,6 +305,11 @@ body[data-theme=cyber] .mood,body[data-theme=sf] .mood{background:rgba(255,255,2
    <div class="week" id="weekStrip" style="min-width:min(420px,70vw)"></div></div>
    <div class="ddaybox"><b id="ddayNum">D-Day</b><span id="ddayLabel">가까운 일정 없음</span></div></section>
   <article class="card quote">
+   <div class="floaticons">
+    <button data-go="calendar" aria-label="일정">🔔</button>
+    <button data-go="diary" aria-label="다이어리">◉</button>
+    <button data-go="settings" aria-label="설정">⚙</button>
+   </div>
    <span class="mark">“</span>
    <blockquote id="daily"></blockquote>
    <p class="src">Nullpunkt Log · 오늘의 일력 <span id="qIdx"></span></p>
@@ -231,7 +322,7 @@ body[data-theme=cyber] .mood,body[data-theme=sf] .mood{background:rgba(255,255,2
   </article>
 
   <section class="card clockcard"><h3>시계 · Clock</h3>
-   <div id="time">--:--</div><div id="date"></div>
+   <div id="time">--:--</div><div id="date"></div><div class="clockmeta"><span>☁ 새벽</span><span>📍 나디르 활주로</span></div>
    <div class="todayline">오늘 공부 <b id="homeToday">0분</b> · 목표 <span id="homeGoal"></span></div>
    <div class="bar" style="margin-top:10px"><i id="homeBar" style="width:0%"></i></div>
   </section>
@@ -260,6 +351,7 @@ body[data-theme=cyber] .mood,body[data-theme=sf] .mood{background:rgba(255,255,2
 
   <section class="card np" style="grid-column:span 12"><h3>지금 재생 중 · Now Playing</h3>
    <div id="npView"></div>
+   <div class="npcontrols"><button id="npPrev" aria-label="이전">⏮</button><button id="npPause" aria-label="재생·일시정지">⏸</button><button id="npNext" aria-label="다음">⏭</button><span class="npheart">♥</span></div>
    <div class="row"><input class="field grow" id="npTitle" placeholder="곡명 — 아티스트 (YouTube·Suno·YT Music 등)">
    <input class="field grow" id="npLink" placeholder="링크 (YouTube/Suno 임베드 자동)">
    <button class="btn" id="npSave">표시하기</button><a id="npOpen" target="_blank" rel="noopener"><button class="btn">원본 열기</button></a></div>
@@ -510,4 +602,8 @@ a.download='nullpunkt-study.json';a.click()};
 $('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{S={...S,...JSON.parse(t)};save();location.reload()}catch(err){toast('가져오기에 실패했다.')}})};
 /* init */
 $('goal').value=S.goal;renderSubjects();showQ();renderFavs();renderLists();showNP();setTheme(S.theme||'base');drawTimer();
+
+document.getElementById('npPause')?.addEventListener('click',e=>{const em=document.getElementById('npEmbed');const hid=em.style.display==='none';em.style.display=hid?'':'none';e.currentTarget.textContent=hid?'⏸':'▶';});
+document.getElementById('npPrev')?.addEventListener('click',()=>document.getElementById('qPrev')?.click()||toast('이전 곡 없음'));
+document.getElementById('npNext')?.addEventListener('click',()=>toast('다음 곡은 링크를 바꿔 표시해줘'));
 </script></body></html>
