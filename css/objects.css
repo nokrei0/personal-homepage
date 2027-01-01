@@ -389,3 +389,132 @@
   .pl-hero::before{animation:none}
   .world-card,.map-label{transition:none}
 }
+
+/* ══ v16 — 플레이리스트 참고 3종 반영 (Nullpunkt 색으로 번역) ══
+   whitecotchi: MP3 기기 히어로 + INFO 카드 분리, EQ, 01/42 숫자, Side A/B, 번호 카드 행, 작은 영문 라벨
+   padoflows: 다크 네이비 위 레트로 OS 창 playlist.m3u, 좌 나우플레이잉 + 우 트랙리스트, 파형 시크바, 하단 파일명+진행 바
+   _0303_S2: CD 디스크 오브제, 백커버 인쇄(바코드), 절제된 타이포, 하단 미니 플레이어
+   파스텔 핑크/라벤더는 가져오지 않고 새벽 청회색·인디고·다크 네이비로 번역. */
+
+/* 레트로 창 프레임 (overflow를 숨기지 않아 sticky 유지) */
+.pl-window{margin-top:clamp(20px,3vw,34px);border:1px solid rgba(168,200,224,.34);border-radius:18px;
+  background:linear-gradient(180deg,#0a1729,#060f1e 240px);
+  box-shadow:0 34px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+.pl-titlebar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:17px 17px 0 0;
+  background:linear-gradient(180deg,#16283f,#0e1d31);border-bottom:1px solid rgba(168,200,224,.26);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:rgba(238,244,250,.85)}
+.pl-win-btns{display:flex;gap:7px;flex:none}
+.pl-win-btns i{width:11px;height:11px;border-radius:50%;background:#33475e;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.pl-win-btns i:first-child{background:#c96f4a}.pl-win-btns i:nth-child(2){background:#d9b36c}.pl-win-btns i:nth-child(3){background:#5f87a8}
+.pl-win-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-win-side{flex:none;color:#f2c99a;font-weight:800;letter-spacing:.2em}
+.pl-window .pl-main{margin-top:0;padding:clamp(16px,2.6vw,28px);gap:clamp(18px,2.6vw,32px)}
+.pl-window .pl-now{background:#0a1526;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:20px;padding:18px}
+/* 우측 트랙리스트 패널 */
+.pl-list-wrap{border:1px solid rgba(168,200,224,.2);border-radius:16px;padding:8px 14px 14px;
+  background:#081222;box-shadow:inset 0 12px 30px rgba(0,0,0,.45)}
+.pl-list-head{padding-top:12px}
+/* 하단 상태바: 현재 파일명 + 진행 바 */
+.pl-statusbar{display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:0 0 17px 17px;
+  background:linear-gradient(180deg,#0e1d31,#0a1729);border-top:1px solid rgba(168,200,224,.26);
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;color:rgba(238,244,250,.75)}
+.pl-status-file{flex:none;max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#a8c8e0}
+.pl-status-track{flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.pl-status-track i{display:block;height:100%;width:0;border-radius:999px;background:#f2c99a;transition:width .4s linear}
+.pl-status-side{flex:none;color:#f2c99a;font-weight:800;letter-spacing:.18em}
+/* CD 디스크: 커버 뒤에서 비져나오고 재생 중 회전 */
+.pl-cover{overflow:hidden}
+.pl-disc{position:absolute;top:50%;right:-24%;width:74%;aspect-ratio:1;z-index:0;
+  transform:translateY(-50%);border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#f2c99a 0 16%,#101c2e 16.5% 20%,transparent 20.5%),
+    repeating-radial-gradient(circle at 50% 50%,#141a24 0 2px,#232c3a 2px 4px);
+  box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(168,200,224,.3)}
+.pl-disc i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;
+  background:#050b14;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.is-playing .pl-disc{animation:plDisc 3.6s linear infinite}
+@keyframes plDisc{from{transform:translateY(-50%) rotate(0)}to{transform:translateY(-50%) rotate(360deg)}}
+.pl-cover-art{inset:0 15% 0 0;z-index:1}
+/* 파형 시크바 */
+.pl-wave-wrap{position:relative;flex:1;min-width:0;height:44px}
+.pl-wave{position:absolute;inset:0;display:flex;align-items:center;gap:2px;pointer-events:none}
+.pl-wave i{flex:1;min-width:1px;border-radius:2px;background:#33475e}
+.pl-wave-fill{clip-path:inset(0 100% 0 0)}
+.pl-wave-fill i{background:#f2c99a}
+.pl-wave-wrap input{position:absolute;inset:0;width:100%;height:44px;margin:0;background:transparent;
+  -webkit-appearance:none;appearance:none;cursor:pointer}
+.pl-wave-wrap input::-webkit-slider-runnable-track{height:44px;background:transparent}
+.pl-wave-wrap input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:34px;margin-top:5px;
+  border-radius:5px;background:rgba(242,201,154,.92);border:1px solid rgba(25,16,7,.5);
+  box-shadow:0 3px 8px rgba(0,0,0,.55)}
+.pl-wave-wrap input::-moz-range-track{height:44px;background:transparent}
+.pl-wave-wrap input::-moz-range-progress{height:44px;background:transparent}
+.pl-wave-wrap input::-moz-range-thumb{width:15px;height:33px;border-radius:5px;
+  background:rgba(242,201,154,.92);border:1px solid rgba(25,16,7,.5)}
+/* INFO 카드 분리 */
+.pl-info{margin-top:16px;padding:16px;border:1px solid rgba(168,200,224,.2);border-radius:16px;background:#0d1a2e}
+.pl-info-label{margin:0;font-family:var(--font-mono);font-size:9.5px;font-weight:800;
+  letter-spacing:.34em;color:#f2c99a}
+.pl-info .pl-now-desc{margin-top:10px}
+.pl-info .pl-lyrics{margin-top:14px}
+/* 번호 카드 행: 모바일에서도 번호 표시 */
+.pl-row-no{font-variant-numeric:tabular-nums}
+/* 백커버 인쇄 요소 */
+.pl-backcover{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+  margin-top:16px;padding:16px 6px 4px;border-top:1px solid rgba(168,200,224,.22);
+  font-family:var(--font-mono);font-size:9.5px;line-height:1.9;letter-spacing:.16em;color:rgba(238,244,250,.55)}
+.pl-barcode{flex:none;text-align:center;padding:7px 10px 5px;border-radius:3px;background:#efe6d2}
+.pl-barcode i{display:block;width:104px;height:34px;
+  background:repeating-linear-gradient(90deg,#14100a 0 2px,transparent 2px 4px,#14100a 4px 7px,transparent 7px 9px,#14100a 9px 10px,transparent 10px 14px,#14100a 14px 17px,transparent 17px 19px)}
+.pl-barcode small{display:block;margin-top:4px;font-size:8px;letter-spacing:.3em;color:#14100a}
+@media (max-width:760px){
+  .pl-window{border-radius:16px}
+  .pl-window .pl-main{padding:14px 12px;gap:22px}
+  .pl-window .pl-now{padding:14px;border-radius:16px}
+  .pl-list-wrap{padding:6px 10px 12px;border-radius:14px}
+  .pl-row-no{display:block;width:24px;font-size:11px}
+  .pl-titlebar{padding:11px 13px;font-size:10px;gap:10px}
+  .pl-statusbar{padding:10px 13px;gap:10px}
+  .pl-backcover{font-size:8.5px}
+  .pl-barcode i{width:84px;height:28px}
+  .pl-info{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .is-playing .pl-disc{animation:none}
+  .pl-status-track i{transition:none}
+}
+/* v16b 캡처 점검 수정: 파형·버튼·행 너비 */
+.pl-wave{gap:1px}
+.pl-wave i{flex:1 1 0;min-width:0}
+.pl-screen{grid-template-columns:104px minmax(0,1fr);gap:14px}
+.pl-seek{gap:8px;font-size:11px}
+.pl-deck .pl-ctl,.pl-deck-meter,.pl-deck-count{flex:none}
+.pl-device-top{gap:10px;font-size:8.5px;letter-spacing:.18em;white-space:nowrap}
+.pl-screen .pl-now-kicker{font-size:8.5px;letter-spacing:.12em;white-space:nowrap}
+.pl-eq{right:17%}
+.pl-list>*{min-width:0}
+.pl-row{min-width:0;overflow:hidden}
+.pl-row-main{min-width:0;overflow:hidden}
+.pl-row-text{min-width:0}
+@media (max-width:760px){
+  .pl-screen{grid-template-columns:92px minmax(0,1fr);gap:12px}
+  .pl-cover-badge{font-size:24px}
+  .pl-device-top{letter-spacing:.12em}
+}
+/* v16c 모바일 행 텍스트·커버 타이포 확보 */
+@media (max-width:760px){
+  .pl-window .pl-main{padding:12px 10px}
+  .pl-list-wrap{padding:6px 8px 12px}
+  .pl-row-main{gap:9px;padding-left:6px}
+  .pl-row-no{width:20px}
+  .pl-row-thumb{width:48px;height:38px}
+  .pl-row-play{width:40px;height:40px}
+  .pl-row-actions button{width:36px}
+  .pl-row-text strong{font-size:15px}
+  .pl-cover-art{padding:10px}
+  .pl-cover-badge{font-size:21px}
+  .pl-cover-sub{font-size:9.5px;line-height:1.45}
+  .pl-cover-code{font-size:7.5px;letter-spacing:.18em}
+  .pl-eq{top:6px;right:16%;height:15px;padding:4px 6px}
+}
+@media (max-width:760px){.pl-screen [data-now-time]{display:none}}
+@media (max-width:400px){.pl-player input{display:none}}

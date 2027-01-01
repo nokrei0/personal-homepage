@@ -132,7 +132,7 @@ export function renderPlaylist(el) {
     <header class="pl-hero">
       <div class="pl-hero-shade" aria-hidden="true"></div>
       <div class="pl-hero-inner">
-        <p class="eyebrow">PLAYLIST · NULLPUNKT</p>
+        <p class="eyebrow">my playlist · PLAYLIST · NULLPUNKT</p>
         <h1 class="scramble" data-text="ARCHIVE STREAM">ARCHIVE STREAM</h1>
         <p class="pl-hero-sub">오르카와 아인스의 기록에 붙은 음악들. 새벽 활주로에서 킬까지, 여섯 시간의 비행에 실어 보내는 ${PLAYLIST_TRACKS.length}곡.</p>
         <div class="pl-hero-meta">
@@ -151,12 +151,19 @@ export function renderPlaylist(el) {
       </div>
     </header>
 
+    <div class="pl-window">
+      <div class="pl-titlebar" aria-hidden="true">
+        <span class="pl-win-btns"><i></i><i></i><i></i></span>
+        <span class="pl-win-title">playlist.m3u — NULLPUNKT</span>
+        <span class="pl-win-side" data-side-label>Side A</span>
+      </div>
     <div class="pl-main">
       <section class="pl-now" aria-label="현재 트랙">
         <div class="pl-device">
           <div class="pl-device-top" aria-hidden="true"><span>ARCHIVE STREAM</span><span class="pl-device-model">MP3 · NULLPUNKT</span><i class="pl-led"></i></div>
           <div class="pl-screen">
             <div class="pl-cover">
+              <span class="pl-disc" aria-hidden="true"><i></i></span>
               <div class="pl-cover-art" data-cover-art>
                 <span class="pl-cover-code" data-cover-code></span>
                 <b class="pl-cover-badge" data-cover-badge></b>
@@ -170,7 +177,11 @@ export function renderPlaylist(el) {
               <p class="pl-now-artist" data-now-artist></p>
               <div class="pl-seek">
                 <span data-elapsed>00:00</span>
-                <input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
+                <span class="pl-wave-wrap">
+                  <span class="pl-wave" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="height:${22 + Math.round(66 * Math.abs(Math.sin(i * 1.7) * .62 + Math.sin(i * .53) * .38))}%"></i>`).join("")}</span>
+                  <span class="pl-wave pl-wave-fill" data-wave-fill aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="height:${22 + Math.round(66 * Math.abs(Math.sin(i * 1.7) * .62 + Math.sin(i * .53) * .38))}%"></i>`).join("")}</span>
+                  <input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
+                </span>
                 <span data-duration>00:00</span>
               </div>
             </div>
@@ -183,6 +194,8 @@ export function renderPlaylist(el) {
             <span class="pl-deck-count" aria-hidden="true"><number-flow data-track-flow></number-flow><small>/ ${PLAYLIST_TRACKS.length}</small></span>
           </div>
         </div>
+        <div class="pl-info">
+        <p class="pl-info-label" aria-hidden="true">INFO</p>
         <p class="pl-now-desc" data-note></p>
         <details class="pl-lyrics">
           <summary>가사 노트 <span data-note-code></span></summary>
@@ -197,12 +210,23 @@ export function renderPlaylist(el) {
           <button type="button" data-action="prev"><small>PREVIOUS</small><span data-prev-title></span></button>
           <button type="button" data-action="next"><small>NEXT</small><span data-next-title></span></button>
         </div>
+        </div>
       </section>
 
       <section class="pl-list-wrap" aria-label="트랙 목록">
         <div class="pl-list-head"><h2 data-list-title>전체 트랙</h2><span data-list-count></span></div>
         <ol class="pl-list"></ol>
+        <footer class="pl-backcover" aria-hidden="true">
+          <span class="pl-backcover-text">NULLPUNKT ARCHIVE · ${PLAYLIST_TRACKS.length} TRACKS · SIDE A/B<br>새벽 활주로에서 킬까지 — 여섯 시간의 비행 기록</span>
+          <span class="pl-barcode"><i></i><small>NULLPUNKT-42</small></span>
+        </footer>
       </section>
+    </div>
+      <div class="pl-statusbar" aria-hidden="true">
+        <span class="pl-status-file" data-file-label>01_track.mp3</span>
+        <span class="pl-status-track"><i data-status-fill></i></span>
+        <span class="pl-status-side" data-side-label2>Side A</span>
+      </div>
     </div>
 
     <div class="pl-video" hidden aria-label="영상 플레이어">
@@ -246,6 +270,10 @@ export function renderPlaylist(el) {
     q("[data-bar-duration]").textContent = t.time;
     q("[data-seek-bar]").value = pct;
     q("[data-seek-bar]").style.setProperty("--fill", pct + "%");
+    const waveFill = q("[data-wave-fill]");
+    if (waveFill) waveFill.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    const statusFill = q("[data-status-fill]");
+    if (statusFill) statusFill.style.width = pct + "%";
   }
   function syncPlay() {
     el.classList.toggle("is-playing", state.playing);
@@ -290,7 +318,7 @@ export function renderPlaylist(el) {
     q("[data-cover-badge]").textContent = t.badge;
     q("[data-cover-sub]").textContent = t.sub;
     const flow = q("[data-track-flow]"); if (flow) flow.update(state.index + 1);
-    q("[data-now-kicker]").textContent = `TRACK ${String(state.index + 1).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")} · ${t.group === "JPOP" ? "J-POP" : t.group} ARCHIVE${t.sunoUrl ? " · SUNO" : ""}`;
+    q("[data-now-kicker]").textContent = `TRACK ${String(state.index + 1).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")} · ${t.group === "JPOP" ? "J-POP" : t.group}${t.sunoUrl ? " · SUNO" : ""}`;
     el.classList.toggle("is-suno", !!t.sunoUrl);
     q("[data-action='episode']").hidden = !t.episode;
     q(".pl-lyrics").hidden = !(t.lyrics || []).length;
@@ -309,6 +337,11 @@ export function renderPlaylist(el) {
     q("[data-bar-title]").textContent = t.title;
     q("[data-bar-artist]").textContent = t.artist;
     q("[data-platform-open]").innerHTML = `${icon("external")}<span>${t.sunoUrl ? "Suno에서 열기" : platform().name + "에서 열기"}</span>`;
+    const slug = t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || t.code.toLowerCase();
+    q("[data-file-label]").textContent = `${String(state.index + 1).padStart(2, "0")}_${slug}.mp3`;
+    const side = state.index < Math.ceil(state.tracks.length / 2) ? "Side A" : "Side B";
+    q("[data-side-label]").textContent = side;
+    q("[data-side-label2]").textContent = side;
     syncTimeline(); renderList(); syncPlay();
     if (animate && !reduced && window.gsap) {
       window.gsap.fromTo(".pl-cover-art", { scale: .965, opacity: .55 }, { scale: 1, opacity: 1, duration: .55, ease: "power3.out", clearProps: "transform,opacity" });
