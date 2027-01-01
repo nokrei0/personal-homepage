@@ -1,4 +1,4 @@
-import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798840800";
+import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798844400";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -130,26 +130,44 @@ export function renderPlaylist(el) {
   el.innerHTML = `
   <div class="pl">
     <div class="pl-stage">
-      <div class="pl-visual" aria-hidden="true">
-        <svg class="pl-earbuds" viewBox="0 0 520 620" fill="none">
-          <path d="M118 210 C40 300 70 430 170 470 C280 515 390 450 360 350 C335 265 210 250 150 330 C95 405 150 520 270 545 C360 563 450 500 455 420" stroke="#d8d8d8" stroke-width="7" stroke-linecap="round"/>
-          <path d="M150 180 C230 90 390 110 420 220 C445 315 350 390 260 350" stroke="#e2e2e2" stroke-width="6" stroke-linecap="round"/>
-          <g transform="rotate(-14 105 205)"><rect x="92" y="150" width="26" height="92" rx="13" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><ellipse cx="105" cy="150" rx="34" ry="42" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><ellipse cx="105" cy="150" rx="17" ry="24" fill="#f2f2f2" stroke="#d8d8d8"/></g>
-          <g transform="rotate(10 175 235)"><rect x="162" y="182" width="26" height="92" rx="13" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><ellipse cx="175" cy="182" rx="34" ry="42" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><ellipse cx="175" cy="182" rx="17" ry="24" fill="#f2f2f2" stroke="#d8d8d8"/></g>
+      <div class="pl-visual">
+        <svg class="pl-earbuds" viewBox="0 0 520 640" fill="none" aria-hidden="true">
+          <defs><linearGradient id="bud" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f4f4"/><stop offset="1" stop-color="#d9d9d9"/></linearGradient></defs>
+          <path d="M112 238 C36 330 62 452 168 492 C282 535 402 468 372 362 C348 278 218 262 156 344 C98 420 158 540 282 562 C378 579 462 512 462 428" stroke="#cfcfcf" stroke-width="8" stroke-linecap="round"/>
+          <path d="M112 238 C36 330 62 452 168 492 C282 535 402 468 372 362 C348 278 218 262 156 344 C98 420 158 540 282 562 C378 579 462 512 462 428" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M168 214 C250 104 410 118 442 238 C466 330 382 408 288 372" stroke="#d5d5d5" stroke-width="7" stroke-linecap="round"/>
+          <path d="M168 214 C250 104 410 118 442 238 C466 330 382 408 288 372" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <g transform="rotate(-16 104 196)"><path d="M104 238 L104 150" stroke="#e8e8e8" stroke-width="22" stroke-linecap="round"/><path d="M104 238 L104 150" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M72 150 C62 104 84 66 112 62 C146 58 164 92 152 128 C144 152 124 166 104 166 C86 166 76 164 72 150Z" fill="url(#bud)" stroke="#c9c9c9" stroke-width="2"/><ellipse cx="112" cy="112" rx="24" ry="34" fill="#ececec" stroke="#d2d2d2"/><ellipse cx="112" cy="112" rx="13" ry="22" fill="#dcdcdc"/><circle cx="112" cy="104" r="3" fill="#bbb"/><circle cx="104" cy="116" r="2.4" fill="#c4c4c4"/><circle cx="120" cy="116" r="2.4" fill="#c4c4c4"/></g>
+          <g transform="rotate(12 178 224)"><path d="M178 266 L178 178" stroke="#e8e8e8" stroke-width="22" stroke-linecap="round"/><path d="M178 266 L178 178" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M146 178 C136 132 158 94 186 90 C220 86 238 120 226 156 C218 180 198 194 178 194 C160 194 150 192 146 178Z" fill="url(#bud)" stroke="#c9c9c9" stroke-width="2"/><ellipse cx="186" cy="140" rx="24" ry="34" fill="#ececec" stroke="#d2d2d2"/><ellipse cx="186" cy="140" rx="13" ry="22" fill="#dcdcdc"/><circle cx="186" cy="132" r="3" fill="#bbb"/><circle cx="178" cy="144" r="2.4" fill="#c4c4c4"/><circle cx="194" cy="144" r="2.4" fill="#c4c4c4"/></g>
+          <g transform="rotate(38 330 470)"><rect x="314" y="438" width="32" height="72" rx="14" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><circle cx="330" cy="458" r="4" fill="#ccc"/><rect x="322" y="474" width="16" height="3" rx="1.5" fill="#d8d8d8"/><rect x="322" y="484" width="16" height="3" rx="1.5" fill="#d8d8d8"/></g>
         </svg>
         <div class="pl-phone">
+          <span class="pl-phone-btn pl-phone-btn-vol" aria-hidden="true"></span><span class="pl-phone-btn pl-phone-btn-pow" aria-hidden="true"></span>
           <div class="pl-phone-screen">
+            <div class="pl-phone-status"><span data-phone-clock>12:00</span><span class="pl-live-pill"><i></i><i></i><i></i><b data-live-title></b></span><span class="pl-phone-icons" aria-hidden="true">▂▄▆ Wi-Fi ▭</span></div>
             <div class="pl-cover-art" data-cover-art>
               <span class="pl-cover-code" data-cover-code></span>
               <b class="pl-cover-badge" data-cover-badge></b>
               <span class="pl-cover-sub" data-cover-sub></span>
             </div>
             <div class="pl-phone-meta"><span data-phone-title></span><small data-phone-artist></small>
-              <span class="pl-phone-bar"><i data-phone-fill></i></span>
-              <span class="pl-phone-ctl">⏮&nbsp;&nbsp;❚❚&nbsp;&nbsp;⏭</span>
+              <span class="pl-phone-bar"><i data-phone-fill></i><em data-phone-knob></em></span>
+              <span class="pl-phone-times"><i data-phone-elapsed>0:00</i><i data-phone-remain>-0:00</i></span>
+              <span class="pl-phone-ctl"><button type="button" data-action="prev" aria-label="이전 곡">⏮</button><button type="button" data-action="toggle" data-phone-play aria-label="재생 또는 일시정지">▶</button><button type="button" data-action="next" aria-label="다음 곡">⏭</button></span>
+              <span class="pl-phone-vol" aria-hidden="true">🔈<i><b data-phone-vol></b></i>🔊</span>
             </div>
           </div>
-          <span class="pl-phone-home"></span>
+          <span class="pl-phone-home" aria-hidden="true"></span>
+        </div>
+        <div class="pl-wheel-wrap">
+          <div class="pl-wheel" data-wheel role="slider" tabindex="0" aria-label="아이팟 클릭휠. 드래그로 돌려 곡 선택, 가운데 버튼 재생" aria-valuemin="1" aria-valuemax="43" aria-valuenow="1">
+            <span class="pl-wheel-label pl-wheel-menu">MENU</span>
+            <span class="pl-wheel-label pl-wheel-prev">⏮</span>
+            <span class="pl-wheel-label pl-wheel-next">⏭</span>
+            <span class="pl-wheel-label pl-wheel-play">▶❚❚</span>
+            <button type="button" class="pl-wheel-center" data-action="toggle" aria-label="재생 또는 일시정지"></button>
+          </div>
+          <button type="button" class="pl-wheel-mode" data-wheel-mode aria-pressed="false">WHEEL · TRACK</button>
         </div>
       </div>
       <section class="pl-right" aria-label="현재 트랙">
@@ -180,6 +198,7 @@ export function renderPlaylist(el) {
         </section>
       </section>
     </div>
+    <div class="pl-stats" aria-label="플레이리스트 통계"><span><b>${PLAYLIST_TRACKS.length}</b> TRACKS</span><span><b>${countOf("ORCA")}</b> SEE / ORCA</span><span><b>${countOf("EINS")}</b> EINS</span><span><b>${countOf("THEMA")}</b> THEMA</span><span><b>1</b> CLICK WHEEL</span></div>
     <div class="pl-info">
       <div class="pl-filters" role="group" aria-label="트랙 필터">${FILTERS.map(([v,label])=>`<button type="button" data-filter="${v}" class="${v==="ALL"?"active":""}" aria-pressed="${v==="ALL"}">${label}<small>${countOf(v)}</small></button>`).join("")}</div>
       <label class="pl-platform"><span>APP</span><select data-platform aria-label="연결 플랫폼">${Object.entries(PLATFORMS).map(([v,p])=>`<option value="${v}">${p.name}</option>`).join("")}</select></label>
@@ -240,11 +259,15 @@ export function renderPlaylist(el) {
     if (waveFill) waveFill.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
     const ph=q("[data-playhead]"); if(ph) ph.style.left=pct+"%";
     const pf=q("[data-phone-fill]"); if(pf) pf.style.width=pct+"%";
+    const pk=q("[data-phone-knob]"); if(pk) pk.style.left=pct+"%";
+    const pe=q("[data-phone-elapsed]"); if(pe) pe.textContent=fmt(state.elapsed).replace(/^0/,"");
+    const pr=q("[data-phone-remain]"); if(pr) pr.textContent="-"+fmt(Math.max(0,(t.sec||200)-state.elapsed)).replace(/^0/,"");
   }
   function syncPlay() {
     el.classList.toggle("is-playing", state.playing);
     q("[data-play-icon]").innerHTML = icon(state.playing ? "pause" : "play");
     q("[data-bar-icon]").innerHTML = icon(state.playing ? "pause" : "play");
+    const pp=q("[data-phone-play]"); if(pp) pp.textContent=state.playing?"❚❚":"▶";
     qa(".pl-row").forEach((row, i) => {
       row.classList.toggle("active", i === state.index);
       row.setAttribute("aria-current", i === state.index ? "true" : "false");
@@ -291,7 +314,7 @@ export function renderPlaylist(el) {
     q("[data-now-time]").textContent = t.time;
     q("[data-now-title]").textContent = t.title;
     q("[data-now-artist]").textContent = t.artist;
-    q("[data-phone-title]").textContent = t.title;
+    q("[data-phone-title]").textContent = t.title; const lt=q("[data-live-title]"); if(lt) lt.textContent=t.title;
     q("[data-phone-artist]").textContent = t.artist;
     q("[data-note]").textContent = t.desc;
     q("[data-note-code]").textContent = `// ${t.code}`;
@@ -489,6 +512,26 @@ export function renderPlaylist(el) {
   });
   handle.addEventListener("pointerup", () => { drag = null; });
   handle.addEventListener("pointercancel", () => { drag = null; });
+
+  const clock=q("[data-phone-clock]");
+  const tickClock=()=>{const d=new Date(); if(clock) clock.textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;};
+  tickClock(); setInterval(tickClock,30000);
+  // 아이팟 클릭휠: 원형 드래그로 돌리기
+  const wheel=q("[data-wheel]"); let wheelMode="track", wheelVol=67, lastAngle=null, acc=0, wheelRot=0;
+  const setVol=(v)=>{wheelVol=Math.min(100,Math.max(0,v)); try{state.yt?.setVolume?.(wheelVol);}catch{} qa("[data-vol]").forEach(b=>b.classList.toggle("on",Number(b.dataset.vol)<=wheelVol)); const pv=q("[data-phone-vol]"); if(pv) pv.style.width=wheelVol+"%";};
+  setVol(67);
+  q("[data-wheel-mode]").addEventListener("click",(e)=>{wheelMode=wheelMode==="track"?"vol":"track"; e.currentTarget.textContent=wheelMode==="track"?"WHEEL · TRACK":"WHEEL · VOL"; e.currentTarget.setAttribute("aria-pressed",wheelMode==="vol");});
+  const angleOf=(e)=>{const r=wheel.getBoundingClientRect(); return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;};
+  wheel.addEventListener("pointerdown",(e)=>{if(e.target.closest(".pl-wheel-center"))return; lastAngle=angleOf(e); wheel.setPointerCapture(e.pointerId);});
+  wheel.addEventListener("pointermove",(e)=>{if(lastAngle==null)return; const a=angleOf(e); let d=a-lastAngle; if(d>180)d-=360; if(d<-180)d+=360; lastAngle=a; acc+=d; wheelRot+=d; wheel.style.setProperty("--wheel-rot",wheelRot+"deg");
+    const stepDeg=wheelMode==="track"?28:9;
+    while(Math.abs(acc)>=stepDeg){const dir=acc>0?1:-1; acc-=dir*stepDeg;
+      if(wheelMode==="track"){select(state.index+dir,false); wheel.setAttribute("aria-valuenow",state.index+1);}
+      else setVol(wheelVol+dir*5);
+    }});
+  const endWheel=()=>{lastAngle=null;acc=0;};
+  wheel.addEventListener("pointerup",endWheel); wheel.addEventListener("pointercancel",endWheel);
+  wheel.addEventListener("keydown",(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault(); wheelMode==="track"?select(state.index+1,false):setVol(wheelVol+5);} if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault(); wheelMode==="track"?select(state.index-1,false):setVol(wheelVol-5);}});
 
   renderStage(false);
 }
