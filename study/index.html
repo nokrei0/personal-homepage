@@ -1,0 +1,115 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NULLPUNKT — 녹의 공부·다이어리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=IBM+Plex+Mono:wght@400;600&family=Pretendard:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#01162b;--panel:#00385acc;--ink:#d2dbeb;--mut:#94a2bf;--acc:#6a90b4;--acc2:#b1c9ff;--line:#6a90b455;--radius:18px;--font:Pretendard,system-ui}
+body[data-theme=cyber]{--bg:#05010f;--panel:#12002acc;--ink:#e8fbff;--mut:#ff71ce;--acc:#01cdfe;--acc2:#b967ff;--line:#01cdfe66;--radius:4px;--font:"IBM Plex Mono",monospace}
+body[data-theme=sf]{--bg:#020914;--panel:#06283dcc;--ink:#e6f7ff;--mut:#7fd4ff;--acc:#00d4ff;--acc2:#7cffb2;--line:#00d4ff55;--radius:28px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#00385a,transparent),var(--bg);color:var(--ink);font-family:var(--font);min-height:100vh}
+body[data-theme=cyber]{background:repeating-linear-gradient(0deg,#05010f 0 3px,#0a0220 3px 4px)}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;flex-wrap:wrap;gap:12px}
+h1{font-family:"Cormorant Garamond",serif;font-size:42px;letter-spacing:.18em;margin:0}h1 small{display:block;font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.3em;color:var(--mut)}
+button,input,textarea,select{background:#0006;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--acc2);color:var(--acc2)}
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:0 28px 40px;max-width:1400px;margin:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;backdrop-filter:blur(14px)}
+.card h2{font-family:"IBM Plex Mono";font-size:12px;letter-spacing:.28em;color:var(--mut);margin:0 0 14px}
+.clock{grid-column:span 4}.quote{grid-column:span 8}.study{grid-column:span 7}.now{grid-column:span 5}.diary{grid-column:span 7}.side{grid-column:span 5;display:grid;gap:16px}
+#time{font-size:64px;font-weight:800;letter-spacing:.04em}#date{color:var(--mut)}
+#daily{font-family:"Cormorant Garamond",serif;font-size:34px;line-height:1.35;font-style:italic}
+#timer{font-size:72px;font-weight:800;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+ul{list-style:none;padding:0;margin:10px 0}li{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.done{text-decoration:line-through;color:var(--mut)}textarea{width:100%;min-height:90px;resize:vertical}
+.sticker{font-size:22px;padding:4px 8px}.deco{font-size:26px;letter-spacing:8px;min-height:34px}
+.bar{height:10px;background:#0008;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+iframe{width:100%;height:180px;border:0;border-radius:12px;margin-top:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px}.cal b{color:var(--acc2);outline:1px solid var(--acc);border-radius:8px}
+@media(max-width:800px){.clock,.quote,.study,.now,.diary,.side{grid-column:span 12}main{padding:0 14px 30px}#timer{font-size:52px}#time{font-size:48px}}
+</style></head><body>
+<header><h1>NULLPUNKT<small>EINS × ORCA · STUDY & DIARY FOR 녹</small></h1>
+<div class="row"><label>테마 <select id="theme"><option value="base">기본형</option><option value="cyber">사이버펑크형</option><option value="sf">SF형</option></select></label></div></header>
+<main>
+<section class="card clock"><h2>시계 · CLOCK</h2><div id="time">--:--</div><div id="date"></div><div class="cal" id="cal" style="margin-top:14px"></div></section>
+<section class="card quote"><h2>오늘의 일력 · NULLPUNKT LOG</h2><div id="daily"></div><p style="color:var(--mut)">원본 HTML 로그에서 검증된 문장만 날짜별로 순환한다.</p><button id="nextQ">다른 문장</button></section>
+
+<section class="card study"><h2>공부시간 측정 · STUDY TIMER</h2>
+<div class="row"><select id="subject"></select><input id="newSub" placeholder="새 과목"><button id="addSub">과목 추가</button>
+<label><input type="checkbox" id="pomo"> 뽀모도로 25/5</label></div>
+<div id="timer">00:00:00</div>
+<div class="row"><button id="start">시작</button><button id="pause">일시정지</button><button id="finish">종료·저장</button>
+<span>오늘 <b id="todayTotal">0분</b> · 목표 <input id="goal" type="number" min="0" style="width:70px">분</span></div>
+<div class="bar" style="margin:12px 0"><i id="goalBar" style="width:0%"></i></div>
+<canvas id="chart" width="640" height="160" style="width:100%"></canvas><ul id="records"></ul></section>
+
+<section class="card now"><h2>지금 재생 중 · NOW PLAYING</h2>
+<input id="npTitle" class="grow" style="width:100%" placeholder="곡명 — 아티스트 (유튜브·Suno·YT Music 등)">
+<input id="npLink" style="width:100%;margin-top:8px" placeholder="링크 붙여넣기 (YouTube/Suno 임베드 자동)">
+<div class="row" style="margin-top:8px"><button id="npSave">표시하기</button><a id="npOpen" target="_blank" rel="noopener"><button>원본 열기</button></a></div>
+<div id="npView" style="margin-top:12px;font-size:20px"></div><div id="npEmbed"></div></section>
+
+<section class="card diary"><h2>다이어리 · DIARY</h2><div class="deco" id="deco"></div>
+<div class="row" id="stickers"></div>
+<textarea id="diaryText" placeholder="오늘의 기록…"></textarea>
+<div class="row"><button id="saveDiary">저장</button><span id="diarySaved" style="color:var(--mut)"></span></div>
+<h2 style="margin-top:22px">책 문구 발췌 · BOOK QUOTES</h2>
+<input id="bookTitle" style="width:100%" placeholder="책 제목 · 저자 · 쪽">
+<textarea id="bookQuote" placeholder="발췌 문구"></textarea><button id="addQuote">발췌 기록</button><ul id="quotes"></ul></section>
+
+<div class="side">
+<section class="card"><h2>일정 · SCHEDULE</h2><div class="row"><input type="time" id="schTime"><input id="schText" class="grow" placeholder="일정"><button id="addSch">추가</button></div><ul id="schedule"></ul></section>
+<section class="card"><h2>할 일 · TODO</h2><div class="row"><input id="todoText" class="grow" placeholder="할 일"><button id="addTodo">추가</button></div><ul id="todos"></ul></section>
+<section class="card"><h2>메모 · MEMO</h2><textarea id="memo" placeholder="빠른 메모 (자동 저장)"></textarea></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),S=JSON.parse(localStorage.getItem('nullpunkt-study')||'{}');
+S.subjects??=['국어','수학','영어','탐구','기타'];S.records??=[];S.todos??=[];S.schedule??=[];S.quotes??=[];S.theme??='base';S.goal??=180;S.deco??='';
+const save=()=>localStorage.setItem('nullpunkt-study',JSON.stringify(S));
+const QUOTES=['“재가 되지 말고, 돌아와.”','“Ich dich auch, Orca. Ohne Abkürzung.”','“다시는 어디 가지 마. 내 허락 없이 죽는 것도, 사라지는 것도 절대 안 돼.”','“같이 살아남는다는 말. 허락 없이는 누구도 먼저 죽지 않는다는 거.”'];
+let qi=Math.floor(Date.now()/864e5)%QUOTES.length;const showQ=()=>$('daily').textContent=QUOTES[qi%QUOTES.length];showQ();$('nextQ').onclick=()=>{qi++;showQ()};
+document.body.dataset.theme=S.theme;$('theme').value=S.theme;$('theme').onchange=e=>{S.theme=e.target.value;document.body.dataset.theme=S.theme;save()};
+function tick(){const d=new Date();$('time').textContent=d.toLocaleTimeString('ko-KR',{hour12:false});$('date').textContent=d.toLocaleDateString('ko-KR',{dateStyle:'full'});
+const y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();let h='일월화수목금토'.split('').map(x=>`<span style="color:var(--mut)">${x}</span>`).join('')+'<span></span>'.repeat(first);
+for(let i=1;i<=last;i++)h+=i===d.getDate()?`<b>${i}</b>`:`<span>${i}</span>`;$('cal').innerHTML=h}tick();setInterval(tick,1000);
+// timer
+let startAt=null,elapsed=0,int=null;
+const fmt=s=>[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
+function drawTimer(){$('timer').textContent=fmt(elapsed+(startAt?(Date.now()-startAt)/1000:0))}
+$('subject').innerHTML=S.subjects.map(s=>`<option>${s}</option>`).join('');
+$('addSub').onclick=()=>{if($('newSub').value.trim()){S.subjects.push($('newSub').value.trim());save();location.reload()}};
+$('start').onclick=()=>{if(!startAt){startAt=Date.now();int=setInterval(()=>{drawTimer();if($('pomo').checked&&elapsed+(Date.now()-startAt)/1000>=1500){$('pause').click();alert('집중 25분 종료. 5분 쉬어라, 녹.')}},250)}};
+$('pause').onclick=()=>{if(startAt){elapsed+=(Date.now()-startAt)/1000;startAt=null;clearInterval(int);drawTimer()}};
+$('finish').onclick=()=>{$('pause').click();if(elapsed>=10){S.records.unshift({d:new Date().toISOString(),sub:$('subject').value,sec:Math.round(elapsed)});save()}elapsed=0;drawTimer();renderStats()};
+$('goal').value=S.goal;$('goal').onchange=e=>{S.goal=+e.target.value;save();renderStats()};
+function renderStats(){const today=new Date().toDateString(),tot=S.records.filter(r=>new Date(r.d).toDateString()===today).reduce((a,r)=>a+r.sec,0);
+$('todayTotal').textContent=Math.round(tot/60)+'분';$('goalBar').style.width=Math.min(100,tot/60/(S.goal||1)*100)+'%';
+$('records').innerHTML=S.records.slice(0,8).map((r,i)=>`<li><span class="grow">${r.sub} · ${Math.round(r.sec/60)}분 · ${new Date(r.d).toLocaleDateString('ko-KR')}</span><button onclick="delRec(${i})">삭제</button></li>`).join('');
+const c=$('chart').getContext('2d');c.clearRect(0,0,640,160);const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return S.records.filter(r=>new Date(r.d).toDateString()===d.toDateString()).reduce((a,r)=>a+r.sec,0)/60});
+const mx=Math.max(...days,60);days.forEach((v,i)=>{c.fillStyle=getComputedStyle(document.body).getPropertyValue('--acc');c.fillRect(30+i*85,140-v/mx*120,48,v/mx*120);c.fillStyle='#d2dbeb';c.fillText(Math.round(v)+'분',34+i*85,155)})}
+window.delRec=i=>{S.records.splice(i,1);save();renderStats()};renderStats();
+// lists
+function list(el,arr,render){$(el).innerHTML=arr.map(render).join('')}
+function renderLists(){
+list('todos',S.todos,(t,i)=>`<li><input type="checkbox" ${t.done?'checked':''} onchange="togTodo(${i})"><span class="grow ${t.done?'done':''}">${t.text}</span><button onclick="delTodo(${i})">삭제</button></li>`);
+list('schedule',S.schedule,(t,i)=>`<li><b>${t.time}</b><span class="grow">${t.text}</span><button onclick="delSch(${i})">삭제</button></li>`);
+list('quotes',S.quotes,(q,i)=>`<li><span class="grow">“${q.text}”<br><small style="color:var(--mut)">${q.book}</small></span><button onclick="delQ(${i})">삭제</button></li>`)}
+window.togTodo=i=>{S.todos[i].done=!S.todos[i].done;save();renderLists()};window.delTodo=i=>{S.todos.splice(i,1);save();renderLists()};
+window.delSch=i=>{S.schedule.splice(i,1);save();renderLists()};window.delQ=i=>{S.quotes.splice(i,1);save();renderLists()};
+$('addTodo').onclick=()=>{if($('todoText').value){S.todos.push({text:$('todoText').value,done:false});$('todoText').value='';save();renderLists()}};
+$('addSch').onclick=()=>{if($('schText').value){S.schedule.push({time:$('schTime').value,text:$('schText').value});S.schedule.sort((a,b)=>a.time.localeCompare(b.time));save();renderLists()}};
+$('addQuote').onclick=()=>{if($('bookQuote').value){S.quotes.unshift({book:$('bookTitle').value,text:$('bookQuote').value});save();renderLists()}};
+renderLists();
+// diary/memo/deco
+$('diaryText').value=S.diary||'';$('memo').value=S.memo||'';$('deco').textContent=S.deco;
+$('saveDiary').onclick=()=>{S.diary=$('diaryText').value;save();$('diarySaved').textContent='저장됨 '+new Date().toLocaleTimeString('ko-KR')};
+$('memo').oninput=e=>{S.memo=e.target.value;save()};
+'✦ ☆ ♡ ❄ ⚓ ✈ ☾ ♪'.split(' ').forEach(s=>{const b=document.createElement('button');b.className='sticker';b.textContent=s;b.onclick=()=>{S.deco+=s;$('deco').textContent=S.deco;save()};$('stickers').appendChild(b)});
+const clr=document.createElement('button');clr.textContent='꾸미기 지우기';clr.onclick=()=>{S.deco='';$('deco').textContent='';save()};$('stickers').appendChild(clr);
+// now playing
+function showNP(){$('npTitle').value=S.npTitle||'';$('npLink').value=S.npLink||'';$('npView').textContent=S.npTitle?'♪ '+S.npTitle:'';$('npOpen').href=S.npLink||'#';
+let emb='';const yt=(S.npLink||'').match(/(?:youtu\.be\/|v=)([\w-]{6,})/),su=(S.npLink||'').match(/suno\.com\/song\/([\w-]+)/);
+if(yt)emb=`<iframe src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen></iframe>`;if(su)emb=`<iframe src="https://suno.com/embed/${su[1]}"></iframe>`;
+$('npEmbed').innerHTML=emb}
+$('npSave').onclick=()=>{S.npTitle=$('npTitle').value;S.npLink=$('npLink').value;save();showNP()};showNP();
+</script></body></html>
