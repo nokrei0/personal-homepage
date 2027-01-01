@@ -113,7 +113,7 @@ body[data-theme=cyber] .paper,body[data-theme=sf] .paper{background:var(--cardbg
 /* photo2 gradient star card = now playing */
 .np{background:linear-gradient(170deg,#2fb9e8,#57d8c9 55%,#d8ef9a);color:#fff;border:0;position:relative;overflow:hidden}
 body[data-theme=cyber] .np{background:linear-gradient(165deg,var(--acc),var(--orca) 55%,var(--acc2))}
-.np::after{content:"✦";position:absolute;right:22px;bottom:8px;font-size:44px;opacity:.55;animation:tw 2.6s ease-in-out infinite}
+.np::after{content:none}
 @keyframes tw{0%,100%{opacity:.3;transform:scale(.9)}50%{opacity:.85;transform:scale(1.1)}}
 .np h3{color:rgba(255,255,255,.9)}
 .np .field{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45);color:#fff}
@@ -274,10 +274,232 @@ body[data-theme=cyber] .mood,body[data-theme=sf] .mood{background:rgba(255,255,2
  .quote .acts button{flex-direction:column;gap:2px;font-size:11px;padding:6px 2px}
  .clockcard #time{font-size:46px}
 }
+
+/* ===== One-screen fit + Nullpunkt palette (final layer) ===== */
+:root{--bg:#d2dbeb;--ink:#01162b;--mut:#5d7595;--acc:#00385a;--acc2:#01162b;--orca:#6a90b4;--line:rgba(0,56,90,.18);--rail:#00385a;--railink:#d2dbeb;--win:rgba(255,255,255,.5);--cardink:#01162b;--fieldbg:#eef2f8}
+body{background:linear-gradient(rgba(210,219,235,.6),rgba(210,219,235,.72)),repeating-linear-gradient(0deg,rgba(0,56,90,.10) 0 1px,transparent 1px 26px),repeating-linear-gradient(90deg,rgba(0,56,90,.10) 0 1px,transparent 1px 26px),#d2dbeb}
+.search,.pill{border-color:#94a2bf;color:#00385a}.pill.solid{color:#01162b}
+.rail button{color:#5d7595}.rail button:hover{color:#00385a;background:#d2dbeb}
+.rail button.on{background:linear-gradient(145deg,#01162b,#00385a);box-shadow:0 8px 18px rgba(1,22,43,.35)}
+.avatar{background:linear-gradient(150deg,#00385a,#6a90b4)}
+.ddaybox b{color:#00385a}.week .dn{background:#e6edf6}
+.week .dn.today{border-color:#00385a;color:#00385a;box-shadow:0 8px 18px rgba(0,56,90,.18)}
+.progress i{background:linear-gradient(90deg,#00385a,#6a90b4)}
+.rep{color:#00385a;background:#d2dbeb}.mood.on{background:#d2dbeb;border-color:#6a90b4;box-shadow:0 8px 18px rgba(0,56,90,.2)}
+.quote .mark{color:#01162b}.quote .acts button:hover,.quote .acts button.on{color:#00385a}
+.quote .acts button.on svg{fill:#00385a;stroke:#00385a}
+.bar i{background:linear-gradient(90deg,#01162b,#00385a,#6a90b4)}
+.btn.main{background:#01162b;border-color:#01162b}
+.photocard .cap{background:#01162b}.toast{background:#01162b}
+.floaticons button{background:#01162b}.floaticons button:hover{background:#00385a}
+.floaticons svg{width:21px;height:21px}
+.np{background:linear-gradient(160deg,#01162b,#00385a 58%,#6a90b4)}
+.npcontrols button svg{width:22px;height:22px;display:block}
+.npheart{color:#b1c9ff}.npheart svg{width:20px;height:20px;display:block}
+li button:hover{color:#00385a}
+/* one screen: no page scroll, lists scroll inside cards */
+html,body{height:100dvh;overflow:hidden}
+body{display:flex;flex-direction:column;padding:10px clamp(10px,2.5vw,32px) calc(8px + env(safe-area-inset-bottom))}
+.topbar{flex:none;width:100%;height:44px;margin:0 auto 8px}
+.search,.pill{padding-top:8px;padding-bottom:8px}
+.window{flex:1;min-height:0;width:100%}
+.rail{position:static;height:100%}
+.stage{height:100%;min-height:0;padding-top:2px;padding-bottom:2px}
+.page.on{display:flex;flex-direction:column;height:100%;min-height:0}
+.head{flex:none;margin-bottom:8px}
+h1{font-size:clamp(22px,3.4vh,34px)}
+.grid{flex:1;min-height:0;gap:10px}
+.card{padding:14px 16px;min-height:0;overflow:hidden}
+.card h3{margin-bottom:8px}
+.foot{flex:none;margin-top:6px}.foot .pill{padding:4px 16px;font-size:11px}
+ul{overflow-y:auto;min-height:0}
+#page-home .grid{grid-template-rows:auto minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.25fr) auto}
+.datecard{padding:12px 16px}.avatar{width:56px;height:56px;border-radius:16px;font-size:28px}
+.datecard .big{font-size:clamp(20px,3vh,30px)}.week .dn{padding:5px 0}.week{margin-top:4px}
+.quote{padding:14px 64px 12px 22px;display:flex;flex-direction:column}
+.quote .mark{font-size:40px;line-height:.5;margin-bottom:8px}
+.quote blockquote{font-size:clamp(17px,2.5vh,25px);line-height:1.45;min-height:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.quote .src{margin-top:8px}.quote .acts{margin-top:8px}
+.floaticons{right:12px;top:14px;gap:8px}.floaticons button{width:40px;height:40px}
+.clockcard,.calcard,.todocard,.memocard{display:flex;flex-direction:column}
+#time{font-size:clamp(34px,5.2vh,52px)}#date{margin-top:4px}
+.clockmeta{margin-top:6px}.todayline{margin-top:8px;padding-top:8px}
+.cal span,.cal b{padding:3px 0;font-size:13px}.cal .dow{padding:2px 0}
+#homeSchedule{margin-top:8px!important}
+.todocard .row{margin-bottom:8px!important}
+.memocard textarea{flex:1;min-height:0}
+.memocard h3[style]{margin-top:10px!important}
+.photocard img{height:52%;flex:none}.photocard .cap{padding:10px 14px}
+.photocard .cap .dt{font-size:16px;margin-top:2px}.photocard .cap p{font-size:12px;margin-top:2px;line-height:1.45}
+.np{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;padding:12px 16px}
+.np h3{width:100%;margin-bottom:2px}
+#npView{margin:2px 0;font-size:18px;min-height:24px}
+.npcontrols{margin:2px 0}.npcontrols button{width:40px;height:40px}
+.np .row{flex:1;min-width:280px}.np .field{padding:8px 12px}.np .btn{padding:8px 16px}
+#npEmbed{width:100%}iframe{height:104px;margin-top:8px}
+/* study / diary / calendar / quotes / settings */
+.statgrid{flex:none;gap:10px;margin-bottom:10px}.stat{padding:10px}.stat b{font-size:24px}
+#page-study>.card{flex:none;padding:12px 16px}
+#timer{font-size:clamp(44px,8vh,84px);padding:6px 0}
+#page-study .grid{margin-top:10px!important;grid-template-rows:minmax(0,1fr)}
+#page-study .grid .card{display:flex;flex-direction:column}
+#chart{flex:1;min-height:0;height:100%;object-fit:contain}
+#page-diary .grid,#page-calendar .grid,#page-quotes .grid{grid-template-rows:minmax(0,1fr)}
+#page-diary .grid>.card,#page-calendar .grid>.card,#page-quotes .grid>.card{display:flex;flex-direction:column;overflow-y:auto}
+.paper{flex:1;display:flex;min-height:120px}.paper textarea{flex:1;min-height:0}
+#favList,#quotes{overflow-y:auto;min-height:0}
+#bookQuote{flex:1;min-height:60px}
+.themes{flex:none;gap:10px}.theme{padding:14px}.theme .sw i{width:24px;height:24px}
+#page-settings>.card{margin-top:10px!important}
+@media(max-width:720px){
+ body{padding:8px 8px calc(6px + env(safe-area-inset-bottom))}
+ .topbar{height:44px;margin-bottom:6px}
+ .window{grid-template-columns:52px minmax(0,1fr);gap:8px}
+ .rail{height:100%;padding:10px 0}
+ .stage{padding-left:0}
+ .head{margin-bottom:6px}h1{font-size:21px}.eyebrow{font-size:9px}
+ .foot{display:none}
+ #page-home .grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1.15fr) minmax(0,1fr) auto;gap:8px}
+ .datecard{grid-column:span 2;padding:10px 12px}
+ .quote{grid-column:span 2;padding:10px 52px 8px 14px;margin-right:0}
+ .quote .mark{font-size:30px;margin-bottom:4px}
+ .quote blockquote{font-size:16px;-webkit-line-clamp:3}
+ .quote .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ .quote .acts button{min-height:36px;flex-direction:column;gap:1px;font-size:10px;padding:4px 2px}
+ .floaticons{right:8px;top:10px;gap:6px}.floaticons button{width:36px;height:36px}.floaticons svg{width:18px;height:18px}
+ .clockcard{grid-column:span 1}.calcard{grid-column:span 1}
+ .todocard{grid-column:span 1}.memocard{grid-column:span 1}
+ .photocard{display:none}
+ .np{grid-column:span 2;padding:10px 12px;column-gap:10px}
+ .card{padding:10px 12px;border-radius:18px}
+ .card h3{font-size:12px;margin-bottom:6px}
+ #time{font-size:30px}#date{font-size:11px}.clockmeta{font-size:11px;flex-direction:column;gap:2px}
+ .todayline{font-size:12px}.todayline b{font-size:15px}
+ .cal{font-size:10.5px;gap:1px}.cal span,.cal b{padding:2px 0;border-radius:6px}.cal .dow{font-size:9px}
+ #homeSchedule{display:none}
+ .todocard .row{flex-wrap:nowrap}.todocard .row .field.grow{flex:1 1 auto;min-width:0}
+ #todoRepeat{width:70px;flex:none}.todocard .btn{padding:8px 10px}
+ li{padding:7px 10px;font-size:12px;border-radius:12px;margin-bottom:6px}
+ .field{min-height:38px;font-size:14px;padding:8px 10px}
+ .btn{min-height:38px;padding:8px 14px}
+ .memocard .row{flex-wrap:nowrap}.memocard #schTime{width:86px;flex:none}
+ #npView{font-size:15px;min-height:20px}
+ .npcontrols button{width:38px;height:38px}
+ .np .row{min-width:0;flex-basis:100%;flex-wrap:nowrap}
+ .np .row .field{min-width:0}.np .row a{display:none}
+ iframe{height:84px}
+ .statgrid{grid-template-columns:repeat(3,1fr);gap:8px}
+ #timer{font-size:46px}
+ #page-study .grid{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ #page-study .grid .card{grid-column:span 1!important}
+ #page-diary .grid,#page-calendar .grid,#page-quotes .grid{display:grid;grid-template-columns:1fr;gap:8px}
+ #page-diary .grid{grid-template-rows:minmax(0,1.7fr) minmax(0,1fr)}
+ #page-calendar .grid{grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
+ #page-quotes .grid{grid-template-rows:minmax(0,1fr) minmax(0,1.2fr)}
+ #page-diary .grid>.card,#page-calendar .grid>.card,#page-quotes .grid>.card{grid-column:span 1!important}
+ .themes{grid-template-columns:1fr;gap:8px}.theme{padding:10px 12px}.theme p{font-size:12px;margin-top:2px}
+ .theme .sw{margin-bottom:6px}.theme .sw i{width:20px;height:20px;border-radius:7px}
+ .moods{gap:6px}.mood{width:40px;height:40px;font-size:20px}
+ .deco{font-size:20px;min-height:30px}
+}
+@media(max-height:760px) and (max-width:720px){
+ .quote blockquote{-webkit-line-clamp:2}
+ .datecard .sub{display:none}
+ #time{font-size:26px}
+}
+
+/* one-screen density fix */
+#page-home .grid{grid-template-rows:auto auto minmax(0,1.2fr) minmax(0,1fr) auto}
+.quote blockquote{flex:none}
+.cal span,.cal b{padding:1px 0;line-height:1.35}
+.memocard textarea{min-height:42px}
+.photocard .cap p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todayline{font-size:13px}
+@media(max-width:720px){
+ #page-home .grid{grid-template-columns:1fr 1fr}
+ #page-home .datecard,#page-home .quote,#page-home .np{grid-column:1/-1}
+ #page-home .clockcard,#page-home .calcard,#page-home .todocard,#page-home .memocard{grid-column:span 1}
+ .np .row{flex-direction:row;flex-wrap:wrap}
+ .np .row .field{flex:1 1 42%}
+ .np .row .btn{flex:1 1 100%}
+}
+
+#page-home .grid{grid-template-rows:auto auto minmax(0,1.35fr) minmax(0,.9fr) auto}
+.cal span,.cal b{padding:0;line-height:1.3;font-size:12.5px}
+#time{font-size:clamp(32px,4.6vh,46px)}
+.memocard textarea{min-height:34px}
+.photocard img{height:46%}
+@media(max-width:720px){
+ #page-home .np{grid-column:1/-1!important}
+ #page-home .photocard{grid-column:span 1!important}
+}
+
+.memocard textarea{min-height:30px}
+.memocard .row .field,.memocard .row .btn{padding-top:7px;padding-bottom:7px;min-height:36px}
+.photocard img{height:42%}
+@media(max-width:720px){
+ .clockmeta{display:none}
+ .cal span,.cal b{font-size:10px;line-height:1.25}
+ .week .dn{padding:4px 0}
+ .avatar{width:48px;height:48px}
+ .quote .acts button{min-height:32px}
+ .np .row .field{flex:1 1 30%}
+ .np .row .btn{flex:0 0 76px;padding:8px 6px}
+ #todoRepeat{width:58px;font-size:11px;padding:8px 4px}
+ .todocard .btn{flex:none}
+ .memocard h3[style]{display:none}
+ .memocard textarea{min-height:28px}
+ #page-study>.card .row{flex-wrap:wrap;gap:6px}
+ #page-study>.card .field{min-height:36px}
+ #timer{font-size:42px;padding:4px 0}
+ #page-study .bar{margin:12px 0 4px!important}
+}
+
+.memocard h3[style]{display:none}
+.photocard img{height:38%}
+@media(max-width:720px){
+ .todayline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #todoRepeat{display:none}
+ .memocard #schTime{display:none}
+}
+@media(max-height:760px) and (max-width:720px){
+ .clockcard #date{display:none}
+ .cal span,.cal b{font-size:9.5px;line-height:1.2}
+ .quote .src{margin-top:4px}
+}
+
+@media(max-width:720px){
+ #page-home .grid{grid-template-rows:auto auto minmax(0,.95fr) minmax(0,1.05fr) auto}
+ #homeBar{display:none}
+ .todayline{margin-top:6px;padding-top:6px}
+}
+@media(max-height:760px) and (max-width:720px){
+ .np h3{display:none}
+ .npcontrols button{width:34px;height:34px}
+ .np .field,.np .btn{min-height:34px}
+ .quote .acts button{font-size:0;min-height:30px}
+ .quote .acts button svg{width:17px;height:17px}
+}
+
+@media(max-width:720px){
+ #time{font-size:26px}
+ .cal span,.cal b{font-size:9.5px;line-height:1.2}
+ .memocard .btn{white-space:nowrap;flex:none;padding:8px 10px}
+ .memocard #schText{min-width:0}
+}
+@media(max-height:760px) and (max-width:720px){
+ .datecard .week{display:none}
+}
+
+@media(max-width:720px){
+ .clockcard #time{font-size:28px;line-height:1.05}
+ .calcard h3,.clockcard h3{margin-bottom:4px}
+ .cal{gap:0}.cal span,.cal b{line-height:1.18}
+}
 </style></head><body>
 <div class="topbar">
  <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
- <input id="search" placeholder="Please enter the contents"><span class="searchicons" aria-hidden="true">⌨ 🎙</span></label>
+ <input id="search" placeholder="Please enter the contents"></label>
  <button class="pill" data-go="diary">DIARY</button>
  <button class="pill solid" data-go="study">STUDY</button>
 </div>
@@ -306,9 +528,9 @@ body[data-theme=cyber] .mood,body[data-theme=sf] .mood{background:rgba(255,255,2
    <div class="ddaybox"><b id="ddayNum">D-Day</b><span id="ddayLabel">가까운 일정 없음</span></div></section>
   <article class="card quote">
    <div class="floaticons">
-    <button data-go="calendar" aria-label="일정">🔔</button>
-    <button data-go="diary" aria-label="다이어리">◉</button>
-    <button data-go="settings" aria-label="설정">⚙</button>
+    <button data-go="calendar" aria-label="일정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 21a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button data-go="diary" aria-label="다이어리"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 18a1 1 0 0 1 1-1h13" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    <button data-go="settings" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
    </div>
    <span class="mark">“</span>
    <blockquote id="daily"></blockquote>
@@ -351,7 +573,7 @@ body[data-theme=cyber] .mood,body[data-theme=sf] .mood{background:rgba(255,255,2
 
   <section class="card np" style="grid-column:span 12"><h3>지금 재생 중 · Now Playing</h3>
    <div id="npView"></div>
-   <div class="npcontrols"><button id="npPrev" aria-label="이전">⏮</button><button id="npPause" aria-label="재생·일시정지">⏸</button><button id="npNext" aria-label="다음">⏭</button><span class="npheart">♥</span></div>
+   <div class="npcontrols"><button id="npPrev" aria-label="이전 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 6.5v11L9.5 12Z" fill="currentColor"/></svg></button><button id="npPause" aria-label="재생·일시정지"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg></button><button id="npNext" aria-label="다음 곡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 6.5v11L14.5 12Z" fill="currentColor"/></svg></button><span class="npheart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z" fill="currentColor"/></svg></span></div>
    <div class="row"><input class="field grow" id="npTitle" placeholder="곡명 — 아티스트 (YouTube·Suno·YT Music 등)">
    <input class="field grow" id="npLink" placeholder="링크 (YouTube/Suno 임베드 자동)">
    <button class="btn" id="npSave">표시하기</button><a id="npOpen" target="_blank" rel="noopener"><button class="btn">원본 열기</button></a></div>
@@ -603,7 +825,7 @@ $('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().the
 /* init */
 $('goal').value=S.goal;renderSubjects();showQ();renderFavs();renderLists();showNP();setTheme(S.theme||'base');drawTimer();
 
-document.getElementById('npPause')?.addEventListener('click',e=>{const em=document.getElementById('npEmbed');const hid=em.style.display==='none';em.style.display=hid?'':'none';e.currentTarget.textContent=hid?'⏸':'▶';});
+document.getElementById('npPause')?.addEventListener('click',e=>{const em=document.getElementById('npEmbed');const hid=em.style.display==='none';em.style.display=hid?'':'none';e.currentTarget.innerHTML=hid?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z" fill="currentColor"/></svg>';});
 document.getElementById('npPrev')?.addEventListener('click',()=>document.getElementById('qPrev')?.click()||toast('이전 곡 없음'));
 document.getElementById('npNext')?.addEventListener('click',()=>toast('다음 곡은 링크를 바꿔 표시해줘'));
 </script></body></html>
