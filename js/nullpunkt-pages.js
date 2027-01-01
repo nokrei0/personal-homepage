@@ -1,4 +1,4 @@
-import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798822800";
+import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798833600";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -153,9 +153,9 @@ export function renderPlaylist(el) {
 
     <div class="pl-window">
       <div class="pl-titlebar" aria-hidden="true">
-        <span class="pl-win-btns"><i></i><i></i><i></i></span>
-        <span class="pl-win-title">playlist.m3u — NULLPUNKT</span>
+        <span class="pl-win-title">PLAYLIST.EXE</span>
         <span class="pl-win-side" data-side-label>Side A</span>
+        <span class="pl-win-btns"><i>_</i><i>□</i><i>×</i></span>
       </div>
     <div class="pl-main">
       <section class="pl-now" aria-label="현재 트랙">
@@ -177,9 +177,9 @@ export function renderPlaylist(el) {
               <div class="pl-seek">
                 <span data-elapsed>00:00</span>
                 <span class="pl-wave-wrap">
-                  <span class="pl-wave" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="height:${22 + Math.round(66 * Math.abs(Math.sin(i * 1.7) * .62 + Math.sin(i * .53) * .38))}%"></i>`).join("")}</span>
-                  <span class="pl-wave pl-wave-fill" data-wave-fill aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="height:${22 + Math.round(66 * Math.abs(Math.sin(i * 1.7) * .62 + Math.sin(i * .53) * .38))}%"></i>`).join("")}</span>
-                  <input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
+                  <span class="pl-wave" aria-hidden="true">${Array.from({ length: 64 }, (_, i) => `<i style="height:${22 + Math.round(66 * Math.abs(Math.sin(i * 1.7) * .62 + Math.sin(i * .53) * .38))}%"></i>`).join("")}</span>
+                  <span class="pl-wave pl-wave-fill" data-wave-fill aria-hidden="true">${Array.from({ length: 64 }, (_, i) => `<i style="height:${22 + Math.round(66 * Math.abs(Math.sin(i * 1.7) * .62 + Math.sin(i * .53) * .38))}%"></i>`).join("")}</span>
+                  <i class="pl-playhead" data-playhead aria-hidden="true"></i><input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
                 </span>
                 <span data-duration>00:00</span>
               </div>
@@ -188,9 +188,11 @@ export function renderPlaylist(el) {
           <div class="pl-deck" role="group" aria-label="재생 컨트롤">
             <span class="pl-deck-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
             <button type="button" class="pl-ctl pl-ctl-prev" data-action="prev" aria-label="이전 곡">${icon("prev")}</button>
-            <button type="button" class="pl-ctl pl-ctl-main" data-action="toggle" aria-label="재생 또는 일시정지"><span data-play-icon>${icon("play")}</span></button>
+            <button type="button" class="pl-ctl" data-action="pause" aria-label="일시정지">${icon("pause")}</button>
+            <button type="button" class="pl-ctl pl-ctl-main" data-action="play" aria-label="재생"><span data-play-icon>${icon("play")}</span></button>
             <button type="button" class="pl-ctl pl-ctl-next" data-action="next" aria-label="다음 곡">${icon("next")}</button>
-            <span class="pl-deck-count" aria-hidden="true"><number-flow data-track-flow></number-flow><small>/ ${PLAYLIST_TRACKS.length}</small></span>
+            <span class="pl-deck-count" aria-hidden="true">TRACK <number-flow data-track-flow></number-flow><small>/ ${PLAYLIST_TRACKS.length}</small></span>
+            <span class="pl-vol"><b>VOL</b><span class="pl-vol-bars" role="group" aria-label="볼륨">${Array.from({length:10},(_,i)=>`<button type="button" data-vol="${(i+1)*10}" aria-label="볼륨 ${(i+1)*10}%" class="${i<7?'on':''}"></button>`).join("")}</span></span>
           </div>
         </div>
         <div class="pl-info">
@@ -271,6 +273,7 @@ export function renderPlaylist(el) {
     q("[data-seek-bar]").style.setProperty("--fill", pct + "%");
     const waveFill = q("[data-wave-fill]");
     if (waveFill) waveFill.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    const ph=q("[data-playhead]"); if(ph) ph.style.left=pct+"%";
     const statusFill = q("[data-status-fill]");
     if (statusFill) statusFill.style.width = pct + "%";
   }
@@ -317,7 +320,7 @@ export function renderPlaylist(el) {
     q("[data-cover-badge]").textContent = t.badge;
     q("[data-cover-sub]").textContent = t.sub;
     const flow = q("[data-track-flow]"); if (flow) flow.update(state.index + 1);
-    q("[data-now-kicker]").textContent = `TRACK ${String(state.index + 1).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")} · ${t.group === "JPOP" ? "J-POP" : t.group}${t.sunoUrl ? " · SUNO" : ""}`;
+    q("[data-now-kicker]").textContent = `NOW PLAYING · TRACK ${String(state.index + 1).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")} · ${t.group === "JPOP" ? "J-POP" : t.group}${t.sunoUrl ? " · SUNO" : ""}`;
     el.classList.toggle("is-suno", !!t.sunoUrl);
     q("[data-action='episode']").hidden = !t.episode;
     q(".pl-lyrics").hidden = !(t.lyrics || []).length;
@@ -468,9 +471,13 @@ export function renderPlaylist(el) {
     const rowCopy = e.target.closest("[data-row-copy]");
     if (rowCopy) { copyUrl(state.tracks[Number(rowCopy.dataset.rowCopy)]); return; }
 
+    const volBtn = e.target.closest("[data-vol]");
+    if (volBtn) { const v=Number(volBtn.dataset.vol); try{state.yt?.setVolume?.(v);}catch{} qa("[data-vol]").forEach(b=>b.classList.toggle("on",Number(b.dataset.vol)<=v)); return; }
     const action = e.target.closest("[data-action]")?.dataset.action;
     if (!action) return;
     if (action === "toggle") state.playing ? pause() : play();
+    else if (action === "play") play();
+    else if (action === "pause") pause();
     else if (action === "prev") step(-1);
     else if (action === "next") step(1);
     else if (action === "platform") openPlatform();
