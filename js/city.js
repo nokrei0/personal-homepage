@@ -200,6 +200,21 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
     grid.material.transparent = true;
     grid.material.opacity = 0.8;
     add(grid);
+    const minor = new THREE.GridHelper(230, 46, mix(w.accent, "#1a2438", 0.6), mix(w.accent, "#101828", 0.8));
+    minor.position.y = -0.01; minor.material.transparent = true; minor.material.opacity = 0.35; add(minor);
+    for (let v = -100; v <= 100; v += 10) {
+      const major = v % 50 === 0, len = major ? 4 : 2;
+      seg(v, 0.03, -115, v, 0.03, -115 + len, major ? mats.edgeAccent : mats.dim);
+      seg(v, 0.03, 115, v, 0.03, 115 - len, major ? mats.edgeAccent : mats.dim);
+      seg(-115, 0.03, v, -115 + len, 0.03, v, major ? mats.edgeAccent : mats.dim);
+      seg(115, 0.03, v, 115 - len, 0.03, v, major ? mats.edgeAccent : mats.dim);
+    }
+    for (const sp of w.spots) {
+      const [x, , z] = sp.pos, r = sp.detail ? 1.6 : 2.4;
+      seg(x - r, 0.06, z, x + r, 0.06, z, mats.edgeAccent);
+      seg(x, 0.06, z - r, x, 0.06, z + r, mats.edgeAccent);
+      circleLine(x, 0.06, z, r * 0.62, mats.dim, { segN: 40 });
+    }
     for (const [x1, z1, x2, z2] of [[-95, -6, 95, -6], [0, -80, 0, 80], [-95, 44, 95, 44], [-46, -72, -46, 72], [44, -72, 44, 72]])
       seg(x1, 0.02, z1, x2, 0.02, z2, mats.road);
 
@@ -903,40 +918,6 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       beacons.forEach((b, i) => b.scale.setScalar(red ? 1 : 1 + Math.sin(tt * 2.2 + i * 1.3) * 0.18));
     });
 
-    // 캐릭터 스프라이트: nullpunkt에서만 기존 정본 자산 표시
-    if (w.id === "nullpunkt") {
-      const fadedTexture = (file) => {
-        const c = document.createElement("canvas"); c.width = c.height = 512;
-        const tex = new THREE.CanvasTexture(c);
-        const img = new Image();
-        img.onload = () => {
-          if (group.userData.disposed) { tex.dispose(); return; }
-          const ctx = c.getContext("2d");
-          const scale = Math.max(512 / img.width, 512 / img.height);
-          ctx.drawImage(img, (512 - img.width * scale) / 2, (512 - img.height * scale) / 2, img.width * scale, img.height * scale);
-          ctx.globalCompositeOperation = "destination-in";
-          const g = ctx.createRadialGradient(256, 256, 120, 256, 256, 256);
-          g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
-          tex.needsUpdate = true;
-        };
-        img.src = assetUrl(file);
-        return tex;
-      };
-      for (const [file, x, z, s] of [
-        ["assets/sd-current-avatar-v1.webp", -4, -14, 8],
-        ["assets/ld-face-favorite-v1.webp", 5, -16, 10],
-        ["assets/sd-source-01.webp", -44, -24, 6],
-      ]) {
-        const mat = new THREE.SpriteMaterial({ map: fadedTexture(file), transparent: true, opacity: 0 });
-        const sp = new THREE.Sprite(mat);
-        sp.position.set(x, s / 2, z);
-        sp.scale.set(s * 0.8, s, 1);
-        add(sp);
-        localChars.push(mat);
-      }
-    }
-
     return { group, chars: localChars, animators: localAnimators };
   }
 
@@ -1028,9 +1009,6 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
     );
     camera.lookAt(state.tx, 2, state.tz);
     document.body.classList.toggle("zoomed", state.dist < 62);
-    const charOpacity = current?.id === "nullpunkt"
-      ? THREE.MathUtils.clamp((72 - state.dist) / 34, 0, 0.96) : 0;
-    for (const m of chars) m.opacity = charOpacity;
   }
   // 라벨은 지도 좌표에 투영한다. 모바일에서도 마찬가지다.
   // 좁은 화면에서는 핵심 라벨을 우선 배치하고, 겹치면 밀어내며,
