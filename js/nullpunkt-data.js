@@ -969,6 +969,21 @@ export const PLAYLIST_TRACKS = [
     "desc": "모의전의 배관 속 인사 \"Guten Morgen, Eins\"에서 온 두 사람의 곡. Suno 플레이리스트 수록곡이다.",
     "themeGradient": "radial-gradient(circle at 30% 30%, #a8c8e0, #3d5a78 65%, #0a1422 100%)",
     "bannerColor": "#7fa8c8"
+  },
+  {
+    "group": "THEMA",
+    "badge": "EINS",
+    "code": "SUNO · EINS",
+    "title": "EINS — Wir überleben zusammen II",
+    "artist": "senseie1412",
+    "sub": "아인스 테마곡",
+    "time": "03:14",
+    "sec": 194,
+    "sunoUrl": "https://suno.com/song/8e9f91d8-8c44-489a-8081-a5dc592d25db",
+    "lyrics": [],
+    "desc": "아인스의 테마곡. Suno 플레이리스트 수록곡이다.",
+    "themeGradient": "radial-gradient(circle at 30% 30%, #94a2bf, #00385a 65%, #01162b 100%)",
+    "bannerColor": "#6a90b4"
   }
 ];
 

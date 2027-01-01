@@ -1,4 +1,4 @@
-import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798777200";
+import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798822800";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -217,7 +217,7 @@ export function renderPlaylist(el) {
         <ol class="pl-list"></ol>
         <footer class="pl-backcover" aria-hidden="true">
           <span class="pl-backcover-text">NULLPUNKT ARCHIVE · ${PLAYLIST_TRACKS.length} TRACKS · SIDE A/B<br>새벽 활주로에서 킬까지 — 여섯 시간의 비행 기록</span>
-          <span class="pl-barcode"><i></i><small>NULLPUNKT-42</small></span>
+          <span class="pl-barcode"><i></i><small>NULLPUNKT-43</small></span>
         </footer>
       </section>
     </div>
