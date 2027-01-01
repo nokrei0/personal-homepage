@@ -8,9 +8,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>녹 — 개인 홈페이지</title>
 <meta name="description" content="녹의 개인 홈페이지">
-<link rel="stylesheet" href="css/style.css?v=1798822800">
-<link rel="stylesheet" href="css/mobile-fix.css?v=1798822800">
-<link rel="stylesheet" href="css/objects.css?v=1798822800">
+<link rel="stylesheet" href="css/style.css?v=1798826400">
+<link rel="stylesheet" href="css/mobile-fix.css?v=1798826400">
+<link rel="stylesheet" href="css/objects.css?v=1798826400">
 <script type="importmap">
 { "imports": { "three": "./js/vendor/three.module.js" } }
 </script>
@@ -67,6 +67,9 @@
 <main id="view-home" class="view view-home" hidden>
   <canvas id="city" aria-label="탐색 가능한 3D 전술지도. 드래그로 이동, 휠 또는 핀치로 확대·축소, 지점 라벨을 눌러 이동합니다."></canvas>
   <div id="labels" aria-hidden="false"></div>
+  <div id="bgm-widget" hidden>
+    <button type="button" id="bgm-toggle" aria-pressed="false" aria-label="BGM 켜기 끄기"><span class="bgm-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="bgm-label">BGM</span><span class="bgm-state" id="bgm-state">OFF</span></button>
+  </div>
   <div class="home-hint">
     <p class="home-title" id="home-title"></p>
     <p class="home-sub" id="home-sub"></p>
@@ -110,9 +113,15 @@
 <footer class="footer" id="footer" hidden>
 </footer>
 
-<script src="vendor/lenis.min.js?v=1798822800"></script>
-<script src="vendor/gsap.min.js?v=1798822800"></script>
-<script type="module" src="vendor/number-flow.mjs?v=1798822800"></script>
-<script type="module" src="js/main.js?v=1798822800"></script>
+<script src="vendor/lenis.min.js?v=1798826400"></script>
+<script src="vendor/gsap.min.js?v=1798826400"></script>
+<script type="module" src="vendor/number-flow.mjs?v=1798826400"></script>
+<script type="module" src="js/main.js?v=1798826400"></script>
+<script src="js/bgm-data.js?v=1798826400"></script>
+<script>
+(function(){var w=document.getElementById('bgm-widget'),b=document.getElementById('bgm-toggle'),st=document.getElementById('bgm-state');if(!w||!window.__BGM_TRACKS)return;var tracks=window.__BGM_TRACKS,i=0,a=new Audio();a.preload='auto';a.volume=.55;var on=localStorage.getItem('bgm-on')!=='0';function show(){var np=document.body.dataset.world==='nullpunkt';w.hidden=!np;b.setAttribute('aria-pressed',String(on));st.textContent=on?'ON':'OFF';w.classList.toggle('playing',on&&!a.paused);}function play(){if(!on)return;a.src=tracks[i];a.play().then(show).catch(show);}a.addEventListener('ended',function(){i=(i+1)%tracks.length;play();});a.addEventListener('play',show);a.addEventListener('pause',show);b.addEventListener('click',function(e){e.stopPropagation();on=!on;localStorage.setItem('bgm-on',on?'1':'0');if(on){if(!a.src)a.src=tracks[i];a.play().catch(function(){});}else a.pause();show();});function kick(){if(on&&a.paused&&document.body.dataset.world==='nullpunkt'){if(!a.src)a.src=tracks[i];a.play().catch(function(){});} }
+document.addEventListener('pointerdown',kick);document.addEventListener('keydown',kick);new MutationObserver(show).observe(document.body,{attributes:true,attributeFilter:['data-world']});show();play();})();
+</script>
+
 </body>
 </html>
