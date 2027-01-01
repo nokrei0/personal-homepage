@@ -1,4 +1,4 @@
-import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798833600";
+import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798837200";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -154,7 +154,7 @@ export function renderPlaylist(el) {
     <div class="pl-window">
       <div class="pl-titlebar" aria-hidden="true">
         <span class="pl-win-title">PLAYLIST.EXE</span>
-        <span class="pl-win-side" data-side-label>Side A</span>
+        <span class="pl-win-side" data-side-label></span>
         <span class="pl-win-btns"><i>_</i><i>□</i><i>×</i></span>
       </div>
     <div class="pl-main">
@@ -196,7 +196,7 @@ export function renderPlaylist(el) {
           </div>
         </div>
         <div class="pl-info">
-        <p class="pl-info-label" aria-hidden="true">INFO</p>
+        <p class="pl-info-label">INFO</p><div class="pl-filters pl-filters2" role="group" aria-label="트랙 필터">${FILTERS.map(([v,label])=>`<button type="button" data-filter="${v}" class="${v==="ALL"?"active":""}" aria-pressed="${v==="ALL"}">${label}<small>${countOf(v)}</small></button>`).join("")}</div><label class="pl-platform"><span>APP</span><select data-platform aria-label="연결 플랫폼">${Object.entries(PLATFORMS).map(([v,p])=>`<option value="${v}">${p.name}</option>`).join("")}</select></label>
         <p class="pl-now-desc" data-note></p>
         <details class="pl-lyrics">
           <summary>가사 노트 <span data-note-code></span></summary>

@@ -9,9 +9,9 @@
 <title>녹 — 개인 홈페이지</title>
 <meta name="description" content="녹의 개인 홈페이지">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/Galmuri11.css">
-<link rel="stylesheet" href="css/style.css?v=1798833600">
-<link rel="stylesheet" href="css/mobile-fix.css?v=1798833600">
-<link rel="stylesheet" href="css/objects.css?v=1798833600">
+<link rel="stylesheet" href="css/style.css?v=1798837200">
+<link rel="stylesheet" href="css/mobile-fix.css?v=1798837200">
+<link rel="stylesheet" href="css/objects.css?v=1798837200">
 <script type="importmap">
 { "imports": { "three": "./js/vendor/three.module.js" } }
 </script>
@@ -114,11 +114,11 @@
 <footer class="footer" id="footer" hidden>
 </footer>
 
-<script src="vendor/lenis.min.js?v=1798833600"></script>
-<script src="vendor/gsap.min.js?v=1798833600"></script>
-<script type="module" src="vendor/number-flow.mjs?v=1798833600"></script>
-<script type="module" src="js/main.js?v=1798833600"></script>
-<script src="js/bgm-data.js?v=1798833600"></script>
+<script src="vendor/lenis.min.js?v=1798837200"></script>
+<script src="vendor/gsap.min.js?v=1798837200"></script>
+<script type="module" src="vendor/number-flow.mjs?v=1798837200"></script>
+<script type="module" src="js/main.js?v=1798837200"></script>
+<script src="js/bgm-data.js?v=1798837200"></script>
 <script>
 (function(){var w=document.getElementById('bgm-widget'),b=document.getElementById('bgm-toggle'),st=document.getElementById('bgm-state');if(!w||!window.__BGM_TRACKS)return;var tracks=window.__BGM_TRACKS,seq=[0,0,1,1],si=0,i=seq[0],a=new Audio();a.preload='auto';a.volume=.55;var on=localStorage.getItem('bgm-on')!=='0';function show(){var np=document.body.dataset.world==='nullpunkt';w.hidden=!np;b.setAttribute('aria-pressed',String(on));st.textContent=on?'ON':'OFF';w.classList.toggle('playing',on&&!a.paused);}function play(){if(!on)return;a.src=tracks[i];a.play().then(show).catch(show);}a.addEventListener('ended',function(){si=(si+1)%seq.length;i=seq[si];play();});a.addEventListener('play',show);a.addEventListener('pause',show);b.addEventListener('click',function(e){e.stopPropagation();on=!on;localStorage.setItem('bgm-on',on?'1':'0');if(on){if(!a.src)a.src=tracks[i];a.play().catch(function(){});}else a.pause();show();});function kick(){if(on&&a.paused&&document.body.dataset.world==='nullpunkt'){if(!a.src)a.src=tracks[i];a.play().catch(function(){});} }
 document.addEventListener('pointerdown',kick);document.addEventListener('keydown',kick);new MutationObserver(show).observe(document.body,{attributes:true,attributeFilter:['data-world']});show();play();})();
