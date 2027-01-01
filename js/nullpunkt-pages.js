@@ -154,10 +154,9 @@ export function renderPlaylist(el) {
     <div class="pl-main">
       <section class="pl-now" aria-label="현재 트랙">
         <div class="pl-device">
-          <div class="pl-device-top" aria-hidden="true"><span>ARCHIVE STREAM · MP3</span><i class="pl-led"></i></div>
+          <div class="pl-device-top" aria-hidden="true"><span>ARCHIVE STREAM</span><span class="pl-device-model">MP3 · NULLPUNKT</span><i class="pl-led"></i></div>
           <div class="pl-screen">
             <div class="pl-cover">
-              <div class="pl-vinyl" aria-hidden="true"><i></i></div>
               <div class="pl-cover-art" data-cover-art>
                 <span class="pl-cover-code" data-cover-code></span>
                 <b class="pl-cover-badge" data-cover-badge></b>
@@ -165,21 +164,23 @@ export function renderPlaylist(el) {
               </div>
               <div class="pl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
             </div>
-            <p class="pl-now-kicker"><span data-now-kicker></span><time data-now-time></time></p>
-            <h2 class="pl-now-title" data-now-title></h2>
-            <p class="pl-now-artist" data-now-artist></p>
-            <div class="pl-seek">
-              <span data-elapsed>00:00</span>
-              <input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
-              <span data-duration>00:00</span>
+            <div class="pl-screen-info">
+              <p class="pl-now-kicker"><span data-now-kicker></span><time data-now-time></time></p>
+              <h2 class="pl-now-title" data-now-title></h2>
+              <p class="pl-now-artist" data-now-artist></p>
+              <div class="pl-seek">
+                <span data-elapsed>00:00</span>
+                <input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
+                <span data-duration>00:00</span>
+              </div>
             </div>
           </div>
-          <div class="pl-wheel" role="group" aria-label="재생 컨트롤">
-            <span class="pl-wheel-menu" aria-hidden="true">MENU</span>
+          <div class="pl-deck" role="group" aria-label="재생 컨트롤">
+            <span class="pl-deck-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
             <button type="button" class="pl-ctl pl-ctl-prev" data-action="prev" aria-label="이전 곡">${icon("prev")}</button>
             <button type="button" class="pl-ctl pl-ctl-main" data-action="toggle" aria-label="재생 또는 일시정지"><span data-play-icon>${icon("play")}</span></button>
             <button type="button" class="pl-ctl pl-ctl-next" data-action="next" aria-label="다음 곡">${icon("next")}</button>
-            <span class="pl-wheel-play" aria-hidden="true">▶❚❚</span>
+            <span class="pl-deck-count" aria-hidden="true"><number-flow data-track-flow></number-flow><small>/ ${PLAYLIST_TRACKS.length}</small></span>
           </div>
         </div>
         <p class="pl-now-desc" data-note></p>
@@ -288,6 +289,7 @@ export function renderPlaylist(el) {
     q("[data-cover-code]").textContent = t.code;
     q("[data-cover-badge]").textContent = t.badge;
     q("[data-cover-sub]").textContent = t.sub;
+    const flow = q("[data-track-flow]"); if (flow) flow.update(state.index + 1);
     q("[data-now-kicker]").textContent = `TRACK ${String(state.index + 1).padStart(2, "0")} / ${String(state.tracks.length).padStart(2, "0")} · ${t.group === "JPOP" ? "J-POP" : t.group} ARCHIVE${t.sunoUrl ? " · SUNO" : ""}`;
     el.classList.toggle("is-suno", !!t.sunoUrl);
     q("[data-action='episode']").hidden = !t.episode;
@@ -534,9 +536,9 @@ export function renderLibrary(el) {
 
   // 책등 색: 섹션별 책천(cloth) 색 계열 안에서 권마다 조금씩 다르게
   const CLOTH = {
-    eins: ["#2c4a68", "#1f3550", "#3a5878", "#243d57", "#46586a", "#2a4258"],
-    orca: ["#8a4636", "#6e3f33", "#93503c", "#7d4a3a", "#5f4a3a", "#84483a"],
-    shared: ["#5c6349", "#47523e", "#6b7250", "#525a42", "#6e6248", "#59624b"],
+    eins: ["#2c4a68", "#1d2c3d", "#46586a", "#243d57", "#33475e", "#1f3550"],
+    orca: ["#7d3b2e", "#5d3226", "#8a4a38", "#4c3a30", "#6e4034", "#3f3436"],
+    shared: ["#525a42", "#3e4638", "#6e6248", "#47523e", "#5c5340", "#424a3a"],
   };
   const TEXTURES = ["leather", "cloth", "paper"];
   const splitTitle = (r) => {
@@ -547,19 +549,23 @@ export function renderLibrary(el) {
     const [title, author] = splitTitle(r);
     const sid = sectionId(r.section);
     const cloth = CLOTH[sid][(r.no - 1) % CLOTH[sid].length];
-    const h = 292 + ((r.no * 37) % 5) * 13; // 권마다 책등 높이 차이
-    const w = 64 + ((r.no * 29) % 5) * 7; // 권마다 두께 차이 (데스크톱)
-    const texture = TEXTURES[r.no % TEXTURES.length];
+    const h = 352 + ((r.no * 37) % 5) * 12; // 권마다 책등 높이 차이
+    const w = 62 + ((r.no * 29) % 5) * 6; // 권마다 두께 차이 (데스크톱)
+    // 책등 제목은 한국어 제목만 한 열 세로쓰기. 원제 괄호는 펼친 면에서 본다.
+    const shortTitle = title.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    const shortAuthor = author.split(" ").slice(-1)[0] || author;
+    const len = [...shortTitle].length;
+    const tfs = len <= 6 ? 19 : len <= 9 ? 17 : len <= 12 ? 15.5 : len <= 15 ? 14 : 13;
+    const cat = r.category.replace(/^\d+\.\s*/, "").split("/")[0].trim();
     return `
-    <button type="button" class="lb-spine lb-spine-${sid} tex-${texture} ${openNo === r.no ? "pulled" : ""}"
-      id="lib-spine-${r.no}" data-lib-open="${r.no}" style="--cloth:${cloth};--spine-h:${h}px;--spine-w:${w}px"
+    <button type="button" class="lb-spine lb-spine-${sid} ${openNo === r.no ? "pulled" : ""}"
+      id="lib-spine-${r.no}" data-lib-open="${r.no}" style="--cloth:${cloth};--spine-h:${h}px;--spine-w:${w}px;--tfs:${tfs}px"
       aria-label="${esc(title)} 꺼내 펼치기">
-      <span class="lb-spine-band" aria-hidden="true"></span>
-      <span class="lb-spine-cat">${esc(r.category.replace(/^\d+\.\s*/, "").split("/")[0].trim())}</span>
-      <span class="lb-spine-title">${esc(title)}</span>
-      ${author ? `<span class="lb-spine-author">${esc(author)}</span>` : ""}
+      <span class="lb-spine-cat">${esc(cat)}</span>
+      <span class="lb-spine-rule" aria-hidden="true"></span>
+      <span class="lb-spine-title">${esc(shortTitle)}</span>
+      ${author ? `<span class="lb-spine-author">${esc(shortAuthor)}</span>` : ""}
       <span class="lb-spine-call">${esc(r.call)}</span>
-      <span class="lb-spine-band lb-spine-band-b" aria-hidden="true"></span>
     </button>`;
   }
   function spread(r) {

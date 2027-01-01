@@ -20,3 +20,4 @@
 - Color Thief 2.4.0 — lokesh/color-thief, MIT. `vendor/color-thief.umd.min.js`, 라이선스 `vendor/color-thief-LICENSE`.
   (v13에서 LIBRARY 색 칩 표시를 제거해 현재 화면에서는 쓰지 않는다.)
 - Lucide 아이콘 — lucide-icons/lucide, ISC. 필요한 아이콘만 인라인 SVG로 사용, 라이선스 `vendor/lucide-LICENSE`.
+- NumberFlow 0.6.2 — barvian/number-flow, MIT. `vendor/number-flow.mjs`(esbuild 번들), 라이선스 `vendor/number-flow-LICENSE.md`. PLAYLIST 트랙 번호 롤링에 사용.
