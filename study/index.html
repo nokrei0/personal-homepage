@@ -496,11 +496,91 @@ ul{overflow-y:auto;min-height:0}
  .calcard h3,.clockcard h3{margin-bottom:4px}
  .cal{gap:0}.cal span,.cal b{line-height:1.18}
 }
+
+/* ===== v4: proposal4 Momo x bento + photo1 popup composition ===== */
+.window{position:relative}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.presets button{border:1px solid rgba(177,201,255,.45);background:rgba(255,255,255,.08);color:#d2dbeb;border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer;transition:.2s}
+.presets button:hover,.presets button.on{background:#b1c9ff;color:#01162b;font-weight:800}
+/* photo1 popup: overlapping card + offset sheet + mail badge */
+.popcard{position:absolute;z-index:40;right:26px;top:16%;width:min(350px,40vw);background:#ffffff;color:var(--cardink);
+ border:1px solid rgba(255,255,255,.8);border-radius:24px;padding:20px 22px 18px;box-shadow:0 30px 70px rgba(1,22,43,.38);
+ opacity:0;pointer-events:none;transform:translateY(16px) rotate(.6deg);transition:.45s cubic-bezier(.2,.9,.25,1.2)}
+.popcard::before{content:"";position:absolute;inset:0;transform:translate(-14px,-14px);background:rgba(210,219,235,.85);
+ border-radius:24px;z-index:-1;box-shadow:0 18px 40px rgba(1,22,43,.18)}
+.popcard.on{opacity:1;pointer-events:auto;transform:rotate(-.4deg)}
+.popbadge{position:absolute;left:-18px;top:-18px;width:42px;height:42px;border-radius:50%;background:#01162b;color:#d2dbeb;
+ display:grid;place-items:center;box-shadow:0 10px 22px rgba(1,22,43,.4)}
+.popbadge svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pophead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pophead b{font-size:15px}.pophead span{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--mut)}
+#popClose{background:none;border:0;font-size:18px;color:var(--mut);width:36px;height:36px}
+#popNote{width:100%;min-height:118px;resize:none;border:0;background:transparent;font:inherit;font-size:15px;line-height:1.65;outline:0;color:inherit}
+.popok{display:block;margin:8px auto 0;border:0;border-radius:99px;background:#01162b;color:#d2dbeb;padding:9px 44px;font-weight:700;cursor:pointer}
+.popok:hover{background:#00385a}
+@media(min-width:901px){
+ /* bento home: quote+dark clock / todo+memo+calendar / now playing */
+ #page-home .grid{grid-template-rows:auto minmax(0,1.05fr) minmax(0,1.25fr) auto}
+ .datecard{grid-column:span 12}
+ .quote{grid-column:span 8;margin-right:18px}
+ .clockcard{grid-column:span 4;background:linear-gradient(155deg,#01162b,#00385a);color:#e8eefb}
+ .clockcard h3,.clockcard #date,.clockcard .clockmeta,.clockcard .todayline{color:#94a2bf}
+ .clockcard .todayline b{color:#b1c9ff}.clockcard .todayline{border-top-color:rgba(177,201,255,.25)}
+ .todocard{grid-column:span 4}.memocard{grid-column:span 4}.calcard{grid-column:span 4}
+ .photocard{display:none}
+ .cal{font-size:12px;gap:2px}.cal span,.cal b{padding:2px 0;line-height:1.3}
+ #homeSchedule{display:none}
+ .todocard ul,.memocard textarea{min-height:0}
+ .floaticons{right:-18px}
+ .quote{overflow:visible}
+}
+@media(max-width:900px){
+ .popcard{right:12px;left:64px;width:auto;top:12%}
+ .quote blockquote,.quote .src{padding-right:44px}
+ .memocard textarea::placeholder{font-size:13px}
+ .todocard .row .field.grow{min-width:0}
+ #npView{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.popcard{transition:none}}
+
+/* v4 fixes */
+body[data-theme=cyber] .popcard{background:#16043a}body[data-theme=sf] .popcard{background:#072a44}
+@media(min-width:901px) and (max-width:1150px){
+ .todocard .row{gap:6px}.todocard #todoRepeat{width:88px;flex:none;padding:8px 6px}
+ .memocard .row{gap:6px}.memocard #schTime{width:96px;flex:none}.memocard #schText{min-width:0}
+ .field{padding:8px 10px}.btn{padding:8px 12px}
+}
+@media(max-width:900px){.quote .src{letter-spacing:.12em;white-space:nowrap;font-size:10px}}
+
+/* v4 fixes 2 */
+.popcard::before{display:none}
+.popcard{box-shadow:-14px -14px 0 rgba(210,219,235,.9),0 30px 70px rgba(1,22,43,.38)}
+@media(min-width:901px){
+ #page-home .grid{grid-template-rows:auto minmax(0,1.3fr) minmax(0,1.08fr) auto}
+ .clockcard .clockmeta{display:none}
+ .clockcard #time{font-size:40px}
+ .clockcard .todayline{margin-top:8px;padding-top:8px}
+ .presets{margin-top:8px}
+ .cal{font-size:11px}.cal span,.cal b{line-height:1.22;padding:1px 0}
+}
+@media(max-width:900px){
+ .presets{display:none}
+ .quote .acts{padding-right:46px}
+}
+
+/* v4 fixes 3 */
+@media(min-width:901px){
+ .calcard{padding-top:10px}.calcard h3{margin-bottom:4px}
+ .cal{font-size:10.5px;gap:0}.cal span,.cal b{line-height:1.18;padding:0}
+}
+@media(min-width:901px) and (max-width:1150px){
+ .clockcard #date{display:none}.presets button{padding:5px 10px}
+}
 </style></head><body>
 <div class="topbar">
  <label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
  <input id="search" placeholder="Please enter the contents"></label>
- <button class="pill" data-go="diary">DIARY</button>
+ <button class="pill" id="popOpen">기록</button><button class="pill" data-go="diary">DIARY</button>
  <button class="pill solid" data-go="study">STUDY</button>
 </div>
 
@@ -546,7 +626,7 @@ ul{overflow-y:auto;min-height:0}
   <section class="card clockcard"><h3>시계 · Clock</h3>
    <div id="time">--:--</div><div id="date"></div><div class="clockmeta"><span>☁ 새벽</span><span>📍 나디르 활주로</span></div>
    <div class="todayline">오늘 공부 <b id="homeToday">0분</b> · 목표 <span id="homeGoal"></span></div>
-   <div class="bar" style="margin-top:10px"><i id="homeBar" style="width:0%"></i></div>
+   <div class="bar" style="margin-top:10px"><i id="homeBar" style="width:0%"></i></div><div class="presets"><button data-go="study">15m</button><button data-go="study">30m</button><button data-go="study" class="on">45m</button><button data-go="study">1h</button><button data-go="study">2h</button></div>
   </section>
 
   <section class="card calcard"><h3><span id="calTitle">달력</span><span class="calnav"><button id="calPrev">‹</button><button id="calNext">›</button></span></h3>
@@ -555,12 +635,12 @@ ul{overflow-y:auto;min-height:0}
   </section>
 
   <section class="card todocard"><h3>할 일 · To do <span id="todoProg"></span></h3>
-   <div class="progress"><i id="todoBar" style="width:0%"></i></div><div class="row" style="margin-bottom:12px"><input class="field grow" id="todoText" placeholder="할 일 추가"><select class="field" id="todoRepeat" aria-label="반복 옵션"><option value="">반복 없음</option><option value="매일">매일 반복</option><option value="매주">매주 반복</option><option value="매월">매월 반복</option></select><button class="btn" id="addTodo">추가</button></div>
+   <div class="progress"><i id="todoBar" style="width:0%"></i></div><div class="row" style="margin-bottom:12px"><input class="field grow" id="todoText" placeholder="할 일"><select class="field" id="todoRepeat" aria-label="반복 옵션"><option value="">반복 없음</option><option value="매일">매일 반복</option><option value="매주">매주 반복</option><option value="매월">매월 반복</option></select><button class="btn" id="addTodo">추가</button></div>
    <ul id="todos"></ul>
   </section>
 
   <section class="card memocard"><h3>메모 · Memo</h3>
-   <textarea class="field" id="memo" placeholder="빠른 메모 (자동 저장)"></textarea>
+   <textarea class="field" id="memo" placeholder="빠른 메모"></textarea>
    <h3 style="margin-top:18px">일정 빠른 추가</h3>
    <div class="row"><input class="field" type="time" id="schTime"><input class="field grow" id="schText" placeholder="일정"><button class="btn" id="addSch">추가</button></div>
   </section>
@@ -667,6 +747,11 @@ ul{overflow-y:auto;min-height:0}
 </section>
 </div>
 </div>
+<aside class="popcard" id="popCard" aria-label="오늘의 기록 팝업">
+ <div class="popbadge"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></div>
+ <div class="pophead"><div><span>NULLPUNKT · NOTE</span><br><b>오늘의 기록</b></div><button id="popClose" aria-label="닫기">✕</button></div>
+ <textarea id="popNote" placeholder="오늘은 어땠나요? 짧게 남겨둬, 녹."></textarea>
+ <button class="popok" id="popOk">OK</button></aside>
 <div class="foot"><span class="pill" id="footStat">today 0 · yesterday 0 · total 0</span></div>
 <div class="toast" id="toast"></div>
 
@@ -828,4 +913,15 @@ $('goal').value=S.goal;renderSubjects();showQ();renderFavs();renderLists();showN
 document.getElementById('npPause')?.addEventListener('click',e=>{const em=document.getElementById('npEmbed');const hid=em.style.display==='none';em.style.display=hid?'':'none';e.currentTarget.innerHTML=hid?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z" fill="currentColor"/></svg>';});
 document.getElementById('npPrev')?.addEventListener('click',()=>document.getElementById('qPrev')?.click()||toast('이전 곡 없음'));
 document.getElementById('npNext')?.addEventListener('click',()=>toast('다음 곡은 링크를 바꿔 표시해줘'));
+
+/* v4 popup (photo1 composition) */
+(()=>{const card=document.getElementById('popCard'),note=document.getElementById('popNote');
+note.value=localStorage.getItem('np-pop-note')||'';
+const open=()=>card.classList.add('on'),close=()=>{card.classList.remove('on');sessionStorage.setItem('np-pop-closed','1')};
+document.getElementById('popOpen').onclick=open;
+document.getElementById('popClose').onclick=close;
+document.getElementById('popOk').onclick=()=>{localStorage.setItem('np-pop-note',note.value);close();toast('기록해뒀다, 녹.')};
+note.oninput=()=>localStorage.setItem('np-pop-note',note.value);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+if(innerWidth>900&&innerWidth>innerHeight&&!sessionStorage.getItem('np-pop-closed'))setTimeout(open,700);})();
 </script></body></html>
