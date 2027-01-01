@@ -280,7 +280,7 @@ export function renderPlaylist(el) {
     q("[data-list-count]").textContent = `${state.tracks.length} TRACKS`;
     q(".pl-list").innerHTML = state.tracks.map((t, i) => `
       <li class="pl-row ${i === state.index ? "active" : ""}" aria-current="${i === state.index}">
-        <button type="button" class="pl-row-main" data-select="${i}" aria-label="${esc(t.title)} ${t.sunoUrl ? "Suno에서 열기" : "재생"}">
+        <button type="button" class="pl-row-main" data-select="${i}" aria-label="${esc(t.title)} 재생">
           <span class="pl-row-no">${String(i + 1).padStart(2, "0")}</span>
           <span class="pl-row-thumb" style="background:${esc(t.themeGradient)}"><b>${esc(t.badge)}</b></span>
           <span class="pl-row-text"><strong>${esc(t.title)}</strong><small>${esc(t.artist)}</small></span>
@@ -353,6 +353,12 @@ export function renderPlaylist(el) {
     const t = track();
     q(".pl-video").hidden = false;
     q(".pl-player").hidden = false;
+    if (t.sunoUrl) {
+      try { state.yt?.stopVideo?.(); } catch {}
+      const id = t.sunoUrl.split("/").filter(Boolean).pop();
+      q(".pl-yt").innerHTML = `<iframe title="${esc(t.title)} — Suno" src="https://suno.com/embed/${encodeURIComponent(id)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+      return;
+    }
     if (state.yt?.loadVideoById) {
       state.yt.loadVideoById({ videoId: t.ytId, startSeconds: Math.floor(start) });
       return;
@@ -395,9 +401,8 @@ export function renderPlaylist(el) {
   function play() {
     const t = track();
     if (t.sunoUrl) {
-      if (state.playing) pause();
-      window.open(t.sunoUrl, "_blank", "noopener,noreferrer");
-      toast("Suno 곡입니다. Suno 페이지에서 재생됩니다.");
+      state.playing = true; state.started = true; syncPlay(); startTimer(); loadVideo(state.elapsed);
+      toast("Suno 플레이어가 열렸습니다. 플레이어의 재생 버튼을 누르세요.");
       return;
     }
     state.playing = true; state.started = true; syncPlay(); startTimer(); loadVideo(state.elapsed);
@@ -406,7 +411,7 @@ export function renderPlaylist(el) {
     state.playing = false; syncPlay(); clearInterval(state.timer);
     try { state.yt?.pauseVideo?.(); } catch {}
     const iframe = q(".pl-yt iframe");
-    if (iframe && !state.yt) iframe.remove();
+    if (iframe && (track().sunoUrl || !state.yt)) iframe.remove();
   }
   function select(index, autoplay = true) {
     state.index = (index + state.tracks.length) % state.tracks.length;
@@ -484,6 +489,7 @@ export function renderPlaylist(el) {
   });
   const onSeek = (e) => {
     const t = track();
+    if (t.sunoUrl) { toast("Suno 곡은 플레이어 안에서 탐색하세요."); syncTimeline(); return; }
     state.elapsed = Math.floor(Number(e.target.value) / 100 * (t.sec || 200));
     syncTimeline();
     try { state.yt?.seekTo?.(state.elapsed, true); } catch {}
