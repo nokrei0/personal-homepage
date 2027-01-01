@@ -141,10 +141,11 @@ export function renderPlaylist(el) {
           <g transform="rotate(12 178 224)"><path d="M178 266 L178 178" stroke="#e8e8e8" stroke-width="22" stroke-linecap="round"/><path d="M178 266 L178 178" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M146 178 C136 132 158 94 186 90 C220 86 238 120 226 156 C218 180 198 194 178 194 C160 194 150 192 146 178Z" fill="url(#bud)" stroke="#c9c9c9" stroke-width="2"/><ellipse cx="186" cy="140" rx="24" ry="34" fill="#ececec" stroke="#d2d2d2"/><ellipse cx="186" cy="140" rx="13" ry="22" fill="#dcdcdc"/><circle cx="186" cy="132" r="3" fill="#bbb"/><circle cx="178" cy="144" r="2.4" fill="#c4c4c4"/><circle cx="194" cy="144" r="2.4" fill="#c4c4c4"/></g>
           <g transform="rotate(38 330 470)"><rect x="314" y="438" width="32" height="72" rx="14" fill="#fff" stroke="#cfcfcf" stroke-width="2"/><circle cx="330" cy="458" r="4" fill="#ccc"/><rect x="322" y="474" width="16" height="3" rx="1.5" fill="#d8d8d8"/><rect x="322" y="484" width="16" height="3" rx="1.5" fill="#d8d8d8"/></g>
         </svg>
-        <div class="pl-phone">
-          <span class="pl-phone-btn pl-phone-btn-vol" aria-hidden="true"></span><span class="pl-phone-btn pl-phone-btn-pow" aria-hidden="true"></span>
+        <div class="pl-phone" data-phone-3d>
+          <span class="pl-phone-back" aria-hidden="true"></span><span class="pl-phone-edge pl-phone-edge-l" aria-hidden="true"></span><span class="pl-phone-edge pl-phone-edge-r" aria-hidden="true"></span><span class="pl-phone-edge pl-phone-edge-b" aria-hidden="true"></span>
+          <span class="pl-phone-btn pl-phone-btn-vol" aria-hidden="true"></span><span class="pl-phone-btn pl-phone-btn-pow" aria-hidden="true"></span><span class="pl-phone-glass" aria-hidden="true"></span>
           <div class="pl-phone-screen">
-            <div class="pl-phone-status"><span data-phone-clock>12:00</span><span class="pl-live-pill"><i></i><i></i><i></i><b data-live-title></b></span><span class="pl-phone-icons" aria-hidden="true">▂▄▆ Wi-Fi ▭</span></div>
+            <div class="pl-phone-status"><span data-phone-clock>12:00</span><span class="pl-live-pill"><i></i><i></i><i></i><b data-live-title></b></span><span class="pl-phone-icons" aria-hidden="true">iPod ▭</span></div>
             <div class="pl-cover-art" data-cover-art>
               <span class="pl-cover-code" data-cover-code></span>
               <b class="pl-cover-badge" data-cover-badge></b>
@@ -153,12 +154,8 @@ export function renderPlaylist(el) {
             <div class="pl-phone-meta"><span data-phone-title></span><small data-phone-artist></small>
               <span class="pl-phone-bar"><i data-phone-fill></i><em data-phone-knob></em></span>
               <span class="pl-phone-times"><i data-phone-elapsed>0:00</i><i data-phone-remain>-0:00</i></span>
-              <span class="pl-phone-ctl"><button type="button" data-action="prev" aria-label="이전 곡">⏮</button><button type="button" data-action="toggle" data-phone-play aria-label="재생 또는 일시정지">▶</button><button type="button" data-action="next" aria-label="다음 곡">⏭</button></span>
-              <span class="pl-phone-vol" aria-hidden="true">🔈<i><b data-phone-vol></b></i>🔊</span>
             </div>
           </div>
-          <span class="pl-phone-home" aria-hidden="true"></span>
-        </div>
         <div class="pl-wheel-wrap">
           <div class="pl-wheel" data-wheel role="slider" tabindex="0" aria-label="아이팟 클릭휠. 드래그로 돌려 곡 선택, 가운데 버튼 재생" aria-valuemin="1" aria-valuemax="43" aria-valuenow="1">
             <span class="pl-wheel-label pl-wheel-menu">MENU</span>
@@ -168,6 +165,7 @@ export function renderPlaylist(el) {
             <button type="button" class="pl-wheel-center" data-action="toggle" aria-label="재생 또는 일시정지"></button>
           </div>
           <button type="button" class="pl-wheel-mode" data-wheel-mode aria-pressed="false">WHEEL · TRACK</button>
+        </div>
         </div>
       </div>
       <section class="pl-right" aria-label="현재 트랙">
@@ -513,6 +511,14 @@ export function renderPlaylist(el) {
   handle.addEventListener("pointerup", () => { drag = null; });
   handle.addEventListener("pointercancel", () => { drag = null; });
 
+  // 폰 3D 패럴랙스: 포인터 따라 미세 회전 (스프링 보간)
+  const phone3d=q("[data-phone-3d]"), visual=q(".pl-visual");
+  if(phone3d&&visual&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    let tx=0,ty=0,cx=0,cy=0,raf=0;
+    const loop=()=>{cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;phone3d.style.setProperty("--tilt-x",cx.toFixed(2)+"deg");phone3d.style.setProperty("--tilt-y",cy.toFixed(2)+"deg");if(Math.abs(tx-cx)>.01||Math.abs(ty-cy)>.01)raf=requestAnimationFrame(loop);else raf=0;};
+    visual.addEventListener("pointermove",(e)=>{const r=visual.getBoundingClientRect();tx=((e.clientY-r.top)/r.height-.5)*-7;ty=((e.clientX-r.left)/r.width-.5)*10;if(!raf)raf=requestAnimationFrame(loop);});
+    visual.addEventListener("pointerleave",()=>{tx=0;ty=0;if(!raf)raf=requestAnimationFrame(loop);});
+  }
   const clock=q("[data-phone-clock]");
   const tickClock=()=>{const d=new Date(); if(clock) clock.textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;};
   tickClock(); setInterval(tickClock,30000);
