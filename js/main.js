@@ -398,6 +398,7 @@ function enterWorld(w, hash = "home", keepTimeline = false) {
   (w.sky || []).forEach((c, i) => document.body.style.setProperty("--sky" + (i + 1), c));
   $("brand-world").textContent = w.title.toUpperCase();
   document.querySelector('.textmenu a[href="#letters"]').hidden = w.id === "ep74";
+  document.querySelector('.textmenu a[href="#ooc"]').hidden = w.id === "nullpunkt";
   document.querySelectorAll("[data-nullpunkt-only]").forEach((a) => { a.hidden = w.id !== "nullpunkt"; });
   if (w.id !== "nullpunkt") stopPlaylist();
   $("home-title").dataset.text = w.homeTitle || w.title; kinetic($("home-title"));
@@ -762,7 +763,7 @@ function renderAll() {
 function route() {
   if (!world) return;
   const rawId = (location.hash || "#home").slice(1);
-  const id = (world.id === "ep74" && rawId === "letters") || (world.id !== "nullpunkt" && (rawId === "playlist" || rawId === "library")) ? "home" : rawId;
+  const id = (world.id === "nullpunkt" && rawId === "ooc") || (world.id === "ep74" && rawId === "letters") || (world.id !== "nullpunkt" && (rawId === "playlist" || rawId === "library")) ? "home" : rawId;
   if (id !== "playlist") stopPlaylist();
   const isHome = id === "home" || !RENDER[id];
   $("view-home").hidden = !isHome;

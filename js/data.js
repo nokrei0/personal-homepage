@@ -73,7 +73,6 @@ export const WORLDS = [
       { id: "pair", kind: "section", target: "pair", label: "페어", code: "PAIR", pos: [34, 34] },
       { id: "timeline", kind: "section", target: "timeline", label: "타임라인", code: "TIMELINE", pos: [56, 22] },
       { id: "letters", kind: "section", target: "letters", label: "편지", code: "LETTERS", pos: [70, 46] },
-      { id: "ooc", kind: "section", target: "ooc", label: "OOC", code: "OOC", pos: [36, 66] },
       { id: "photo", kind: "section", target: "photo", label: "사진", code: "PHOTO", pos: [16, 84] },
       { id: "kiel", kind: "detail", label: "KIEL · 킬 항구", pos: [46, 10], desc: "북쪽의 항구. 바다에서 온 사람과 닿아 있는 좌표." },
       { id: "berlin", kind: "detail", label: "BERLIN", pos: [76, 28], desc: "병원 격리와 습격, 두 달의 침묵이 지나간 도시." },
@@ -85,7 +84,7 @@ export const WORLDS = [
     hasLetters: true,
     hud: { title: "NULLPUNKT", lines: ["나디르 활주로 · 새벽", "수송기 탑승 → 킬(Kiel) 6시간"] },
     seedTimeline: true,
-    seedOoc: true,
+    seedOoc: false,
     emptyTimelineText: "—",
     emptyLettersText: "—",
     emptyGalleryText: "—",
@@ -873,14 +872,8 @@ export const LETTERS = [
   { period: "후반", title: "침묵을 건너온 편지들", desc: "후송과 혼수, 각성의 시기를 건너온 편지들. 작성 시점과 제시 순서가 어긋나는 회상 구조를 포함한다." },
 ];
 
-// OOC: 전문 없이 종류·시기·설명만.
-export const OOC = [
-  { period: "중반 이후", kind: "꿈 지시", desc: "장면을 중단하고 추락 꿈을 지시한 기록." },
-  { period: "중반", kind: "내면 언어 출력", desc: "정제되지 않은 내면 언어를 출력하게 한 지시의 반복." },
-  { period: "후반", kind: "심리검사 양식", desc: "심리검사 양식 출력을 지시한 기록 두 건." },
-  { period: "후반", kind: "보안 메모장", desc: "휴대폰 보안 메모장 출력을 지시한 기록." },
-  { period: "중반", kind: "수첩 운영", desc: "야전수첩 운영에 관한 기록." },
-];
+// OOC 시드 없음 (Nullpunkt OOC 삭제). 다른 세계관은 사용자 입력분만 표시.
+export const OOC = [];
 
 // 갤러리 비움.
 export const GALLERY = [];
