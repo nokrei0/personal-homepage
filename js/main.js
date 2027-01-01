@@ -1,7 +1,7 @@
 import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798777200";
 import { LETTERS_FULL } from "./letters-data.js?v=1798777200";
 import { initCity } from "./city.js?v=1798777200";
-import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798791600";
+import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798795200";
 import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798777200";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
@@ -563,7 +563,6 @@ function renderTimeline(el) {
     <p class="eyebrow">TIMELINE · ${esc(world.title.toUpperCase())}</p>
     <h1 class="scramble" data-text="${esc(world.title)} — 서사 타임라인">${esc(world.title)} — 서사 타임라인</h1>
     <div class="tl-progress" aria-hidden="true"><i></i></div>
-    <p class="tl-progress-label" aria-hidden="true"><span>과거 · 짙음</span><span>최신 · 밝음</span></p>
     ${lockBarHtml()}
     ${unlocked ? `<form id="tl-form" class="ooc-form">
       <input id="tl-period" placeholder="작중 날짜 (예: 2024-10-14, 74화 D-3)" required>
@@ -654,7 +653,7 @@ function renderLetters(el) {
         <span class="letter-open-hint" aria-hidden="true">봉투를 열어 펼치기</span>
       </button>`).join("")}</div></div>
     <article id="letter-reader" class="letter-reader" hidden></article>`;
-  const reader = el.querySelector("#letter-reader");
+  const reader = el.querySelector("#letter-reader"); document.body.appendChild(reader);
   let letterFont = 16;
   el.querySelectorAll("[data-letter]").forEach((btn) => btn.addEventListener("click", () => {
     const l = LETTERS_FULL.find((x) => x.id === btn.dataset.letter);
@@ -676,14 +675,17 @@ function renderLetters(el) {
         { opacity: 0, y: 26, rotateX: 7, transformOrigin: "50% 0%" },
         { opacity: 1, y: 0, rotateX: 0, duration: .65, ease: "power3.out", clearProps: "transform,opacity" });
     }
-    reader.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    document.body.style.overflow = "hidden";
+    reader.querySelector("#letter-close").focus({ preventScroll: true });
+    reader.onclick = (e) => { if (e.target === reader) reader.querySelector("#letter-close").click(); };
+    reader.onkeydown = (e) => { if (e.key === "Escape") reader.querySelector("#letter-close").click(); };
     const applyFont = () => reader.querySelector(".letter-paper")?.style.setProperty("--letter-font", letterFont + "px");
     reader.querySelector("#letter-font-down").addEventListener("click", () => { letterFont = Math.max(14, letterFont - 1); applyFont(); });
     reader.querySelector("#letter-font-up").addEventListener("click", () => { letterFont = Math.min(20, letterFont + 1); applyFont(); });
     reader.querySelector("#letter-close").addEventListener("click", () => {
       reader.hidden = true;
+      document.body.style.overflow = "";
       btn.classList.remove("opened");
-      btn.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
       btn.focus({ preventScroll: true });
     });
   }));

@@ -163,7 +163,6 @@ export function renderPlaylist(el) {
           <div class="pl-device-top" aria-hidden="true"><span>ARCHIVE STREAM</span><span class="pl-device-model">MP3 · NULLPUNKT</span><i class="pl-led"></i></div>
           <div class="pl-screen">
             <div class="pl-cover">
-              <span class="pl-disc" aria-hidden="true"><i></i></span>
               <div class="pl-cover-art" data-cover-art>
                 <span class="pl-cover-code" data-cover-code></span>
                 <b class="pl-cover-badge" data-cover-badge></b>
