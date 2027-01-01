@@ -69,7 +69,7 @@ function aurora(host) {
       float band1=pow(wave(q,t,4.2,0.),3.)*smoothstep(1.05,.25,uv.y);
       float band2=pow(wave(q,t,2.6,2.4),4.)*smoothstep(-.1,.75,uv.y)*smoothstep(1.15,.55,uv.y);
       float band3=pow(wave(q,t,6.5,4.8),5.)*.6;
-      vec3 gold=vec3(.95,.79,.60); vec3 ice=vec3(.56,.71,.80); vec3 deep=vec3(.20,.31,.43);
+      vec3 gold=vec3(.82,.86,.92); vec3 ice=vec3(.42,.56,.71); vec3 deep=vec3(.00,.22,.35);
       vec3 col=gold*band1*.34+ice*band2*.30+deep*band3*.42;
       float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*.028;
       float a=clamp(band1*.34+band2*.30+band3*.36,0.,.62);

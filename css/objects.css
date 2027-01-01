@@ -590,3 +590,26 @@
   .world-card::after,.pair-card::after,.letter-card::after,.lock-notif::after,
   .pl-device::after,.pl-row::after,.lb-card::after,.pl-info::after{opacity:0}
 }
+
+/* ══ v21 — 확정 팔레트 (2027-01-01 녹) ══
+   Nullpunkt #01162b #00385a #6a90b4 #94a2bf #d2dbeb
+   신라 #28264B #E8EAE7 #A40033(포인트) #959EC9 #4E5174
+   74죽 #383e3f #bd6f3e #e69a67 #7b9a9c #a6b0b1
+   그라데이션 짙은→밝은 유지, 빛은 v20 재질 반사 그대로. */
+:root{--sky1:#01162b;--sky2:#00385a;--sky3:#6a90b4;--sky4:#d2dbeb;--accent:#94a2bf;--accent2:#d2dbeb}
+.lock-bg{background:radial-gradient(900px 520px at 80% 110%,rgba(210,219,235,.32),transparent 60%),
+  linear-gradient(180deg,#01162b,#00385a 62%,#6a90b4 125%)}
+body[data-world="nullpunkt"]{--tl-from:#00385a;--tl-to:#d2dbeb;--gold:#94a2bf}
+body[data-world="shilla"]{--tl-from:#28264B;--tl-to:#959EC9;--gold:#959EC9}
+body[data-world="ep74"]{--tl-from:#383e3f;--tl-to:#e69a67;--gold:#e69a67}
+/* 신라 레드는 포인트만: REC·긴급·활성 표시 */
+body[data-world="shilla"] .hud .rec{color:#A40033}
+body[data-world="shilla"] .world-enter{color:#959EC9}
+/* PLAYLIST(Nullpunkt) 액센트를 팔레트로 */
+.pl-win-side,.pl-status-side,.pl-info-label,.pl-deck-count{color:#d2dbeb}
+.pl-filters button.active,.pl-row.active .pl-row-play{background:#d2dbeb;color:#01162b;border-color:#d2dbeb}
+.pl-row.active{border-color:#94a2bf;background:linear-gradient(120deg,rgba(148,162,191,.18),#0d1828 60%)}
+.pl-deck .pl-ctl-main{background:linear-gradient(165deg,#d2dbeb,#94a2bf);color:#01162b}
+.pl-status-track i,.pl-wave-fill i{background:#94a2bf}
+.pl-led{box-shadow:0 0 10px rgba(210,219,235,.9)}
+.pl-row.lit{border-color:rgba(148,162,191,.6)}
