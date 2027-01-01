@@ -1,0 +1,236 @@
+/* ══════════════════════════════════════════════════════════════
+   v15 — 실기기 지적 수정 + 책/MP3 오브제 재디자인
+   1) 지도 라벨: 상단 칩 배열을 버리고 지도 위 투영으로 복원.
+      충돌 해소와 화면 안 클램프는 city.js projectLabels가 한다.
+   2) 서브창(민원신고/게이트 모니터): 작게 + 접기/펼치기.
+   3) LIBRARY: 실제 책처럼 권마다 색·재질·높이·두께가 다른 책등,
+      목재 선반, 인쇄물 타이포. 펼친 면은 인쇄 편집 레이아웃.
+   4) PLAYLIST: 실물 MP3 플레이어(iPod) 오브제 + 바이닐 + 카세트 행.
+   도트 장식 없음, 투명 글래스 과다 없음, 불투명 면과 큰 오브제.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 지도 라벨 투영 복원 ── */
+#labels{position:absolute;inset:0;top:0;left:0;right:0;bottom:0;display:block;overflow:hidden}
+.map-label{position:absolute;transform:translate(-50%,-100%)}
+.map-label:active{transform:translate(-50%,-100%) scale(.94)}
+.map-label::after{display:block}
+.map-label.detail{display:flex!important}
+.report-pin{position:absolute}
+@media (max-width:760px){
+  .map-label{min-width:44px;min-height:44px;padding:4px;justify-content:flex-end}
+  .map-label .tag{font-size:9px;letter-spacing:.12em;padding:7px 9px;background:#0b1220}
+  .map-label.detail .tag{font-size:8px;padding:5px 7px;opacity:.92}
+  .map-label .ko{display:none}
+  .map-label::after{height:10px}
+}
+
+/* ── 서브창 축소 + 토글 ── */
+.live-toggle{display:none}
+@media (max-width:760px){
+  #live-feed{display:block;left:10px;right:auto;top:calc(74px + env(safe-area-inset-top));
+    width:min(224px,58vw);padding:9px 11px 8px;font-size:11px;border-radius:14px}
+  #live-feed[hidden]{display:none!important}
+  .live-title{margin-bottom:5px;font-size:10px;letter-spacing:.16em}
+  .live-list{gap:5px}
+  .live-list li{line-height:1.4}
+  .live-list li small{display:inline;margin-left:5px}
+  .live-list li em{margin-top:2px;padding:0 7px;font-size:9.5px}
+  /* 기본(접힘): 첫 건만. 펼치면 최대 3건. */
+  #live-feed:not(.expanded) .live-list li:nth-child(n+2){display:none}
+  #live-feed.expanded{width:min(300px,78vw)}
+  #live-feed.expanded .live-list li:nth-child(n+4){display:none}
+  .live-toggle{display:inline-flex;align-items:center;justify-content:center;pointer-events:auto;
+    margin-top:7px;min-height:32px;padding:4px 12px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);
+    color:#fff;font:inherit;font-size:11px;font-weight:750}
+  .live-toggle:active{transform:scale(.95)}
+  /* 74죽: 게이트 모니터와 전자시계가 겹치지 않게 나란히 작게 */
+  body[data-world="ep74"] #live-feed{width:min(188px,50vw)}
+  body[data-world="ep74"] #live-feed.expanded{width:min(240px,64vw)}
+  body[data-world="ep74"] .live-num{margin-bottom:4px}
+  body[data-world="ep74"] .live-num b{font-size:16px}
+  body[data-world="ep74"] #digital-clock{top:calc(74px + env(safe-area-inset-top));right:10px;padding:8px 11px}
+  body[data-world="ep74"] #digital-clock .dc-digits{font-size:21px;letter-spacing:.04em}
+  body[data-world="ep74"] #digital-clock .dc-label,
+  body[data-world="ep74"] #digital-clock .dc-sub{font-size:9px}
+  /* 제목 줄바꿈: 단어 중간 분리 방지, 한 줄 우선 */
+  .home-title{max-width:none;word-break:keep-all;font-size:clamp(28px,8.4vw,34px);line-height:1.14}
+  body[data-world="ep74"] .home-title{font-size:clamp(24px,7.1vw,30px)}
+  .home-sub{word-break:keep-all}
+}
+
+/* ══ LIBRARY — 실제 책장 ══ */
+.lb-toolbar{position:static}
+.lb-shelf{position:relative;gap:7px;padding:30px 24px 0;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.18) 26%,transparent 55%),
+    linear-gradient(180deg,#241a10,#2e2114 78%,#1d140c);
+  border-bottom:16px solid #4a341e;
+  box-shadow:inset 0 22px 38px rgba(0,0,0,.7),inset 14px 0 24px rgba(0,0,0,.45),
+    inset -14px 0 24px rgba(0,0,0,.45),0 26px 54px rgba(0,0,0,.45)}
+.lb-shelf::after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:16px;
+  background:linear-gradient(180deg,#6b4c2a,#4a341e 45%,#2e1f10);
+  box-shadow:0 10px 22px rgba(0,0,0,.5);pointer-events:none}
+.lb-spine{width:var(--spine-w,74px);height:calc(var(--spine-h,308px)*1.12);overflow:hidden;gap:9px;padding:15px 7px 13px;
+  border-radius:6px 6px 2px 2px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 4px 0 6px rgba(255,255,255,.16),
+    inset -4px 0 6px rgba(0,0,0,.45),-3px 0 6px rgba(0,0,0,.35),0 -2px 8px rgba(0,0,0,.3)}
+.lb-spine::before{content:"";position:absolute;inset:0;pointer-events:none}
+.lb-spine.tex-leather::before{background:
+  repeating-linear-gradient(93deg,rgba(255,255,255,.045) 0 1px,transparent 1px 5px),
+  linear-gradient(180deg,rgba(255,255,255,.1),transparent 30%,rgba(0,0,0,.22))}
+.lb-spine.tex-cloth::before{background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 1px,transparent 1px 4px),
+  linear-gradient(180deg,rgba(255,255,255,.07),transparent 32%,rgba(0,0,0,.2))}
+.lb-spine.tex-paper::before{background:
+  linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 42%,rgba(0,0,0,.16))}
+.lb-spine>*{position:relative;z-index:1}
+.lb-spine-band{width:62%;height:4px;border-radius:1px;
+  background:linear-gradient(180deg,#e8cf9e,#b8934f 55%,#8a6c34);
+  box-shadow:0 3px 0 rgba(232,207,158,.55),0 -1px 0 rgba(0,0,0,.35)}
+.lb-spine .lb-spine-cat,.lb-spine .lb-spine-band{writing-mode:horizontal-tb}
+.lb-spine-cat{width:100%;max-height:30px;overflow:hidden;font-size:9px;line-height:1.45;
+  letter-spacing:.1em;text-align:center}
+.lb-spine-title{flex:1;min-height:0;max-width:52px;overflow:hidden;
+  font-size:16px;line-height:1.5;letter-spacing:.05em;white-space:normal;
+  text-shadow:0 1px 0 rgba(0,0,0,.45)}
+.lb-spine-author{max-width:38px;max-height:74px;flex:none;overflow:hidden;
+  font-size:11px;line-height:1.45;white-space:normal}
+.lb-spine-call{max-height:86px;flex:none;overflow:hidden;padding:5px 2px;border-radius:2px;
+  background:#efe3cb;color:#4a3b24;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.lb-spine:hover,.lb-spine:focus-visible{transform:translateY(-10px) rotate(-.6deg)}
+.lb-spine.pulled{transform:translateY(-16px) rotate(-1deg)}
+.lb-section-head h2{font-family:var(--font-serif)}
+/* 펼친 면: 종이 가장자리와 인쇄 디테일 강화 */
+.lb-card{box-shadow:0 34px 76px rgba(0,0,0,.6),inset 0 0 0 1px #d8cbb0,
+  6px 0 0 -2px #e9dcbf,12px 0 0 -5px #dccdaa}
+.lb-stamp{transform:rotate(-3deg)}
+.lb-notes blockquote{border-radius:3px 10px 4px 8px}
+.lb-memo{border-radius:3px 10px 4px 8px}
+@media (max-width:860px){
+  .lb-shelf{gap:6px;padding:22px 14px 0;border-bottom-width:13px}
+  .lb-shelf::after{bottom:-13px;height:13px}
+}
+@media (max-width:760px){
+  /* 한 줄 3권 이하, 글자는 책등 안에 온전히 */
+  .lb-shelf{gap:8px;padding:20px 12px 0}
+  .lb-spine{width:calc((100% - 16px)/3);min-width:0;height:calc(var(--spine-h,308px)*1.2);
+    padding:14px 6px 12px;gap:7px}
+  .lb-spine-cat{font-size:8.5px;max-height:26px}
+  .lb-spine-title{font-size:14.5px;max-width:64px;min-height:100px;line-height:1.45}
+  .lb-spine-author{font-size:10px;max-width:48px;max-height:58px;line-height:1.4}
+  .lb-spine-call{font-size:7px;letter-spacing:.04em;max-height:80px;padding:4px 1px}
+  .lb-section-head h2{font-size:22px;line-height:1.35}
+  .lb-toolbar{top:auto}
+  .lb-card{box-shadow:0 26px 56px rgba(0,0,0,.55),inset 0 0 0 1px #d8cbb0}
+  .lb-bignum{font-size:76px}
+}
+
+/* ══ PLAYLIST — 실물 MP3 플레이어 오브제 ══ */
+.pl-hero{background:linear-gradient(160deg,#0d1c30,#081120 62%,#050b16);
+  border:1px solid rgba(168,200,224,.28)}
+.pl-hero h1{letter-spacing:-.045em;text-shadow:0 16px 44px rgba(0,0,0,.55)}
+.pl-filters button{border:1px solid rgba(255,255,255,.22);background:#101e33;
+  box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .12s,box-shadow .12s,background .2s}
+.pl-filters button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.pl-filters button.active{background:#f2c99a;color:#191007;border-color:#f2c99a}
+.pl-now{background:#0a1526;border:1px solid rgba(168,200,224,.24)}
+/* 기기 본체 */
+.pl-device{position:relative;padding:16px 16px 20px;border-radius:34px;
+  background:linear-gradient(165deg,#2a3442,#141b26 46%,#0c1119);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -14px 28px rgba(0,0,0,.55),
+    0 30px 60px rgba(0,0,0,.55)}
+.pl-device-top{display:flex;align-items:center;justify-content:space-between;
+  padding:2px 6px 12px;font-family:var(--font-mono);font-size:9.5px;
+  letter-spacing:.3em;color:rgba(238,244,250,.55)}
+.pl-led{width:8px;height:8px;border-radius:50%;background:#3d4a5a;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.is-playing .pl-led{background:#8fe388;box-shadow:0 0 10px rgba(143,227,136,.9)}
+/* 화면 */
+.pl-screen{padding:14px;border-radius:18px;background:#060d18;
+  border:1px solid rgba(168,200,224,.3);
+  box-shadow:inset 0 0 0 3px #0a1526,inset 0 12px 30px rgba(0,0,0,.75),
+    inset 0 -30px 50px rgba(56,110,160,.16)}
+.pl-cover{position:relative;overflow:visible;aspect-ratio:auto;height:clamp(210px,32dvh,300px);
+  border-radius:10px;background:transparent;box-shadow:none}
+/* 바이닐: 슬리브 뒤에서 비져나온 디스크, 재생 중 회전 */
+.pl-vinyl{position:absolute;top:50%;right:0;width:76%;aspect-ratio:1;z-index:0;
+  transform:translate(16%,-50%);border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 50%,#f2c99a 0 17%,#191007 17.5% 19%,transparent 19.5%),
+    repeating-radial-gradient(circle at 50% 50%,#15181d 0 2px,#23272f 2px 4px);
+  box-shadow:0 18px 36px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.14)}
+.pl-vinyl i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;
+  border-radius:50%;background:#060d18;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.is-playing .pl-vinyl{animation:plSpin 3.6s linear infinite}
+@keyframes plSpin{from{transform:translate(16%,-50%) rotate(0)}to{transform:translate(16%,-50%) rotate(360deg)}}
+.pl-cover-art{position:absolute;inset:0 auto 0 0;width:82%;z-index:1;border-radius:6px;
+  box-shadow:14px 18px 36px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.18)}
+.pl-cover-badge{font-size:clamp(44px,6vw,64px)}
+.pl-eq{z-index:2}
+.pl-screen .pl-now-kicker{margin-top:16px}
+.pl-screen .pl-now-title{font-size:clamp(24px,3vw,32px)}
+.pl-screen .pl-seek{margin-top:14px}
+.pl-seek input::-webkit-slider-thumb{width:22px;height:22px;background:#f2c99a;
+  box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+/* 클릭 휠 */
+.pl-wheel{position:relative;width:196px;height:196px;margin:20px auto 2px;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,#39434f,#1c232e 68%,#12171f);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 3px 8px rgba(255,255,255,.18),inset 0 -16px 30px rgba(0,0,0,.6),
+    0 18px 36px rgba(0,0,0,.5)}
+.pl-wheel-menu,.pl-wheel-play{position:absolute;left:50%;transform:translateX(-50%);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.28em;color:rgba(238,244,250,.62)}
+.pl-wheel-menu{top:15px}
+.pl-wheel-play{bottom:14px;letter-spacing:.1em}
+.pl-wheel .pl-ctl{position:absolute;top:50%;width:52px;height:52px;margin-top:-26px;
+  border:none;background:transparent;color:#eef4fa;box-shadow:none}
+.pl-wheel .pl-ctl svg{width:26px;height:26px}
+.pl-wheel .pl-ctl-prev{left:8px}
+.pl-wheel .pl-ctl-next{right:8px}
+.pl-wheel .pl-ctl-main{left:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;
+  background:linear-gradient(165deg,#f6dcae,#e0b978);color:#191007;
+  box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.75),
+    inset 0 -8px 16px rgba(122,84,28,.45)}
+.pl-wheel .pl-ctl:active{transform:scale(.9)}
+.pl-wheel .pl-ctl-main:active{transform:scale(.93);box-shadow:0 3px 10px rgba(0,0,0,.5),
+  inset 0 2px 6px rgba(122,84,28,.55)}
+.pl-now-desc{margin-top:20px}
+.pl-now-actions button{box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.pl-now-actions button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+/* 트랙 행: 카세트 테이프 */
+.pl-list{display:grid;gap:10px}
+.pl-row{border:1px solid rgba(255,255,255,.12);border-radius:14px;background:#0d1828;
+  box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .16s var(--motion),border-color .2s,background .2s}
+.pl-row:hover{transform:translateY(-2px);background:#101e33}
+.pl-row.active{border-color:#f2c99a;background:linear-gradient(120deg,rgba(242,201,154,.16),#0d1828 60%)}
+.pl-row-main{gap:13px}
+.pl-row-thumb{position:relative;flex:none;width:68px;height:46px;border-radius:7px;overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 -12px 18px rgba(0,0,0,.35)}
+.pl-row-thumb::before,.pl-row-thumb::after{content:"";position:absolute;top:50%;width:15px;height:15px;
+  margin-top:-7.5px;border-radius:50%;background:#0a0e14;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 0 0 6px rgba(0,0,0,.65)}
+.pl-row-thumb::before{left:9px}
+.pl-row-thumb::after{right:9px}
+.pl-row-thumb b{position:relative;z-index:1;font-size:11px;letter-spacing:.08em;
+  text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.is-playing .pl-row.active .pl-row-thumb::before,
+.is-playing .pl-row.active .pl-row-thumb::after{animation:plReel 1.4s linear infinite}
+@keyframes plReel{to{transform:rotate(360deg)}}
+.pl-row-play{border:1px solid rgba(255,255,255,.2);background:#132238}
+.pl-row.active .pl-row-play{background:#f2c99a;color:#191007;border-color:#f2c99a}
+@media (max-width:760px){
+  .pl-device{padding:13px 13px 16px;border-radius:28px}
+  .pl-screen{padding:12px}
+  .pl-cover{height:clamp(190px,30dvh,250px)}
+  .pl-wheel{width:178px;height:178px}
+  .pl-wheel .pl-ctl-main{width:72px;height:72px;margin:-36px 0 0 -36px}
+  .pl-row-thumb{width:60px;height:42px}
+  .pl-list{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .is-playing .pl-vinyl,.is-playing .pl-row.active .pl-row-thumb::before,
+  .is-playing .pl-row.active .pl-row-thumb::after{animation:none}
+}

@@ -1,8 +1,8 @@
-import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798773600";
-import { LETTERS_FULL } from "./letters-data.js?v=1798773600";
-import { initCity } from "./city.js?v=1798773600";
-import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798773600";
-import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798773600";
+import { PROFILE, WORLDS, TIMELINE, TIMELINE_SCENES, EP74_TIMELINES, EP74_SCENES, OOC, SHILLA_TIMELINE, SHILLA_SCENES } from "./data.js?v=1798777200";
+import { LETTERS_FULL } from "./letters-data.js?v=1798777200";
+import { initCity } from "./city.js?v=1798777200";
+import { renderPlaylist, renderLibrary, stopPlaylist } from "./nullpunkt-pages.js?v=1798777200";
+import { animate, stagger, scrambleText } from "../vendor/anime.esm.min.js?v=1798777200";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -252,6 +252,22 @@ function setupLiveFeed() {
   city?.setReportMarkers([]);
   if (!world || (world.id !== "shilla" && world.id !== "ep74")) { feed.hidden = true; return; }
   feed.hidden = false;
+  feed.classList.remove("expanded");
+  // 서브창 토글: 모바일 기본은 작게, 누르면 펼쳐진다.
+  const addLiveToggle = () => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "live-toggle";
+    btn.textContent = "펼치기";
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "지도 서브창 펼치기 또는 접기");
+    btn.addEventListener("click", () => {
+      const open = feed.classList.toggle("expanded");
+      btn.textContent = open ? "접기" : "펼치기";
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    feed.append(btn);
+  };
   if (world.id === "shilla") {
     // 신고는 대부분 하찮은 민원이다. 큰 건은 드물게만 섞고,
     // 접수 → 확인/배정 → 출동 → 종결까지 상태가 실제로 움직인다.
@@ -312,6 +328,7 @@ function setupLiveFeed() {
       };
     };
     feed.innerHTML = `<p class="live-title">민원신고 <b id="live-count"></b></p><ul class="live-list" id="live-list"></ul>`;
+    addLiveToggle();
     const list = feed.querySelector("#live-list"), count = feed.querySelector("#live-count");
     const renderReports = () => {
       const active = reports.filter((r) => r.step < flows[r.severity].length - 1).length;
@@ -353,6 +370,7 @@ function setupLiveFeed() {
       <p class="live-num"><span>${personal ? "파장 불안정" : "활성 게이트 파장"}</span><b id="live-wave"></b></p>
       <p class="live-num"><span>${personal ? "억제제 투여 간격" : "동화 게이지"}</span><b id="live-assim"></b></p>
       <div class="live-bar"><i id="live-bar-fill"></i></div>`;
+    addLiveToggle();
     const wEl = feed.querySelector("#live-wave"), aEl = feed.querySelector("#live-assim"), fill = feed.querySelector("#live-bar-fill");
     const draw = () => {
       wEl.textContent = wave.toFixed(1);

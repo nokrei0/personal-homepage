@@ -1,4 +1,4 @@
-import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798770000";
+import { PLAYLIST_TRACKS, LIBRARY_META, LIBRARY_RECORDS } from "./nullpunkt-data.js?v=1798777200";
 
 const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -44,7 +44,7 @@ export function stopPlaylist() {
 let episodeCache = null;
 export async function openEpisode(id) {
   if (!episodeCache) {
-    const mod = await import("./episodes-data.js?v=1798770000");
+    const mod = await import("./episodes-data.js?v=1798777200");
     episodeCache = mod.EPISODES;
   }
   const ep = episodeCache[id];
@@ -153,32 +153,40 @@ export function renderPlaylist(el) {
 
     <div class="pl-main">
       <section class="pl-now" aria-label="현재 트랙">
-        <div class="pl-cover">
-          <div class="pl-cover-art" data-cover-art>
-            <span class="pl-cover-code" data-cover-code></span>
-            <b class="pl-cover-badge" data-cover-badge></b>
-            <span class="pl-cover-sub" data-cover-sub></span>
+        <div class="pl-device">
+          <div class="pl-device-top" aria-hidden="true"><span>ARCHIVE STREAM · MP3</span><i class="pl-led"></i></div>
+          <div class="pl-screen">
+            <div class="pl-cover">
+              <div class="pl-vinyl" aria-hidden="true"><i></i></div>
+              <div class="pl-cover-art" data-cover-art>
+                <span class="pl-cover-code" data-cover-code></span>
+                <b class="pl-cover-badge" data-cover-badge></b>
+                <span class="pl-cover-sub" data-cover-sub></span>
+              </div>
+              <div class="pl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <p class="pl-now-kicker"><span data-now-kicker></span><time data-now-time></time></p>
+            <h2 class="pl-now-title" data-now-title></h2>
+            <p class="pl-now-artist" data-now-artist></p>
+            <div class="pl-seek">
+              <span data-elapsed>00:00</span>
+              <input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
+              <span data-duration>00:00</span>
+            </div>
           </div>
-          <div class="pl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="pl-wheel" role="group" aria-label="재생 컨트롤">
+            <span class="pl-wheel-menu" aria-hidden="true">MENU</span>
+            <button type="button" class="pl-ctl pl-ctl-prev" data-action="prev" aria-label="이전 곡">${icon("prev")}</button>
+            <button type="button" class="pl-ctl pl-ctl-main" data-action="toggle" aria-label="재생 또는 일시정지"><span data-play-icon>${icon("play")}</span></button>
+            <button type="button" class="pl-ctl pl-ctl-next" data-action="next" aria-label="다음 곡">${icon("next")}</button>
+            <span class="pl-wheel-play" aria-hidden="true">▶❚❚</span>
+          </div>
         </div>
-        <p class="pl-now-kicker"><span data-now-kicker></span><time data-now-time></time></p>
-        <h2 class="pl-now-title" data-now-title></h2>
-        <p class="pl-now-artist" data-now-artist></p>
         <p class="pl-now-desc" data-note></p>
         <details class="pl-lyrics">
           <summary>가사 노트 <span data-note-code></span></summary>
           <div data-lyrics></div>
         </details>
-        <div class="pl-seek">
-          <span data-elapsed>00:00</span>
-          <input type="range" min="0" max="100" value="0" step="0.1" data-seek aria-label="재생 위치">
-          <span data-duration>00:00</span>
-        </div>
-        <div class="pl-controls">
-          <button type="button" class="pl-ctl" data-action="prev" aria-label="이전 곡">${icon("prev")}</button>
-          <button type="button" class="pl-ctl pl-ctl-main" data-action="toggle" aria-label="재생 또는 일시정지"><span data-play-icon>${icon("play")}</span></button>
-          <button type="button" class="pl-ctl" data-action="next" aria-label="다음 곡">${icon("next")}</button>
-        </div>
         <div class="pl-now-actions">
           <button type="button" data-action="platform" data-platform-open>${icon("external")}<span>YouTube Music에서 열기</span></button>
           <button type="button" data-action="copy">${icon("copy")}<span>링크 복사</span></button>
@@ -526,10 +534,11 @@ export function renderLibrary(el) {
 
   // 책등 색: 섹션별 책천(cloth) 색 계열 안에서 권마다 조금씩 다르게
   const CLOTH = {
-    eins: ["#2c4a68", "#33506e", "#243d57", "#3a5878", "#2a4258"],
-    orca: ["#8a4636", "#7d4a3a", "#93503c", "#6e3f33", "#84483a"],
-    shared: ["#5c6349", "#6b7250", "#525a42", "#646b52", "#59624b"],
+    eins: ["#2c4a68", "#1f3550", "#3a5878", "#243d57", "#46586a", "#2a4258"],
+    orca: ["#8a4636", "#6e3f33", "#93503c", "#7d4a3a", "#5f4a3a", "#84483a"],
+    shared: ["#5c6349", "#47523e", "#6b7250", "#525a42", "#6e6248", "#59624b"],
   };
+  const TEXTURES = ["leather", "cloth", "paper"];
   const splitTitle = (r) => {
     const [title, ...rest] = r.title.split(" — ");
     return [title, rest.join(" — ")];
@@ -539,9 +548,11 @@ export function renderLibrary(el) {
     const sid = sectionId(r.section);
     const cloth = CLOTH[sid][(r.no - 1) % CLOTH[sid].length];
     const h = 292 + ((r.no * 37) % 5) * 13; // 권마다 책등 높이 차이
+    const w = 64 + ((r.no * 29) % 5) * 7; // 권마다 두께 차이 (데스크톱)
+    const texture = TEXTURES[r.no % TEXTURES.length];
     return `
-    <button type="button" class="lb-spine lb-spine-${sid} ${openNo === r.no ? "pulled" : ""}"
-      id="lib-spine-${r.no}" data-lib-open="${r.no}" style="--cloth:${cloth};--spine-h:${h}px"
+    <button type="button" class="lb-spine lb-spine-${sid} tex-${texture} ${openNo === r.no ? "pulled" : ""}"
+      id="lib-spine-${r.no}" data-lib-open="${r.no}" style="--cloth:${cloth};--spine-h:${h}px;--spine-w:${w}px"
       aria-label="${esc(title)} 꺼내 펼치기">
       <span class="lb-spine-band" aria-hidden="true"></span>
       <span class="lb-spine-cat">${esc(r.category.replace(/^\d+\.\s*/, "").split("/")[0].trim())}</span>

@@ -1032,22 +1032,91 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
       ? THREE.MathUtils.clamp((72 - state.dist) / 34, 0, 0.96) : 0;
     for (const m of chars) m.opacity = charOpacity;
   }
+  // 라벨은 지도 좌표에 투영한다. 모바일에서도 마찬가지다.
+  // 좁은 화면에서는 핵심 라벨을 우선 배치하고, 겹치면 밀어내며,
+  // 상세 라벨은 핵심과 겹칠 때만 축소(숨김)한다. 화면 밖 잘림은
+  // 좌표를 화면 안으로 클램프해 막는다.
   function projectLabels() {
     const wpx = canvas.clientWidth, hpx = canvas.clientHeight;
-    const detailFade = THREE.MathUtils.clamp((68 - state.dist) / 16, 0, 1);
-    const mobileChips = innerWidth <= 760;
-    for (const { spot, el, v } of labelEls) {
-      if (mobileChips) { el.style.display = ""; el.style.left = ""; el.style.top = ""; continue; }
+    const mobile = innerWidth <= 760;
+    const detailFade = mobile
+      ? Math.max(0.82, THREE.MathUtils.clamp((68 - state.dist) / 16, 0, 1))
+      : THREE.MathUtils.clamp((68 - state.dist) / 16, 0, 1);
+    const items = [];
+    for (const item of labelEls) {
+      const { spot, el, v } = item;
       const p = v.clone().project(camera);
-      const behind = p.z > 1 || p.x < -1.15 || p.x > 1.15 || p.y < -1.15 || p.y > 1.15;
+      const outside = p.x < -1.15 || p.x > 1.15 || p.y < -1.15 || p.y > 1.15;
+      // 모바일 핵심 라벨은 투영이 화면 밖이어도 숨기지 않고 안으로 클램프한다.
+      const behind = p.z > 1 || (outside && (!mobile || spot.detail));
       el.style.display = behind ? "none" : "";
       if (behind) continue;
-      el.style.left = ((p.x + 1) / 2) * wpx + "px";
-      el.style.top = ((1 - p.y) / 2) * hpx + "px";
+      if (!item.w) { item.w = el.offsetWidth || 84; item.h = el.offsetHeight || 44; }
+      items.push({
+        ...item,
+        x: ((p.x + 1) / 2) * wpx,
+        y: ((1 - p.y) / 2) * hpx,
+      });
       if (spot.detail) {
         el.style.opacity = String(detailFade);
         el.style.pointerEvents = detailFade > 0.35 ? "" : "none";
+      } else {
+        el.style.opacity = "";
+        el.style.pointerEvents = "";
       }
+    }
+    if (mobile && items.length) {
+      const top = 66, bottom = hpx - 92;
+      const clampItem = (it) => {
+        it.x = Math.min(wpx - it.w / 2 - 4, Math.max(it.w / 2 + 4, it.x));
+        it.y = Math.min(bottom, Math.max(top + it.h, it.y));
+      };
+      // 서브창·제목·줌 버튼 영역은 장애물로 취급한다.
+      const obstacles = [];
+      for (const sel of ["#live-feed", "#digital-clock", ".home-hint", ".zoomctl"]) {
+        const node = document.querySelector(sel);
+        if (!node || node.hidden) continue;
+        const r = node.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) obstacles.push(r);
+      }
+      const box = (it) => ({ l: it.x - it.w / 2, r: it.x + it.w / 2, t: it.y - it.h, b: it.y });
+      const overlap = (a, b, pad = 3) =>
+        a.l < b.r + pad && a.r > b.l - pad && a.t < b.b + pad && a.b > b.t - pad;
+      const ordered = [...items.filter((i) => !i.spot.detail), ...items.filter((i) => i.spot.detail)];
+      const placed = [];
+      for (const it of ordered) {
+        clampItem(it);
+        const hitsAny = (x, y) => {
+          const b = box({ ...it, x, y });
+          return placed.some((o) => overlap(b, box(o))) ||
+            obstacles.some((r) => overlap(b, { l: r.left, r: r.right, t: r.top, b: r.bottom }, 2));
+        };
+        if (hitsAny(it.x, it.y)) {
+          // 원래 위치에서 가까운 순서로 후보를 탐색해 겹치지 않는 곳에 둔다.
+          const cands = [];
+          for (let dy = -6; dy <= 6; dy++) for (let dx = -4; dx <= 4; dx++) {
+            if (!dx && !dy) continue;
+            cands.push([dx * (it.w * 0.62 + 6), dy * (it.h + 5)]);
+          }
+          cands.sort((a, b) => (a[0] * a[0] + a[1] * a[1] * 1.6) - (b[0] * b[0] + b[1] * b[1] * 1.6));
+          const ox = it.x, oy = it.y;
+          for (const [dx, dy] of cands) {
+            it.x = ox + dx; it.y = oy + dy; clampItem(it);
+            if (!hitsAny(it.x, it.y)) break;
+          }
+        }
+        const stillHit = placed.some((o) => overlap(box(it), box(o)));
+        if (stillHit && it.spot.detail) {
+          it.el.style.opacity = "0";
+          it.el.style.pointerEvents = "none";
+        } else {
+          placed.push(it);
+        }
+      }
+    }
+    for (const it of items) {
+      it.el.style.left = it.x + "px";
+      it.el.style.top = it.y + "px";
     }
     for (const { el, v } of reportEls) {
       const p = v.clone().project(camera);
@@ -1063,6 +1132,7 @@ export function initCity(canvas, labelsEl, onNavigate, world) {
     renderer.setSize(wpx, hpx, false);
     camera.aspect = wpx / hpx;
     camera.updateProjectionMatrix();
+    for (const item of labelEls) { item.w = 0; item.h = 0; }
   }
   addEventListener("resize", resize);
 
